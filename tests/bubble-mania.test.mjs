@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ARENA, PIVOT, availableRadius, createCart, makeBricks, traceShot } from '../carts/bubble-mania/code.js';
+import { ARENA, PIVOT, availableRadius, createCart, makeBricks, settleBead, traceShot } from '../carts/bubble-mania/code.js';
 import { createRuntime } from '../src/runtime.mjs';
 
 const screen = { w: 720, h: 1020, scale: 2, dpr: 1, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
@@ -25,6 +25,18 @@ test('growth touches the nearest wall, edge or corner of a brick, or circle rim'
   assert.equal(availableRadius(170, 85, [{ x: 178, y: 100, size: 20 }], []), 17);
   assert.equal(availableRadius(170, 100, [], [{ x: 200, y: 140, radius: 31 }]), 19);
   assert.equal(availableRadius(170, 100, [], [{ x: 170, y: 100, radius: 6 }]), 0);
+});
+
+test('a bead that stops flush against a wall, brick, or bubble eases away and still grows', () => {
+  const brick = { x: 100, y: 100, size: 20 };
+  const bubble = { x: 200, y: 200, radius: 30 };
+  for (const [x, y] of [[ARENA.left + 2.4, 200], [ARENA.left + 2.4, ARENA.top + 2.4], [122.4, 110], [232.4, 200]]) {
+    const settled = settleBead(x, y, [brick], [bubble]);
+    assert.ok(settled.room >= 3.5, `${x}, ${y}`);
+    assert.ok(Math.hypot(settled.x - x, settled.y - y) < 1.6, `${x}, ${y}`);
+  }
+  // A gap too narrow for any bubble still spends the bead.
+  assert.ok(settleBead(ARENA.left + 2.5, 200, [{ x: ARENA.left + 5, y: 150, size: 100 }], []).room < 3.5);
 });
 
 test('a shot hits the first object on the way even if its landing point would be clear', () => {

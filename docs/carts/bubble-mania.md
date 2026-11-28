@@ -10,7 +10,7 @@ Press anywhere in the launcher area and hold to charge. Drag left or right to tu
 
 - The bead travels along the blowpipe's angle and ricochets off the frame and the square firebricks. The charge held at release sets the travel distance, including any distance after a bounce.
 - The landing point becomes the center of a circle. Its centered radius readout counts up as it expands. Growth stops at the closest edge of the frame, a square firebrick, or another bubble.
-- A bead that lands with too little room to grow is spent. A bead that hits an existing bubble shatters it and ends the run if no mulligans are available.
+- A bead that stops against the frame, a firebrick, or a bubble eases straight away from it, by about a bead's width at most, so it has room to grow. A bead wedged into a gap too narrow for any bubble is spent, and the workshop flashes “No room to grow.” In Easy Mode the landing marker shows an X for a spent shot. A bead that hits an existing bubble shatters it and ends the run if no mulligans are available.
 - Each run starts with zero mulligans. When a bubble finishes growing, the player earns one for each new 15-point milestone reached in coverage. Mulligans accumulate in the scorecard. The game automatically spends one to cancel a shot that hits a bubble, preserving every bubble and the current score.
 - The score is the sum of the bubble areas divided by the playfield's full area. The final score uses the coverage at the instant before the shatter. The best score is stored locally.
 - Retry board reuses the firebrick pattern. New board selects a new seed. Colors cycle through five distinct hues, and the bead takes on the next bubble's hue.

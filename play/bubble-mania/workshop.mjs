@@ -15,6 +15,7 @@ const mulliganMessage = byId('mulligan-flash-message');
 const mulliganMessages = {
   'mulligan-earned': 'Mulligan Earned!',
   'mulligan-used': 'Mulligan Save!',
+  miss: 'No room to grow',
 };
 const feedback = byId('feedback');
 const sound = byId('sound');
@@ -118,7 +119,7 @@ function renderShotPreview(preview) {
   if (previewMarker.hidden) return;
   previewMarker.style.left = 100 * preview.x / WIDTH + '%';
   previewMarker.style.top = 100 * preview.y / HEIGHT + '%';
-  previewMarker.classList.toggle('impact', preview.impact === 'bubble');
+  previewMarker.classList.toggle('impact', preview.impact === 'bubble' || preview.impact === 'spent');
 }
 
 function hideMulliganPopup() {
