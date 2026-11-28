@@ -1,6 +1,6 @@
 # Italian Tutor
 
-Italian Tutor is a portrait grammar trainer for intermediate learners. It focuses on the rules that trip up learners who already have a working vocabulary. Each question is an Italian sentence with one blank, an English translation, and four choices. Tap a choice or press keys 1–4. The completed sentence and the rule behind it appear after every answer, and the full explanation appears after a miss. A missed question returns once at the end of the round. Where the browser offers speech synthesis, Ascolta reads the completed sentence aloud in Italian.
+Italian Tutor is a portrait grammar trainer for intermediate learners. It focuses on the rules that trip up learners who already have a working vocabulary. Each question is an Italian sentence with one blank, an English translation, and four word tiles. Tap a tile or press keys 1–4. A correct tile snaps into the sentence, and the rule behind it appears after every answer. A miss shows the selected tile, the completed sentence, and the full explanation. A missed question returns once at the end of the round. Where the browser offers speech synthesis, Ascolta reads the completed sentence aloud in Italian.
 
 | Topic | Rules |
 | --- | --- |
@@ -24,4 +24,4 @@ A finished round earns 20 XP plus 5 XP for each question answered correctly on t
 
 ## Content
 
-Rules and questions live in `carts/italian-tutor/assets/bank.mjs`. A question's id is its rule id plus its position, so new questions go at the end of a rule's list to keep saved history attached. Distractors are chosen to be wrong in standard Italian for the given translation. Where a choice is acceptable in some registers (such as *lo ho* or *dove* for *in cui*), it is left out of the choices. The poster, icon, and home illustration are vector art drawn for this game.
+Rules and questions live in `carts/italian-tutor/assets/bank.mjs`. A question's id is its rule id plus its position, so new questions go at the end of a rule's list to keep saved history attached. Distractors are chosen to be wrong in standard Italian for the given translation. Where a choice is acceptable in some registers (such as *lo ho* or *dove* for *in cui*), it is left out of the choices. The library poster, app icon, and quiz illustration share a cobalt and tomato arcade motif with tactile word tiles.

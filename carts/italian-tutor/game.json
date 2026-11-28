@@ -20,15 +20,21 @@
     {
       "path": "assets/icon.png",
       "lazy": true,
-      "bytes": 158132,
-      "sha256": "41254a7bf07b80d5507049f4d5294dd961c01e2be06e21896cb5a155bc2652bb"
+      "bytes": 99301,
+      "sha256": "f7ef53c5e94cd218a4928a3052dd0a865c6841c00767a0a171e4cd2e7ab7f473"
     },
     {
       "path": "assets/poster.png",
       "lazy": true,
-      "bytes": 108804,
-      "sha256": "99069ddb2007d3d82809eaa2a65634ab06e73e681cfbe4f3adc0cd2dd9ab5a7b"
+      "bytes": 318861,
+      "sha256": "e70ef425479eb683aa4185e4d32e6753817ae57aa14d0c4f5d35dadb13781e11"
+    },
+    {
+      "path": "assets/arcade.webp",
+      "lazy": true,
+      "bytes": 34384,
+      "sha256": "e524d4494e625d771a5e90d2722d0faa1abbdf41f90471a10f9b27772e6b0404"
     }
   ],
-  "contentVersion": "cf8dbcecb666da8a1670ce5575a495a25940b82cfb81e48fda97b44157235969"
+  "contentVersion": "59f02f07c0bdaf3d7c5284d20b31248e1784bd569def453f1a0e42376cf3cee7"
 }
