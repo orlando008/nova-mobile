@@ -92,9 +92,21 @@
     {
       "path": "assets/juicy.wav",
       "lazy": true,
-      "bytes": 30798,
-      "sha256": "578fc791f5dbd34e244738faedbf48273cd9e3c4fb1b52ece297990a0aa155a7"
+      "bytes": 51884,
+      "sha256": "404fbf7c433f5de7eef080538f6e8e1d3e8b83b2e36ad44c7bccc77380965997"
+    },
+    {
+      "path": "assets/cherry-bomb.mp3",
+      "lazy": true,
+      "bytes": 19820,
+      "sha256": "c7d63a17c348e33a2ca50cb95c5b1641c53ae8bff7e9e92a55c7d890fea8c2a3"
+    },
+    {
+      "path": "assets/fruit-salad.mp3",
+      "lazy": true,
+      "bytes": 14492,
+      "sha256": "f8f65f6f5e52f6d93a3991ae834241af79ebeb85edaf2959482ade5b89f26dfa"
     }
   ],
-  "contentVersion": "546177ee6edc3a806ac507e29f5e6cb69c770990f48d83d23df8d82208040dfc"
+  "contentVersion": "37b6a010db4cc4a2dd146d82f7c2a147adcef47e062d50ff316d079becd20ec2"
 }

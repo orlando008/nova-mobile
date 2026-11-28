@@ -16,6 +16,7 @@ export const FRUIT = [
   { name: 'Golden pear', radius: 57, pixels: 512 },
   { name: 'Watermelon', radius: 66, pixels: 576 },
 ];
+export const CHERRY_TIER = 1;
 export const fruitPath = tier => 'assets/fruit-' + tier + '.webp';
 
 function ellipse(rx, ry, angle = 0) {
@@ -286,6 +287,8 @@ const SUBSTEPS = 3;
 const SOLVER_PASSES = 5;
 const MAX_TIER = FRUIT.length - 1;
 const FRUIT_EDGE_BLEED = .35;
+export const CHERRY_FUSE_MERGES = 50;
+export const CHERRY_SONG_TICKS = 192;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
 function clampX(x, tier) {
@@ -331,6 +334,7 @@ function confine(body, shape) {
   body.y = floor;
   body.landed = true;
   wallImpulse(body, shape.bottomPoint, 0, -1);
+  return true;
 }
 
 function separate(a, b, { nx, ny, depth, x, y }) {
@@ -380,7 +384,12 @@ export function createCart(api, startingPile = []) {
   const bodies = startingPile.map(({ tier, x, y, vx = 0, vy = 0, angle = 0, spin = 0 }) =>
     ({ tier, x, y, vx, vy, angle, spin, radius: FRUIT[tier].radius, landed: false, born: -12 }));
   const bursts = [];
+  const splatter = [];
   const geometries = new WeakMap();
+  const cherryBombs = api.options.cherryBombs === true;
+  let mergeCount = 0;
+  let nextBombId = 1;
+  let lastBlast = null;
 
   function bodyGeometry(body) {
     if (body.angle === 0) return shapes[body.tier];
@@ -390,6 +399,15 @@ export function createCart(api, startingPile = []) {
     geometries.set(body, { angle: body.angle, shape });
     return shape;
   }
+
+  function confineBody(body) {
+    const floorContact = confine(body, bodyGeometry(body));
+    if (floorContact && cherryBombs && body.tier === CHERRY_TIER && !body.bombId) {
+      body.bombId = nextBombId++;
+      body.armedAt = mergeCount;
+    }
+  }
+
   let random = (api.options.seed ?? 1) >>> 0;
   let bag = [];
   let tick = 0;
@@ -406,6 +424,7 @@ export function createCart(api, startingPile = []) {
   let lost = false;
   let cue = { id: 0 };
   let harvestCount = 0;
+  let fruitSaladCount = 0;
   let status = 'Press and drag to aim, then release to drop.';
 
   function nextFruit() {
@@ -430,7 +449,7 @@ export function createCart(api, startingPile = []) {
   }
 
   function drop() {
-    const { radius } = FRUIT[current];
+    const { name, radius } = FRUIT[current];
     const x = aim();
     if (guideEnd(x, current) < DROP_Y) {
       status = 'That spot is blocked. Try another part of the crate.';
@@ -443,7 +462,7 @@ export function createCart(api, startingPile = []) {
     cooldown = DROP_DELAY;
     chain = 0;
     playCue('drop', current);
-    status = 'Dropped ' + FRUIT[current].name.toLowerCase() + '.';
+    status = 'Dropped ' + name.toLowerCase() + '.';
     current = next;
     next = nextFruit();
   }
@@ -457,7 +476,9 @@ export function createCart(api, startingPile = []) {
     const tier = cleared ? MAX_TIER : a.tier + 1;
     const { radius, name } = FRUIT[tier];
     const base = cleared ? 100 : (tier + 1) * (tier + 2) / 2;
+    mergeCount++;
     chain = tick - lastMerge <= CHAIN_TICKS ? chain + 1 : 1;
+    if (chain === 4) fruitSaladCount++;
     lastMerge = tick;
     const points = base * Math.min(chain, 4);
     score += points;
@@ -472,12 +493,44 @@ export function createCart(api, startingPile = []) {
         tier, radius, x, y, vx: (a.vx + b.vx) * .32, vy: (a.vy + b.vy) * .28 - .55,
         angle: a.angle, spin: (a.spin + b.spin) * .35, landed: true, born: tick,
       };
-      confine(merged, bodyGeometry(merged));
+      confineBody(merged);
       bodies[i] = merged;
       pushNearbyFruit(merged);
     }
     status = (cleared ? 'JUICY!!' : name + ' merged!') + ' Plus ' + points + ' points.';
     playCue(cleared ? 'harvest' : 'merge', tier);
+    if (cherryBombs) {
+      for (const body of bodies) {
+        if (body.bombId && !body.explodeAt && mergeCount - body.armedAt === CHERRY_FUSE_MERGES) {
+          body.explodeAt = tick + CHERRY_SONG_TICKS;
+          status = 'Cherry bomb is about to burst!';
+        }
+      }
+    }
+  }
+
+  function detonateCherries() {
+    const due = bodies.filter(body => body.explodeAt === tick);
+    if (!due.length) return false;
+
+    // Evaluate every simultaneous blast against the same pile. Touched fruit never extend its reach.
+    const removed = new Set(due);
+    for (const cherry of due) {
+      const shape = bodyGeometry(cherry);
+      for (const body of bodies) {
+        if (!removed.has(body) && collide(shape, bodyGeometry(body), body.x - cherry.x, body.y - cherry.y)) {
+          removed.add(body);
+        }
+      }
+    }
+    for (let i = bodies.length - 1; i >= 0; i--) {
+      const body = bodies[i];
+      if (!removed.has(body)) continue;
+      splatter.push({ x: body.x, y: body.y, radius: body.radius, tier: body.tier, start: tick });
+      bodies.splice(i, 1);
+    }
+    lastBlast = tick;
+    return true;
   }
 
   function pushNearbyFruit(merged) {
@@ -503,7 +556,7 @@ export function createCart(api, startingPile = []) {
         const b = bodies[j];
         const contact = collide(bodyGeometry(a), bodyGeometry(b), b.x - a.x, b.y - a.y);
         if (!contact) continue;
-        if (a.tier === b.tier) {
+        if (a.tier === b.tier && !a.explodeAt && !b.explodeAt) {
           merge(i, j);
           break;
         }
@@ -523,10 +576,10 @@ export function createCart(api, startingPile = []) {
         body.angle = (body.angle + body.spin / SUBSTEPS) % (2 * Math.PI);
       }
       for (let pass = 0; pass < SOLVER_PASSES; pass++) {
-        for (const body of bodies) confine(body, bodyGeometry(body));
+        for (const body of bodies) confineBody(body);
         contacts();
       }
-      for (const body of bodies) confine(body, bodyGeometry(body));
+      for (const body of bodies) confineBody(body);
     }
   }
 
@@ -563,19 +616,22 @@ export function createCart(api, startingPile = []) {
     if (lost) return;
     tick++;
     cooldown = Math.max(0, cooldown - 1);
+    const exploded = cherryBombs && detonateCherries();
     handleInput();
     physics();
+    if (exploded && lastMerge !== tick) status = 'Cherry bomb! Touching fruit burst into juice.';
 
     const overflowing = bodies.some(body => body.landed && body.y + bodyGeometry(body).top < CRATE.line - 1);
     if (overflowing && !danger) status = 'Crate almost full. Merge fruit to clear the fill line!';
-    danger = overflowing ? danger + 1 : 0;
-    if (danger >= OVERFLOW_TICKS) {
+    danger = overflowing ? Math.min(danger + 1, OVERFLOW_TICKS) : 0;
+    if (danger >= OVERFLOW_TICKS && !bodies.some(body => body.explodeAt)) {
       lost = true;
       cancel();
       status = 'Crate full. Final score ' + score + '.';
       playCue('lost');
     }
     while (bursts.length && tick - bursts[0].start >= 42) bursts.shift();
+    while (splatter.length && tick - splatter[0].start >= 34) splatter.shift();
   }
 
   function draw(alpha) {
@@ -600,7 +656,7 @@ export function createCart(api, startingPile = []) {
 
     if (!lost && !cooldown) {
       const x = aim();
-      const radius = FRUIT[current].radius;
+      const { radius } = FRUIT[current];
       const end = guideEnd(x, current);
       const guideColor = [.16, .37, .27, pointer === null ? .58 : .9];
       for (let y = DROP_Y + shapes[current].bottom + 7; y < end; y += 10) {
@@ -612,6 +668,16 @@ export function createCart(api, startingPile = []) {
     for (const body of bodies) {
       const age = tick - body.born + alpha;
       const size = age < 12 ? 1 + .13 * Math.sin(age / 12 * Math.PI) : 1;
+      if (body.bombId) {
+        const charge = Math.min(1, (mergeCount - body.armedAt) / CHERRY_FUSE_MERGES);
+        const reach = body.radius + 3 + charge * 3;
+        for (let i = 0; i < 12; i++) {
+          const angle = i * Math.PI / 6;
+          const spark = 1.8 + charge * 2.1;
+          rect(body.x + Math.cos(angle) * reach - spark / 2, body.y + Math.sin(angle) * reach - spark / 2,
+            spark, spark, [1, .34 + charge * .42, .15, .38 + charge * .59]);
+        }
+      }
       fruit(body.tier, body.x, body.y, body.radius * size, 1, body.angle);
     }
     for (const burst of bursts) {
@@ -628,13 +694,27 @@ export function createCart(api, startingPile = []) {
         rect(x, y, size, size, [1, .81, .42, opacity]);
       }
     }
+    if (lastBlast !== null && tick - lastBlast < 14) {
+      rect(0, 0, WIDTH, HEIGHT, [1, .29, .35, .16 * (1 - (tick - lastBlast + alpha) / 14)]);
+    }
+    for (const { x, y, radius, tier, start } of splatter) {
+      const age = tick - start + alpha;
+      for (let i = 0; i < 17; i++) {
+        const angle = i * 2.399963 + tier;
+        const speed = 1 + (i % 5) * .8 + radius / 22;
+        const size = 2 + i % 4 + radius * .065;
+        rect(x + Math.cos(angle) * age * speed, y + Math.sin(angle) * age * speed + age ** 2 * .063,
+          size, size * .74, [1, .25 + (i % 4) * .17, .23, .94 * (1 - age / 34)]);
+      }
+    }
   }
 
   function state() {
     return {
       tick, dropped, aimX, pointer, score, largest, chain, lastMerge, cooldown, danger, lost,
       current, next, random, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
-      bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, status, readout: { score },
+      bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, fruitSaladCount, mergeCount, cherryBombs, lastBlast,
+      status, readout: { score },
     };
   }
 

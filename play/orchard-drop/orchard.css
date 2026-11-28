@@ -83,6 +83,25 @@ button:disabled { opacity: .56; cursor: default; }
 }
 .rules li + li { margin-top: 6px; }
 
+.cherry-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9rem;
+  padding: .7rem .85rem;
+  border: 1px solid #ddb5a4;
+  border-radius: 12px;
+  background: #fff2e4;
+  cursor: pointer;
+}
+.cherry-option strong { color: #8e2b36; }
+.cherry-option small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.cherry-option input { flex: 0 0 auto; }
+
 .scorecard {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -134,6 +153,28 @@ canvas {
   color: var(--muted);
 }
 #hint[data-danger] { color: #963b2a; font-weight: 700; }
+
+#cherry-fuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 4rem;
+  overflow: auto;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#cherry-fuses li {
+  padding: 3px 8px;
+  border: 1px solid #ddb5a4;
+  border-radius: 999px;
+  background: #fff2e4;
+  color: #8e2b36;
+  font-size: .75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#cherry-fuses li[data-urgent] { background: #962b3d; color: #fffaf1; }
 
 .ladder {
   border: 1px solid var(--line);
@@ -207,7 +248,7 @@ dialog::backdrop { background: #15251ec9; }
 dialog h2 { font-size: 2rem; }
 dialog p { color: var(--muted); line-height: 1.5; }
 .sound { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
-.sound input { width: 20px; height: 20px; accent-color: var(--ink); }
+.sound input, .cherry-option input { width: 20px; height: 20px; accent-color: #962b3d; }
 .replay { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
 #feedback:not(:empty):not(.sr-only) { padding: 6px 0; color: var(--muted); font-size: .8rem; }
 

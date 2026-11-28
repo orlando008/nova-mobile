@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CRATE, DROP_Y, FRUIT, HEIGHT, WIDTH, createCart, fruitBounds, fruitContact, fruitPath } from '../carts/orchard-drop/code.js';
+import {
+  CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, CHERRY_TIER, CRATE, DROP_Y, FRUIT, HEIGHT, WIDTH,
+  createCart, fruitBounds, fruitContact, fruitPath,
+} from '../carts/orchard-drop/code.js';
 import { DRAW_STRIDE, PICTURE_INDEX } from '../src/draw-list.mjs';
 import { createRuntime } from '../src/runtime.mjs';
 
@@ -17,6 +20,8 @@ const drop = x => frame(touch('down', x), touch('up', x));
 function advance(game, count) {
   for (let i = 0; i < count; i++) game.tick(frame());
 }
+
+const onFloor = (tier, x) => ({ tier, x, y: CRATE.floor - fruitBounds(tier).bottom });
 
 test('dragging clamps the drop and only the owning pointer can release it', () => {
   const game = make();
@@ -48,9 +53,48 @@ test('matching fruit merge on contact and score once', () => {
   const after = game.state();
   assert.equal(after.bodies.length, 1);
   assert.equal(after.bodies[0].tier, 1);
+  assert.equal(FRUIT[CHERRY_TIER].name, 'Cherry');
   assert.equal(after.bodies[0].y, CRATE.floor - fruitBounds(1, after.bodies[0].angle).bottom);
   assert.equal(after.score, 3);
   assert.equal(after.largest, 1);
+});
+
+test('Cherry Bombs mode preserves the regular fruit draw order', () => {
+  const regular = make();
+  const bombs = createRuntime(createCart, screen, [], pictures, { seed: 8, cherryBombs: true });
+  for (let i = 0; i < 32; i++) {
+    const { current, next, dropped } = regular.state();
+    assert.equal(bombs.state().current, current);
+    assert.equal(bombs.state().next, next);
+    for (const game of [regular, bombs]) {
+      game.tick(drop(40 + current * 53));
+      assert.equal(game.state().dropped, dropped + 1);
+      advance(game, 27);
+    }
+  }
+});
+
+test('a floor cherry from a blueberry merge arms with its full fuse', () => {
+  const pile = [onFloor(0, 165), onFloor(0, 179)];
+  const game = createRuntime(api => createCart(api, pile), screen, [], pictures, { cherryBombs: true });
+  advance(game, 1);
+  const { bodies, mergeCount } = game.state();
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].tier, CHERRY_TIER);
+  assert.equal(bodies[0].bombId, 1);
+  assert.equal(bodies[0].armedAt, mergeCount);
+});
+
+test('armed cherries merge into a peach and lose their fuses', () => {
+  const pile = [onFloor(CHERRY_TIER, 155), onFloor(CHERRY_TIER, 176)];
+  const game = createRuntime(api => createCart(api, pile), screen, [], pictures, { cherryBombs: true });
+  advance(game, 1);
+  const { bodies, mergeCount, lastBlast } = game.state();
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].tier, CHERRY_TIER + 1);
+  assert.equal(bodies[0].bombId, undefined);
+  assert.equal(mergeCount, 1);
+  assert.equal(lastBlast, null);
 });
 
 test('the banana contacts fruit around its curve and leaves its hollow open', () => {
@@ -153,6 +197,103 @@ test('two watermelons clear together and trigger one juicy harvest', () => {
   assert.match(status, /^JUICY!!/);
   advance(game, 60);
   assert.equal(game.state().harvestCount, 1);
+});
+
+test('making a watermelon does not trigger the juicy harvest', () => {
+  const pear = FRUIT.length - 2;
+  const game = createRuntime(api => createCart(api, [
+    onFloor(pear, 130), onFloor(pear, 210),
+  ]), screen, [], pictures);
+  game.tick(frame());
+  const { bodies, bursts, cue, harvestCount } = game.state();
+  assert.equal(bodies[0].tier, FRUIT.length - 1);
+  assert.equal(bursts[0].cleared, false);
+  assert.equal(cue.name, 'merge');
+  assert.equal(harvestCount, 0);
+});
+
+test('the fruit salad callout triggers once when a chain reaches four merges', () => {
+  const pairs = Array.from({ length: 6 }, (_, index) => {
+    const x = 35 + index * 53;
+    return [{ tier: 0, x, y: 330 }, { tier: 0, x: x + 7, y: 330 }];
+  });
+  for (const merges of [3, 4, 6]) {
+    const pile = pairs.slice(0, merges).flat();
+    const game = createRuntime(api => createCart(api, pile), screen, [], pictures);
+    advance(game, 1);
+    assert.equal(game.state().chain, merges);
+    assert.equal(game.state().fruitSaladCount, merges >= 4 ? 1 : 0);
+    advance(game, 1);
+    assert.equal(game.state().fruitSaladCount, merges >= 4 ? 1 : 0);
+  }
+});
+
+test('only the floor arms cherries, and every natural link in a chain counts', () => {
+  const stand = onFloor(5, 180);
+  const nearby = onFloor(CHERRY_TIER, 255);
+  const pile = [
+    onFloor(CHERRY_TIER, 319), { ...nearby, y: nearby.y - 3 },
+    { tier: CHERRY_TIER, x: stand.x,
+      y: stand.y + fruitBounds(5).top - fruitBounds(CHERRY_TIER).bottom + 1 }, stand,
+    { tier: 0, x: 64, y: 370 }, { tier: 0, x: 75, y: 370 },
+    { tier: 1, x: 90, y: 370 }, { tier: 2, x: 108, y: 370 },
+  ];
+  const makePile = cherryBombs => createRuntime(api => createCart(api, pile),
+    screen, [], pictures, { seed: 8, cherryBombs });
+  const game = makePile(true);
+  const replay = makePile(true);
+  const off = makePile(false);
+  for (const cart of [game, replay, off]) advance(cart, 1);
+  const { bodies, dropped, mergeCount, bursts } = game.state();
+  assert.equal(dropped, 0);
+  assert.equal(mergeCount, 3);
+  assert.deepEqual(bursts.map(burst => burst.chain), [1, 2, 3]);
+  assert.equal(bodies.find(body => body.tier === CHERRY_TIER && Math.abs(body.x - 180) < 3).landed, true);
+  assert.ok(bodies.every(body => !body.bombId || body.tier === CHERRY_TIER));
+  assert.deepEqual(bodies.filter(body => body.bombId).map(body => body.armedAt), [0]);
+  assert.equal(off.state().bodies.some(body => body.bombId), false);
+  for (const cart of [game, replay, off]) advance(cart, 12);
+  assert.deepEqual(game.state(), replay.state());
+  assert.deepEqual(game.state().bodies.filter(body => body.bombId).map(body => body.armedAt), [0, 3]);
+  assert.equal(off.state().bodies.some(body => body.bombId), false);
+});
+
+test('the fiftieth merge starts the song and only directly touching fruit burst afterward', () => {
+  const watermelon = FRUIT.length - 1;
+  const bomb = onFloor(CHERRY_TIER, 321);
+  const touching = { tier: 0, x: 329, y: bomb.y + fruitBounds(CHERRY_TIER).top - fruitBounds(0).bottom + 4 };
+  const pile = [
+    bomb, touching, onFloor(10, 195), { tier: CHERRY_TIER, x: 275, y: 330 },
+    // The first 49 pairs clear at once. The falling pair collides two ticks later.
+    ...Array.from({ length: 2 * (CHERRY_FUSE_MERGES - 1) },
+      (_, index) => ({ tier: watermelon, x: 78 + index % 2 * 5, y: 360 })),
+    { tier: watermelon, x: 78, y: 0 }, { tier: watermelon, x: 78, y: -142, vy: 9 },
+  ];
+  const game = createRuntime(api => createCart(api, pile), screen, [], pictures, { seed: 8, cherryBombs: true });
+  advance(game, 2);
+  assert.equal(game.state().mergeCount, CHERRY_FUSE_MERGES - 1);
+  assert.equal(game.state().bodies.find(body => body.bombId === 1).explodeAt, undefined);
+  advance(game, 1);
+  const scheduled = game.state().tick;
+  assert.equal(game.state().mergeCount, CHERRY_FUSE_MERGES);
+  assert.equal(game.state().bodies.find(body => body.bombId === 1).explodeAt, scheduled + CHERRY_SONG_TICKS);
+  advance(game, CHERRY_SONG_TICKS - 1);
+  const beforeBlast = game.state();
+  assert.equal(beforeBlast.lastBlast, null);
+  const cherry = beforeBlast.bodies.find(body => body.bombId === 1);
+  const touched = beforeBlast.bodies.filter(body => body !== cherry &&
+    fruitContact(cherry.tier, body.tier, body.x - cherry.x, body.y - cherry.y, cherry.angle, body.angle));
+  assert.deepEqual(touched.map(body => body.tier), [0]);
+  advance(game, 1);
+  const state = game.state();
+  assert.equal(state.lastBlast, scheduled + CHERRY_SONG_TICKS);
+  assert.equal(state.bodies.length, beforeBlast.bodies.length - 2);
+  assert.ok(!state.bodies.some(body => body.bombId === 1));
+  assert.ok(!state.bodies.some(body => body.tier === touched[0].tier && Math.abs(body.x - touched[0].x) < 12));
+  assert.ok(state.bodies.some(body => body.tier === 10), 'the nearby pear survives');
+  assert.ok(state.bodies.some(body => body.bombId > 1 && !body.explodeAt), 'other timers keep running');
+  assert.equal(state.mergeCount, beforeBlast.mergeCount);
+  assert.equal(state.harvestCount, beforeBlast.harvestCount);
 });
 
 test('a heavy merge gives nearby lighter fruit a stronger shove', () => {
