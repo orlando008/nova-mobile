@@ -11,6 +11,7 @@ const MIN_RADIUS = 3.5;
 const MULLIGAN_INTERVAL = 15;
 const BEAD_RADIUS = 2.4;
 const CONTACT_TOLERANCE = 1e-7;
+const SETTLE_MARGIN = 1e-6;
 const SHATTER_TICKS = 44;
 const AREA = (ARENA.right - ARENA.left) * (ARENA.bottom - ARENA.top);
 const inRange = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -45,6 +46,38 @@ export function availableRadius(x, y, bricks, bubbles) {
     space = Math.min(space, Math.hypot(x - bubble.x, y - bubble.y) - bubble.radius);
   }
   return Math.max(0, space);
+}
+
+// A bead that stops against the frame, a brick, or a bubble sits only its own radius away,
+// which is less than a bubble needs. Ease it straight away from whatever is too close so
+// edge landings still grow. A bead wedged into a gap too narrow for any bubble stays spent.
+export function settleBead(x, y, bricks, bubbles) {
+  for (let step = 0; step < 4; step++) {
+    const room = availableRadius(x, y, bricks, bubbles);
+    if (room >= MIN_RADIUS) return { x, y, room };
+    let pushX = 0;
+    let pushY = 0;
+    const away = (gap, nx, ny) => {
+      if (gap >= MIN_RADIUS) return;
+      pushX += nx * (MIN_RADIUS + SETTLE_MARGIN - gap);
+      pushY += ny * (MIN_RADIUS + SETTLE_MARGIN - gap);
+    };
+    const awayFrom = (dx, dy, extent) => {
+      const length = Math.hypot(dx, dy);
+      if (length > 0) away(length - extent, dx / length, dy / length);
+    };
+    away(x - ARENA.left, 1, 0);
+    away(ARENA.right - x, -1, 0);
+    away(y - ARENA.top, 0, 1);
+    away(ARENA.bottom - y, 0, -1);
+    for (const brick of bricks) {
+      awayFrom(x - inRange(x, brick.x, brick.x + brick.size), y - inRange(y, brick.y, brick.y + brick.size), 0);
+    }
+    for (const bubble of bubbles) awayFrom(x - bubble.x, y - bubble.y, bubble.radius);
+    x += pushX;
+    y += pushY;
+  }
+  return { x, y, room: availableRadius(x, y, bricks, bubbles) };
 }
 
 function circleContact(origin, dx, dy, bubble) {
@@ -199,8 +232,8 @@ export function createCart(api) {
     if (gesture) power = chargePower(tick - gesture.tick);
   }
 
-  function land(x, y, color) {
-    const goal = availableRadius(x, y, bricks, bubbles);
+  function land(contactX, contactY, color) {
+    const { x, y, room: goal } = settleBead(contactX, contactY, bricks, bubbles);
     if (goal < MIN_RADIUS) {
       phase = 'ready';
       status = 'No room to grow. Try another angle or power.';
@@ -324,7 +357,10 @@ export function createCart(api) {
     if (!gesture) return null;
     // A release with the same aim fires on the next tick.
     const preview = traceShot(angle, chargePower(tick + 1 - gesture.tick), bricks, bubbles);
-    return { ...shotPosition(preview, preview.distance), impact: preview.impact };
+    const contact = shotPosition(preview, preview.distance);
+    if (preview.impact !== 'land') return { ...contact, impact: preview.impact };
+    const { x, y, room } = settleBead(contact.x, contact.y, bricks, bubbles);
+    return room < MIN_RADIUS ? { ...contact, impact: 'spent' } : { x, y, impact: 'land' };
   }
 
   function state() {
