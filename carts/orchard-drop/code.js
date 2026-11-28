@@ -415,6 +415,7 @@ export function createCart(api, startingPile = []) {
   }
 
   let random = (api.options.seed ?? 1) >>> 0;
+  let fruitUntilCherry = cherryBombs ? 8 + random % 5 : null;
   let bag = [];
   let tick = 0;
   let dropped = 0;
@@ -433,6 +434,11 @@ export function createCart(api, startingPile = []) {
   let status = 'Press and drag to aim, then release to drop.';
 
   function nextFruit() {
+    if (fruitUntilCherry === 0) {
+      // Space out bonus cherries without advancing the regular fruit shuffle.
+      fruitUntilCherry = 14 + random % 5;
+      return CHERRY_BOMB_TIER;
+    }
     if (!bag.length) {
       bag = openingBag ? [0, 0, 1, 1, 2, 2, 3, 3] : [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
       openingBag = false;
@@ -441,9 +447,8 @@ export function createCart(api, startingPile = []) {
         const j = Math.floor(random / 4294967296 * (i + 1));
         [bag[i], bag[j]] = [bag[j], bag[i]];
       }
-      // Keep the standard draw order for the seed and insert one bonus cherry per bag.
-      if (cherryBombs) bag.splice(Math.floor(random / 4294967296 * bag.length), 0, CHERRY_BOMB_TIER);
     }
+    if (fruitUntilCherry !== null) fruitUntilCherry--;
     return bag.pop();
   }
 
@@ -718,7 +723,7 @@ export function createCart(api, startingPile = []) {
   function state() {
     return {
       tick, dropped, aimX, pointer, score, largest, chain, lastMerge, cooldown, danger, lost,
-      current, next, random, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
+      current, next, random, fruitUntilCherry, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
       bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, mergeCount, cherryBombs, lastBlast,
       status, readout: { score },
     };

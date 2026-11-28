@@ -61,14 +61,36 @@ test('matching fruit merge on contact and score once', () => {
   assert.equal(after.largest, 1);
 });
 
-test('the cherry bomb is a bonus draw outside the standard fruit order', () => {
-  const normal = make();
+test('bonus cherries have a minimum gap and preserve the regular draw order', () => {
+  function draws(game, count) {
+    const drawn = [];
+    for (let i = 0; i < count; i++) {
+      const { current, dropped } = game.state();
+      game.tick(drop(40 + current % 6 * 53));
+      assert.equal(game.state().dropped, dropped + 1);
+      drawn.push(current);
+      advance(game, 27);
+    }
+    return drawn;
+  }
+
   const bombs = createRuntime(createCart, screen, [], pictures, { seed: 8, cherryBombs: true });
-  const opening = ({ current, next, bag }) => [current, next, ...bag.toReversed()];
-  const standard = opening(normal.state());
-  const withBombs = opening(bombs.state());
-  assert.equal(withBombs.filter(tier => tier === CHERRY_BOMB_TIER).length, 1);
-  assert.deepEqual(withBombs.filter(tier => tier !== CHERRY_BOMB_TIER), standard);
+  const withBombs = draws(bombs, 53);
+  const gaps = [];
+  let previous = -1;
+  for (const [index, tier] of withBombs.entries()) {
+    if (tier !== CHERRY_BOMB_TIER) continue;
+    gaps.push(index - previous - 1);
+    previous = index;
+  }
+  assert.ok(gaps.length >= 3);
+  assert.ok(gaps[0] >= 8 && gaps[0] <= 12);
+  assert.ok(gaps.slice(1).every(gap => gap >= 14 && gap <= 18));
+  const regular = withBombs.filter(tier => tier !== CHERRY_BOMB_TIER);
+  assert.deepEqual(regular, draws(make(), regular.length));
+});
+
+test('bonus cherries stay outside the merge ladder', () => {
   assert.ok(!FRUIT.some(({ name }) => name === fruitType(CHERRY_BOMB_TIER).name));
 
   const piled = createRuntime(api => createCart(api, [
