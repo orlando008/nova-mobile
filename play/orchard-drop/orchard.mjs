@@ -1,4 +1,4 @@
-import { CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, FRUIT, HEIGHT, WIDTH, fruitPath, fruitType } from '../../carts/orchard-drop/code.js?v=7';
+import { CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, FRUIT, HEIGHT, WIDTH, fruitPath, fruitType } from '../../carts/orchard-drop/code.js?v=8';
 import { chooseCartOptions, pausePlayer, restartPlayer } from '../../src/player.mjs?v=5';
 import { TICK_MS } from '../../src/runtime.mjs?v=2';
 
@@ -29,12 +29,17 @@ const ladderItems = FRUIT.map(({ name }, tier) => {
 let audio;
 let audioReady;
 let harvestVoice;
+let fruitSaladVoice;
 let cherryVoice;
+const celebrationSources = new Set();
+let celebrationGeneration = 0;
+let nextCelebrationAt = 0;
 const singing = new Map();
 let lastFuses = '';
 let lastBlast = null;
 let harvestAnimation;
 let lastHarvest = 0;
+let lastFruitSalad = 0;
 let best = 0;
 let session;
 let lastCue = 0;
@@ -76,6 +81,7 @@ function unlockAudio() {
     audio ??= new AudioContext();
     audioReady = audio.resume().catch(() => {});
     harvestVoice ??= loadVoice('juicy.wav');
+    fruitSaladVoice ??= loadVoice('fruit-salad.mp3');
     if (cherryOptions[0].checked) cherryVoice ??= loadVoice('cherry-bomb.mp3');
   } catch {
     // The game also works on devices without Web Audio.
@@ -119,6 +125,33 @@ function clearHarvest() {
   harvestBanner.hidden = true;
 }
 
+function clearCelebrationAudio() {
+  celebrationGeneration++;
+  for (const source of celebrationSources) source.stop();
+  celebrationSources.clear();
+  nextCelebrationAt = 0;
+}
+
+function playCelebration(voice, fallback) {
+  if (!sound.checked || !audio) return;
+  const generation = celebrationGeneration;
+  void Promise.all([voice, audioReady]).then(([buffer]) => {
+    if (generation !== celebrationGeneration || !sound.checked || audio.state !== 'running') return;
+    if (!buffer) {
+      fallback?.();
+      return;
+    }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.addEventListener('ended', () => celebrationSources.delete(source), { once: true });
+    const start = Math.max(audio.currentTime, nextCelebrationAt);
+    source.start(start);
+    celebrationSources.add(source);
+    nextCelebrationAt = start + buffer.duration + .09;
+  });
+}
+
 function celebrateHarvest() {
   clearHarvest();
   harvestBanner.hidden = false;
@@ -134,19 +167,7 @@ function celebrateHarvest() {
     if (harvestAnimation === animation) harvestBanner.hidden = true;
   };
 
-  const currentSession = session;
-  if (!sound.checked || !audio) return;
-  void Promise.all([harvestVoice, audioReady]).then(([buffer]) => {
-    if (session !== currentSession || !sound.checked || audio.state !== 'running') return;
-    if (!buffer) {
-      playCue({ name: 'merge', tier: FRUIT.length - 1 });
-      return;
-    }
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    source.connect(audio.destination);
-    source.start();
-  });
+  playCelebration(harvestVoice, () => playCue({ name: 'merge', tier: FRUIT.length - 1 }));
 }
 
 function chooseSeed() {
@@ -266,13 +287,17 @@ for (const button of document.querySelectorAll('[data-new-run]')) {
     result.close();
     clearPop();
     clearHarvest();
+    clearCelebrationAudio();
     clearCherryVoices();
     restartPlayer();
   });
 }
 for (const id of ['record', 'replay', 'live']) byId(id).addEventListener('click', closeMenu);
 sound.addEventListener('change', () => {
-  if (!sound.checked) clearCherryVoices();
+  if (!sound.checked) {
+    clearCelebrationAudio();
+    clearCherryVoices();
+  }
   save();
 });
 for (const option of cherryOptions) {
@@ -298,11 +323,13 @@ byId('surface').addEventListener('cartframe', ({ detail }) => {
     session = detail.session;
     lastCue = 0;
     lastHarvest = 0;
+    lastFruitSalad = 0;
     lastBurst = undefined;
     lastBlast = null;
     resultShown = false;
     clearPop();
     clearHarvest();
+    clearCelebrationAudio();
     clearCherryVoices();
   }
   if (state.next !== lastNext) {
@@ -323,6 +350,10 @@ byId('surface').addEventListener('cartframe', ({ detail }) => {
   if (state.harvestCount > lastHarvest) {
     lastHarvest = state.harvestCount;
     celebrateHarvest();
+  }
+  if (state.fruitSaladCount > lastFruitSalad) {
+    lastFruitSalad = state.fruitSaladCount;
+    playCelebration(fruitSaladVoice);
   }
   updateCherryFuses(state);
   const burst = state.bursts.at(-1);

@@ -431,6 +431,7 @@ export function createCart(api, startingPile = []) {
   let lost = false;
   let cue = { id: 0 };
   let harvestCount = 0;
+  let fruitSaladCount = 0;
   let status = 'Press and drag to aim, then release to drop.';
 
   function nextFruit() {
@@ -490,6 +491,7 @@ export function createCart(api, startingPile = []) {
     const base = cleared ? 100 : (tier + 1) * (tier + 2) / 2;
     mergeCount++;
     chain = tick - lastMerge <= CHAIN_TICKS ? chain + 1 : 1;
+    if (chain === 4) fruitSaladCount++;
     lastMerge = tick;
     const points = base * Math.min(chain, 4);
     score += points;
@@ -724,7 +726,7 @@ export function createCart(api, startingPile = []) {
     return {
       tick, dropped, aimX, pointer, score, largest, chain, lastMerge, cooldown, danger, lost,
       current, next, random, fruitUntilCherry, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
-      bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, mergeCount, cherryBombs, lastBlast,
+      bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, fruitSaladCount, mergeCount, cherryBombs, lastBlast,
       status, readout: { score },
     };
   }

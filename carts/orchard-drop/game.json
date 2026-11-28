@@ -105,7 +105,13 @@
       "lazy": true,
       "bytes": 19820,
       "sha256": "c7d63a17c348e33a2ca50cb95c5b1641c53ae8bff7e9e92a55c7d890fea8c2a3"
+    },
+    {
+      "path": "assets/fruit-salad.mp3",
+      "lazy": true,
+      "bytes": 14492,
+      "sha256": "f8f65f6f5e52f6d93a3991ae834241af79ebeb85edaf2959482ade5b89f26dfa"
     }
   ],
-  "contentVersion": "740ba31eaa4138a3a0339bb06bfd09a8dd55a4578636be2fcb409969b84bd527"
+  "contentVersion": "6294cbe200982fdd7b0bf8fbbf67e9f6ff3128c92cf95960751f2af180c7db9d"
 }

@@ -216,6 +216,22 @@ test('making a watermelon does not trigger the juicy harvest', () => {
   assert.equal(harvestCount, 0);
 });
 
+test('the fruit salad callout triggers once when a chain reaches four merges', () => {
+  const pairs = Array.from({ length: 6 }, (_, index) => {
+    const x = 35 + index * 53;
+    return [{ tier: 0, x, y: 330 }, { tier: 0, x: x + 7, y: 330 }];
+  });
+  for (const merges of [3, 4, 6]) {
+    const pile = pairs.slice(0, merges).flat();
+    const game = createRuntime(api => createCart(api, pile), screen, [], pictures);
+    advance(game, 1);
+    assert.equal(game.state().chain, merges);
+    assert.equal(game.state().fruitSaladCount, merges >= 4 ? 1 : 0);
+    advance(game, 1);
+    assert.equal(game.state().fruitSaladCount, merges >= 4 ? 1 : 0);
+  }
+});
+
 test('only the floor arms cherries, and every natural link in a chain counts', () => {
   const stand = onFloor(5, 180);
   const nearby = onFloor(CHERRY_BOMB_TIER, 255);
