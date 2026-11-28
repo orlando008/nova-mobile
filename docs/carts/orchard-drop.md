@@ -8,12 +8,12 @@ Press and move horizontally anywhere in the crate to aim. Release to drop. A can
 
 ## Rules
 
-- Identical touching fruit merge automatically. The order is blueberry, cherry, peach, lime, fig, orange, banana, apple, pomegranate, coconut, golden pear, and watermelon.
+- Identical touching fruit merge automatically. The order is blueberry, strawberry, peach, lime, fig, orange, banana, apple, pomegranate, coconut, golden pear, and watermelon.
 - The first bag contains two of each of the first four fruits. Later bags also contain two figs and two oranges. A brief interval separates drops.
 - Off-center hits spin fruit, and the collision outline rotates with each piece. Heavy fruit transfer more momentum on impact. A growing fruit can push neighbors outward when it merges.
 - A merge into the second fruit is worth 3 points. Later tiers earn successively larger values through 78 points for a watermelon. Two watermelons clear both fruit and earn 100 points before any multiplier. The JUICY!! banner and voice celebrate the harvest.
 - Merges within 48 ticks of each other, with no new drop between them, increase the multiplier up to four times the base value.
-- Enable Cherry Bombs before starting a run. Each cherry arms the first time it touches the crate floor. Its counter advances on every subsequent merge, including chain reactions and merges caused by the pile settling. An armed cherry can still merge into a peach before its counter runs out.
+- Enable Cherry Bombs before starting a run to add one bonus cherry drop per bag. The cherries have their own sprite and stay outside the merge ladder. Each bomb arms when it first touches the crate floor. Every subsequent merge advances its counter, including chain reactions and merges caused by the pile settling.
 - After 50 merges, the cherry sings and then bursts. The blast removes the cherry and fruit directly touching it when it bursts. Fruit removed by a blast do not score or advance other countdowns.
 - A fruit that has made contact can start an overflow warning. If fruit stays above the dashed fill line for 90 ticks, the run ends once any singing cherries have burst. Merge or settle the pile below the line before the meter fills to continue.
 - Best score, sound, and Cherry Bomb preference are saved locally. A new game chooses a new seed.

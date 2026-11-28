@@ -18,6 +18,11 @@
       "sha256": "12942b076a250d2262524c3aee02ec9728d72798f9e1c8580dd313b2c21fbb3a"
     },
     {
+      "path": "assets/cherry.webp",
+      "bytes": 15154,
+      "sha256": "9bbf5c1b9a0c2f7102250ab5af13fe421c39cf05bb85d9f323eda312a147d4ee"
+    },
+    {
       "path": "assets/fruit-0.webp",
       "bytes": 10850,
       "sha256": "0dbade3e8f034cd75aa755f4620ced3ba4d09bc2f54f8e0652fdfc3f4fe1703a"
@@ -102,5 +107,5 @@
       "sha256": "c7d63a17c348e33a2ca50cb95c5b1641c53ae8bff7e9e92a55c7d890fea8c2a3"
     }
   ],
-  "contentVersion": "64bd09f1d3f4e58aeef78a92ed311bd352dc5d61d8c714d17cf6cd9ce3156aa9"
+  "contentVersion": "7fd987009e380af56c29fe684ba17512789c5d09da0f3df34aee1486d75a70f0"
 }
