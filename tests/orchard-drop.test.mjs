@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  CHERRY_BOMB_TIER, CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, CRATE, DROP_Y, FRUIT, HEIGHT, WIDTH,
-  createCart, fruitBounds, fruitContact, fruitPath, fruitType,
+  CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, CHERRY_TIER, CRATE, DROP_Y, FRUIT, HEIGHT, WIDTH,
+  createCart, fruitBounds, fruitContact, fruitPath,
 } from '../carts/orchard-drop/code.js';
 import { DRAW_STRIDE, PICTURE_INDEX } from '../src/draw-list.mjs';
 import { createRuntime } from '../src/runtime.mjs';
@@ -11,8 +11,6 @@ const screen = { w: WIDTH * 2, h: HEIGHT * 2, scale: 2, dpr: 1, safe: { top: 0, 
 const pictures = [
   { path: 'assets/crate.webp', width: WIDTH * 2, height: HEIGHT * 2 },
   ...FRUIT.map(({ pixels }, tier) => ({ path: fruitPath(tier), width: pixels, height: pixels })),
-  { path: fruitPath(CHERRY_BOMB_TIER), width: fruitType(CHERRY_BOMB_TIER).pixels,
-    height: fruitType(CHERRY_BOMB_TIER).pixels },
 ];
 const make = (seed = 8) => createRuntime(createCart, screen, [], pictures, { seed });
 const touch = (phase, x, id = 1) => ({ phase, x: x * 2, y: 200, id });
@@ -55,50 +53,48 @@ test('matching fruit merge on contact and score once', () => {
   const after = game.state();
   assert.equal(after.bodies.length, 1);
   assert.equal(after.bodies[0].tier, 1);
-  assert.equal(FRUIT[1].name, 'Strawberry');
+  assert.equal(FRUIT[CHERRY_TIER].name, 'Cherry');
   assert.equal(after.bodies[0].y, CRATE.floor - fruitBounds(1, after.bodies[0].angle).bottom);
   assert.equal(after.score, 3);
   assert.equal(after.largest, 1);
 });
 
-test('bonus cherries have a minimum gap and preserve the regular draw order', () => {
-  function draws(game, count) {
-    const drawn = [];
-    for (let i = 0; i < count; i++) {
-      const { current, dropped } = game.state();
-      game.tick(drop(40 + current % 6 * 53));
+test('Cherry Bombs mode preserves the regular fruit draw order', () => {
+  const regular = make();
+  const bombs = createRuntime(createCart, screen, [], pictures, { seed: 8, cherryBombs: true });
+  for (let i = 0; i < 32; i++) {
+    const { current, next, dropped } = regular.state();
+    assert.equal(bombs.state().current, current);
+    assert.equal(bombs.state().next, next);
+    for (const game of [regular, bombs]) {
+      game.tick(drop(40 + current * 53));
       assert.equal(game.state().dropped, dropped + 1);
-      drawn.push(current);
       advance(game, 27);
     }
-    return drawn;
   }
-
-  const bombs = createRuntime(createCart, screen, [], pictures, { seed: 8, cherryBombs: true });
-  const withBombs = draws(bombs, 53);
-  const gaps = [];
-  let previous = -1;
-  for (const [index, tier] of withBombs.entries()) {
-    if (tier !== CHERRY_BOMB_TIER) continue;
-    gaps.push(index - previous - 1);
-    previous = index;
-  }
-  assert.ok(gaps.length >= 3);
-  assert.ok(gaps[0] >= 8 && gaps[0] <= 12);
-  assert.ok(gaps.slice(1).every(gap => gap >= 14 && gap <= 18));
-  const regular = withBombs.filter(tier => tier !== CHERRY_BOMB_TIER);
-  assert.deepEqual(regular, draws(make(), regular.length));
 });
 
-test('bonus cherries stay outside the merge ladder', () => {
-  assert.ok(!FRUIT.some(({ name }) => name === fruitType(CHERRY_BOMB_TIER).name));
+test('a floor cherry from a blueberry merge arms with its full fuse', () => {
+  const pile = [onFloor(0, 165), onFloor(0, 179)];
+  const game = createRuntime(api => createCart(api, pile), screen, [], pictures, { cherryBombs: true });
+  advance(game, 1);
+  const { bodies, mergeCount } = game.state();
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].tier, CHERRY_TIER);
+  assert.equal(bodies[0].bombId, 1);
+  assert.equal(bodies[0].armedAt, mergeCount);
+});
 
-  const piled = createRuntime(api => createCart(api, [
-    onFloor(CHERRY_BOMB_TIER, 155), onFloor(CHERRY_BOMB_TIER, 175),
-  ]), screen, [], pictures, { cherryBombs: true });
-  advance(piled, 1);
-  assert.equal(piled.state().bodies.length, 2);
-  assert.equal(piled.state().mergeCount, 0);
+test('armed cherries merge into a peach and lose their fuses', () => {
+  const pile = [onFloor(CHERRY_TIER, 155), onFloor(CHERRY_TIER, 176)];
+  const game = createRuntime(api => createCart(api, pile), screen, [], pictures, { cherryBombs: true });
+  advance(game, 1);
+  const { bodies, mergeCount, lastBlast } = game.state();
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].tier, CHERRY_TIER + 1);
+  assert.equal(bodies[0].bombId, undefined);
+  assert.equal(mergeCount, 1);
+  assert.equal(lastBlast, null);
 });
 
 test('the banana contacts fruit around its curve and leaves its hollow open', () => {
@@ -234,11 +230,11 @@ test('the fruit salad callout triggers once when a chain reaches four merges', (
 
 test('only the floor arms cherries, and every natural link in a chain counts', () => {
   const stand = onFloor(5, 180);
-  const nearby = onFloor(CHERRY_BOMB_TIER, 255);
+  const nearby = onFloor(CHERRY_TIER, 255);
   const pile = [
-    onFloor(CHERRY_BOMB_TIER, 319), { ...nearby, y: nearby.y - 3 },
-    { tier: CHERRY_BOMB_TIER, x: stand.x,
-      y: stand.y + fruitBounds(5).top - fruitBounds(CHERRY_BOMB_TIER).bottom + 1 }, stand,
+    onFloor(CHERRY_TIER, 319), { ...nearby, y: nearby.y - 3 },
+    { tier: CHERRY_TIER, x: stand.x,
+      y: stand.y + fruitBounds(5).top - fruitBounds(CHERRY_TIER).bottom + 1 }, stand,
     { tier: 0, x: 64, y: 370 }, { tier: 0, x: 75, y: 370 },
     { tier: 1, x: 90, y: 370 }, { tier: 2, x: 108, y: 370 },
   ];
@@ -252,8 +248,8 @@ test('only the floor arms cherries, and every natural link in a chain counts', (
   assert.equal(dropped, 0);
   assert.equal(mergeCount, 3);
   assert.deepEqual(bursts.map(burst => burst.chain), [1, 2, 3]);
-  assert.equal(bodies.find(body => body.tier === CHERRY_BOMB_TIER && Math.abs(body.x - 180) < 3).landed, true);
-  assert.ok(bodies.every(body => !body.bombId || body.tier === CHERRY_BOMB_TIER));
+  assert.equal(bodies.find(body => body.tier === CHERRY_TIER && Math.abs(body.x - 180) < 3).landed, true);
+  assert.ok(bodies.every(body => !body.bombId || body.tier === CHERRY_TIER));
   assert.deepEqual(bodies.filter(body => body.bombId).map(body => body.armedAt), [0]);
   assert.equal(off.state().bodies.some(body => body.bombId), false);
   for (const cart of [game, replay, off]) advance(cart, 12);
@@ -264,10 +260,10 @@ test('only the floor arms cherries, and every natural link in a chain counts', (
 
 test('the fiftieth merge starts the song and only directly touching fruit burst afterward', () => {
   const watermelon = FRUIT.length - 1;
-  const bomb = onFloor(CHERRY_BOMB_TIER, 321);
-  const touching = { tier: 0, x: 329, y: bomb.y + fruitBounds(CHERRY_BOMB_TIER).top - fruitBounds(0).bottom + 4 };
+  const bomb = onFloor(CHERRY_TIER, 321);
+  const touching = { tier: 0, x: 329, y: bomb.y + fruitBounds(CHERRY_TIER).top - fruitBounds(0).bottom + 4 };
   const pile = [
-    bomb, touching, onFloor(10, 195), { tier: CHERRY_BOMB_TIER, x: 251, y: 330 },
+    bomb, touching, onFloor(10, 195), { tier: CHERRY_TIER, x: 275, y: 330 },
     // The first 49 pairs clear at once. The falling pair collides two ticks later.
     ...Array.from({ length: 2 * (CHERRY_FUSE_MERGES - 1) },
       (_, index) => ({ tier: watermelon, x: 78 + index % 2 * 5, y: 360 })),

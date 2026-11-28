@@ -1,4 +1,4 @@
-import { CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, FRUIT, HEIGHT, WIDTH, fruitPath, fruitType } from '../../carts/orchard-drop/code.js?v=8';
+import { CHERRY_FUSE_MERGES, CHERRY_SONG_TICKS, FRUIT, HEIGHT, WIDTH, fruitPath } from '../../carts/orchard-drop/code.js?v=9';
 import { chooseCartOptions, pausePlayer, restartPlayer } from '../../src/player.mjs?v=5';
 import { TICK_MS } from '../../src/runtime.mjs?v=2';
 
@@ -335,7 +335,7 @@ byId('surface').addEventListener('cartframe', ({ detail }) => {
   if (state.next !== lastNext) {
     lastNext = state.next;
     nextFruit.src = asset(state.next);
-    nextFruit.alt = fruitType(state.next).name;
+    nextFruit.alt = FRUIT[state.next].name;
   }
   if (state.largest !== lastLargest) {
     ladderItems[lastLargest]?.removeAttribute('data-largest');

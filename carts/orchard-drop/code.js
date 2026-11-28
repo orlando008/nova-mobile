@@ -4,7 +4,7 @@ export const CRATE = { left: 19, right: 341, floor: 441, line: 95 };
 export const DROP_Y = 44;
 export const FRUIT = [
   { name: 'Blueberry', radius: 11, pixels: 192 },
-  { name: 'Strawberry', radius: 15, pixels: 192 },
+  { name: 'Cherry', radius: 15, pixels: 192 },
   { name: 'Peach', radius: 20, pixels: 192 },
   { name: 'Lime', radius: 25, pixels: 288 },
   { name: 'Fig', radius: 30, pixels: 288 },
@@ -16,10 +16,8 @@ export const FRUIT = [
   { name: 'Golden pear', radius: 57, pixels: 512 },
   { name: 'Watermelon', radius: 66, pixels: 576 },
 ];
-export const CHERRY_BOMB_TIER = FRUIT.length;
-const fruitTypes = [...FRUIT, { name: 'Cherry Bomb', radius: 21, pixels: 256 }];
-export const fruitType = tier => fruitTypes[tier];
-export const fruitPath = tier => tier === CHERRY_BOMB_TIER ? 'assets/cherry.webp' : 'assets/fruit-' + tier + '.webp';
+export const CHERRY_TIER = 1;
+export const fruitPath = tier => 'assets/fruit-' + tier + '.webp';
 
 function ellipse(rx, ry, angle = 0) {
   return Array.from({ length: 32 }, (_, i) => {
@@ -64,10 +62,6 @@ const outlines = [
   ellipse(46, 41, .34),
   roundOutline([[48, 3], [62, 7], [69, 22], [74, 36], [85, 50], [91, 64], [87, 81], [73, 92], [49, 95], [26, 92], [10, 82], [5, 66], [12, 49], [24, 35], [29, 21], [35, 8]]),
   ellipse(47, 42, -.14),
-  // The stalk and leaf are decorative. Only the two berries make contact.
-  roundOutline([[45, 54], [49, 47], [57, 40], [69, 37], [79, 39], [88, 46], [92, 55], [94, 65],
-    [92, 74], [86, 81], [77, 86], [66, 89], [55, 86], [48, 81], [41, 88], [34, 91], [23, 92],
-    [13, 88], [6, 81], [3, 72], [3, 63], [6, 55], [12, 50], [22, 46], [32, 46], [40, 49]]),
 ];
 export const fruitOutline = tier => outlines[tier];
 
@@ -152,7 +146,7 @@ function makeGeometry(outline, pieces) {
   };
 }
 
-const localShapes = fruitTypes.map(({ radius }, tier) => {
+const localShapes = FRUIT.map(({ radius }, tier) => {
   const outline = localPoints(outlines[tier], radius);
   return { outline, pieces: convexPieces(outline) };
 });
@@ -388,7 +382,7 @@ function separate(a, b, { nx, ny, depth, x, y }) {
 
 export function createCart(api, startingPile = []) {
   const bodies = startingPile.map(({ tier, x, y, vx = 0, vy = 0, angle = 0, spin = 0 }) =>
-    ({ tier, x, y, vx, vy, angle, spin, radius: fruitType(tier).radius, landed: false, born: -12 }));
+    ({ tier, x, y, vx, vy, angle, spin, radius: FRUIT[tier].radius, landed: false, born: -12 }));
   const bursts = [];
   const splatter = [];
   const geometries = new WeakMap();
@@ -408,14 +402,13 @@ export function createCart(api, startingPile = []) {
 
   function confineBody(body) {
     const floorContact = confine(body, bodyGeometry(body));
-    if (floorContact && cherryBombs && body.tier === CHERRY_BOMB_TIER && !body.bombId) {
+    if (floorContact && cherryBombs && body.tier === CHERRY_TIER && !body.bombId) {
       body.bombId = nextBombId++;
       body.armedAt = mergeCount;
     }
   }
 
   let random = (api.options.seed ?? 1) >>> 0;
-  let fruitUntilCherry = cherryBombs ? 8 + random % 5 : null;
   let bag = [];
   let tick = 0;
   let dropped = 0;
@@ -435,11 +428,6 @@ export function createCart(api, startingPile = []) {
   let status = 'Press and drag to aim, then release to drop.';
 
   function nextFruit() {
-    if (fruitUntilCherry === 0) {
-      // Space out bonus cherries without advancing the regular fruit shuffle.
-      fruitUntilCherry = 14 + random % 5;
-      return CHERRY_BOMB_TIER;
-    }
     if (!bag.length) {
       bag = openingBag ? [0, 0, 1, 1, 2, 2, 3, 3] : [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
       openingBag = false;
@@ -449,7 +437,6 @@ export function createCart(api, startingPile = []) {
         [bag[i], bag[j]] = [bag[j], bag[i]];
       }
     }
-    if (fruitUntilCherry !== null) fruitUntilCherry--;
     return bag.pop();
   }
 
@@ -462,7 +449,7 @@ export function createCart(api, startingPile = []) {
   }
 
   function drop() {
-    const { name, radius } = fruitType(current);
+    const { name, radius } = FRUIT[current];
     const x = aim();
     if (guideEnd(x, current) < DROP_Y) {
       status = 'That spot is blocked. Try another part of the crate.';
@@ -470,7 +457,7 @@ export function createCart(api, startingPile = []) {
     }
     bodies.push({ tier: current, radius, x, y: DROP_Y, vx: dropped % 2 ? .12 : -.12, vy: 0,
       angle: 0, spin: 0, landed: false, born: tick - 12 });
-    if (current !== CHERRY_BOMB_TIER) largest = Math.max(largest ?? current, current);
+    largest = Math.max(largest ?? current, current);
     dropped++;
     cooldown = DROP_DELAY;
     chain = 0;
@@ -569,7 +556,7 @@ export function createCart(api, startingPile = []) {
         const b = bodies[j];
         const contact = collide(bodyGeometry(a), bodyGeometry(b), b.x - a.x, b.y - a.y);
         if (!contact) continue;
-        if (a.tier === b.tier && a.tier !== CHERRY_BOMB_TIER) {
+        if (a.tier === b.tier && !a.explodeAt && !b.explodeAt) {
           merge(i, j);
           break;
         }
@@ -652,7 +639,7 @@ export function createCart(api, startingPile = []) {
     const rect = (x, y, w, h, color) => api.rect(x * scale, y * scale, w * scale, h * scale, color);
     const fruit = (tier, x, y, radius, opacity = 1, angle = 0) => api.spr(fruitPath(tier), x * scale, y * scale, {
       // Cover the subpixel seam where the antialiased edges of two fruit touch.
-      scale: (radius + FRUIT_EDGE_BLEED) * 2 * scale / fruitType(tier).pixels,
+      scale: (radius + FRUIT_EDGE_BLEED) * 2 * scale / FRUIT[tier].pixels,
       anchor: [.5, .5], alpha: opacity, rot: angle,
     });
     api.spr('assets/crate.webp', 0, 0, { sx: scale / 2, sy: scale / 2 });
@@ -669,7 +656,7 @@ export function createCart(api, startingPile = []) {
 
     if (!lost && !cooldown) {
       const x = aim();
-      const { radius } = fruitType(current);
+      const { radius } = FRUIT[current];
       const end = guideEnd(x, current);
       const guideColor = [.16, .37, .27, pointer === null ? .58 : .9];
       for (let y = DROP_Y + shapes[current].bottom + 7; y < end; y += 10) {
@@ -725,7 +712,7 @@ export function createCart(api, startingPile = []) {
   function state() {
     return {
       tick, dropped, aimX, pointer, score, largest, chain, lastMerge, cooldown, danger, lost,
-      current, next, random, fruitUntilCherry, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
+      current, next, random, openingBag, bag: [...bag], bodies: bodies.map(body => ({ ...body })),
       bursts: bursts.map(burst => ({ ...burst })), cue, harvestCount, fruitSaladCount, mergeCount, cherryBombs, lastBlast,
       status, readout: { score },
     };
