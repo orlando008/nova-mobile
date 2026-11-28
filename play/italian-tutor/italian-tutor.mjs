@@ -10,6 +10,7 @@ const screens = ['home', 'quiz', 'results', 'rules', 'rule'].map(element);
 const ruleById = new Map(RULES.map(rule => [rule.id, rule]));
 const topicById = new Map(TOPICS.map(topic => [topic.id, topic]));
 const voice = 'speechSynthesis' in window ? window.speechSynthesis : null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let progress = load();
 let lesson = null;
@@ -152,30 +153,52 @@ function renderSentence(question, filled) {
   const blank = make('span', filled ? 'blank filled' : 'blank', filled ? word : '');
   if (!filled) blank.setAttribute('aria-label', 'blank');
   sentence.replaceChildren(before, blank, after);
+  return blank;
+}
+
+function renderQuizProgress(completed) {
+  const total = lesson.queue.length;
+  element('quiz-count').textContent = `${Math.min(lesson.position + 1, total)} / ${total}`;
+  element('quiz-progress').replaceChildren(...Array.from({ length: total },
+    (_, index) => make('span', index < completed ? 'done' : '')));
 }
 
 function present() {
   const { question, retry } = lesson.queue[lesson.position];
   lesson.answered = false;
-  const done = lesson.position;
-  element('quiz-count').textContent = `${Math.min(done + 1, lesson.queue.length)} / ${lesson.queue.length}`;
-  element('quiz-progress').style.transform = `scaleX(${done / lesson.queue.length})`;
+  renderQuizProgress(lesson.position);
   element('retry-note').hidden = !retry;
+  delete element('sentence').dataset.result;
   renderSentence(question, false);
   element('english').textContent = question.english;
+  element('choices').hidden = false;
   const capital = atSentenceStart(question.sentence.split('___')[0]);
   element('choices').replaceChildren(...question.choices.map((choice, index) => {
     const button = make('button', 'choice');
     button.type = 'button';
     button.lang = 'it';
     button.dataset.choice = choice;
-    button.append(make('span', 'key', String(index + 1)), make('span', '', capital ? capitalize(choice) : choice));
+    const key = make('span', 'key', String(index + 1));
+    key.setAttribute('aria-hidden', 'true');
+    button.setAttribute('aria-keyshortcuts', key.textContent);
+    button.append(key, make('span', '', capital ? capitalize(choice) : choice));
     button.addEventListener('click', () => answer(choice));
     return button;
   }));
   element('feedback').hidden = true;
   element('next').hidden = true;
   element('sentence').focus({ preventScroll: true });
+}
+
+function snapTile(blank, source) {
+  const target = blank.getBoundingClientRect();
+  const x = source.left + source.width / 2 - (target.left + target.width / 2);
+  const y = source.top + source.height / 2 - (target.top + target.height / 2);
+  blank.animate([
+    { transform: `translate(${x}px, ${y}px) scale(1.18)` },
+    { transform: 'translate(0, 0) scale(1.08)', offset: .83 },
+    { transform: 'none' },
+  ], { duration: 330, easing: 'cubic-bezier(.22, .72, .34, 1)' });
 }
 
 function answer(choice) {
@@ -191,17 +214,24 @@ function answer(choice) {
   lesson.touched.set(question.rule, { right: tally.right + (correct ? 1 : 0), tries: tally.tries + 1 });
   if (!correct && !entry.retry) lesson.queue.push({ question, retry: true });
 
-  for (const button of element('choices').children) {
+  const choices = element('choices');
+  const source = correct && !reducedMotion.matches
+    ? [...choices.children].find(button => button.dataset.choice === choice)?.getBoundingClientRect()
+    : null;
+  for (const button of choices.children) {
     button.disabled = true;
     if (button.dataset.choice === question.answer) button.dataset.result = 'correct';
     else if (button.dataset.choice === choice) button.dataset.result = 'wrong';
   }
-  renderSentence(question, true);
+  const blank = renderSentence(question, true);
   element('sentence').dataset.result = correct ? 'correct' : 'wrong';
+  choices.hidden = correct;
   const rule = ruleById.get(question.rule);
   const praise = ['Esatto!', 'Perfetto!', 'Bravo!', 'Giusto!'][lesson.position % 4];
   const { before, word, after } = fillSentence(question.sentence, question.answer);
-  element('feedback-head').textContent = correct ? praise
+  const feedbackHead = element('feedback-head');
+  feedbackHead.lang = correct ? 'it' : 'en';
+  feedbackHead.textContent = correct ? praise
     : `Not quite. It’s “${word}”${entry.retry ? '.' : ', and this one will come back at the end.'}`;
   element('feedback').dataset.result = correct ? 'correct' : 'wrong';
   element('feedback-chip').textContent = rule.title;
@@ -209,12 +239,14 @@ function answer(choice) {
   element('feedback').hidden = false;
   element('speak').hidden = !voice;
   element('speak').onclick = () => speak(before + word + after);
-  element('quiz-progress').style.transform = `scaleX(${(lesson.position + 1) / lesson.queue.length})`;
-  element('quiz-count').textContent = `${lesson.position + 1} / ${lesson.queue.length}`;
+  renderQuizProgress(lesson.position + 1);
   const next = element('next');
-  next.textContent = lesson.position + 1 < lesson.queue.length ? 'Continue' : 'See results';
+  const hasMore = lesson.position + 1 < lesson.queue.length;
+  next.lang = hasMore ? 'it' : 'en';
+  next.textContent = hasMore ? 'Continua' : 'See results';
   next.hidden = false;
   next.focus({ preventScroll: true });
+  if (source) snapTile(blank, source);
 }
 
 function speak(text) {
@@ -230,7 +262,6 @@ function speak(text) {
 
 function advance() {
   if (!lesson?.answered) return;
-  delete element('sentence').dataset.result;
   if (++lesson.position < lesson.queue.length) {
     present();
     return;
