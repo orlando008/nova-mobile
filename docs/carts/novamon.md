@@ -1,7 +1,7 @@
 # Novamon Gym Challenge
 
 **Cart id:** `novamon` · **Title:** Novamon Gym Challenge · **Shelf:** Arcade · **Orientation:** portrait ·
-**Status:** spec, draft 2 (November 29, 2026). It replaces the gym-manager draft 1, which is in git history.
+**Status:** implemented on November 29, 2026. This draft replaces the earlier gym-manager design.
 
 Novamon Gym Challenge is a short roguelite auto-battler for NOVA Mobile. You're a new trainer who sets out to beat 8
 gyms in a row, ending with the Champion. Before each gym you **draft**: pick 1 of 3 cards (a new mon, training, a held
@@ -311,19 +311,18 @@ Both sides use the same logic. The leader's team isn't any smarter.
 
 - **Gym types:** at the start of a run, 7 gym types are drawn from the 15 without repeats, using the run's generator.
 - **Gym 8 is the Champion**, whose team has 6 mons of different types.
-- **Each gym leader** has a name drawn from the fighter name lists (200 first names and 101 last names, from FeneMon
-  `FeneMonLib/JsonData`), a gym type, and a team built by the rules below.
+- **Each gym leader** has an original name and portrait tied to their gym type. Each run drafts a new team for the leader.
 
 | Gym | Mons | Leader level | Par level (drafted mons) | Leader items |
 |---|---|---|---|---|
 | 1 | 2 | 3 | 3 | 0 |
-| 2 | 3 | 5 | 4 | 0 |
-| 3 | 3 | 7 | 6 | 0 |
-| 4 | 4 | 9 | 8 | 1 |
-| 5 | 4 | 11 | 10 | 1 |
-| 6 | 5 | 13 | 12 | 2 |
-| 7 | 5 | 15 | 14 | 2 |
-| Champion | 6 | 17 | 16 | 3 |
+| 2 | 3 | 4 | 4 | 0 |
+| 3 | 3 | 6 | 6 | 0 |
+| 4 | 4 | 8 | 8 | 1 |
+| 5 | 4 | 10 | 10 | 1 |
+| 6 | 5 | 12 | 12 | 2 |
+| 7 | 5 | 14 | 14 | 2 |
+| Champion | 6 | 15 | 17 | 3 |
 
 - **Team makeup:** about 70% of a gym's mons are its type (the first and last mons always are). The rest are a
   **cover** type: a type that is strong against the types that beat the gym's type. For example, Fire is weak to
@@ -522,14 +521,14 @@ The implementer makes the art and sound.
 | Asset | Count | Size | Notes |
 |---|---|---|---|
 | Mon portraits | 45 (phase 1: 30) | 512 × 512 | Facing right, and the viewer mirrors your side. The 3 roles of each type should look clearly different |
-| Mon icons | Same as portraits | 128 × 128 | Can be scaled-down portraits if they still read clearly |
-| Type badges | 15 | 128 × 128 | Also used in the share card's legend |
+| Mon icons | Same as portraits | 128 × 128 | The interface scales down the portrait for icons |
+| Type badges | 15 | Scalable | CSS badges use a symbol and type color. Share text uses type emoji |
 | Gym leader portraits | 16 | 384 × 384 | One per type plus the Champion. Each type's leader is used whenever that gym comes up |
 | Arena backgrounds | 15 + Champion (phase 1: 4 generic) | 720 × 900 | Behind the battle |
-| Gym badges | 15 | 128 × 128 | The badge row and the route map |
-| Item icons | 11 + 1 Charm template tinted by type | 128 × 128 | |
-| Card frames | 4 (mon, training, item, tutor) | 400 × 560 | |
-| Logo | 1 | about 600 × 300 | "NOVAMON GYM CHALLENGE" |
+| Gym badges | 16 | Scalable | CSS medallions for the badge row and route map |
+| Item icons | 10 + 1 Charm template tinted by type | 256 × 256 | The training card also has its own icon |
+| Card frames | 4 (mon, training, item, tutor) | Responsive | CSS card frames |
+| Logo | 1 | Included in poster | "NOVAMON GYM CHALLENGE" |
 | Poster | 1 | **1200 × 630** | Required by the manifest (SPEC 9.2) |
 | App icon | 1 | **512 × 512** | Required by the manifest |
 
@@ -615,4 +614,15 @@ Run each one for 1,000 seeded runs. These are the starting targets for tuning `C
   finish happens in fewer than 0.5% of pairings.
 - **Variety:** no single species shows up in more than 25% of the Counter bot's Champion-winning teams.
 
-The bot prints a summary table, and tuned results are noted in this spec's Status line.
+Run the sweep with `node carts/novamon/tests/balance.mjs`. It prints a summary table for random, greedy, and counter drafting.
+
+The first 1,000-seed sweep per strategy produced these results after tuning the gym levels:
+
+| Drafter | Average badges | Champion wins | Median gym turns |
+|---|---:|---:|---:|
+| Random | 2.95 | 0.4% | 14 |
+| Greedy | 5.05 | 11.2% | 17 |
+| Counter | 5.41 | 16.3% | 13 |
+
+The Counter drafter met its badge and Champion targets. Greedy exceeded its Champion target, the median pairing
+was two turns, and Psyolotl appeared on 28.8% of the Counter drafter's Champion-winning teams.
