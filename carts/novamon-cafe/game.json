@@ -14,8 +14,8 @@
   "assets": [
     {
       "path": "assets/data.mjs",
-      "bytes": 8159,
-      "sha256": "0b205aa4f093ed04f5815df3d43860d3648683b91a74ccc981beb46b75882e74"
+      "bytes": 11538,
+      "sha256": "fc5edda5306e8d3ce3d76b06089ec6cc9e9f71ea4f580c7afcc9af066f8dd0f5"
     },
     {
       "path": "assets/food/berry-tart.webp",
@@ -30,10 +30,28 @@
       "sha256": "4954c0cd8b818bbfa8424432b814096cd5b6f2cf66e7267f66d6e95d7d62b95a"
     },
     {
+      "path": "assets/food/boulder-platter.webp",
+      "lazy": true,
+      "bytes": 15496,
+      "sha256": "ae85b5349aeef6ef90483814c54e61f3bc33103e305d766c86f4a3e899359ffc"
+    },
+    {
       "path": "assets/food/cups.webp",
       "lazy": true,
       "bytes": 11180,
       "sha256": "1019237a396f1f2a393e0eea65ead83274d92ded6ff52a9d9cbb9137a863ede0"
+    },
+    {
+      "path": "assets/food/dragonfruit-cake.webp",
+      "lazy": true,
+      "bytes": 13488,
+      "sha256": "33467ccc7f5b3876337cfe7f2b2eea9f851f75adf0bca55d6c9d12ad5e1de0df"
+    },
+    {
+      "path": "assets/food/dream-cocoa.webp",
+      "lazy": true,
+      "bytes": 12986,
+      "sha256": "937becbe9fe0e7406eea4ba47d654966cd24e3e05302c7c1710302f592ba7691"
     },
     {
       "path": "assets/food/ember-bun.webp",
@@ -46,6 +64,18 @@
       "lazy": true,
       "bytes": 16134,
       "sha256": "d4b607c0afe054e97fd8900a24b18b151a48de932ea80ec4c29a5b94e0363bc8"
+    },
+    {
+      "path": "assets/food/glacier-sundae.webp",
+      "lazy": true,
+      "bytes": 12490,
+      "sha256": "9d2b95d81c92a871190a664fb99514261907f6048fa542377deaf37632d3a3cd"
+    },
+    {
+      "path": "assets/food/hearty-stew.webp",
+      "lazy": true,
+      "bytes": 13798,
+      "sha256": "417a7aef2acd1917fe29b93a20c9df386a6d2e97b5ee33477b27ccf6c7baed3a"
     },
     {
       "path": "assets/food/herb.webp",
@@ -76,6 +106,12 @@
       "lazy": true,
       "bytes": 12604,
       "sha256": "5135f8b1ef9ea07a5c7908e224ea0d97bdfb0f0b83e09be59ef5f073ad35b326"
+    },
+    {
+      "path": "assets/food/snow-cone.webp",
+      "lazy": true,
+      "bytes": 10586,
+      "sha256": "7a31df7723ab309eefd45e579a7622c63366f29c94ef9551e2c4dde6b8b13290"
     },
     {
       "path": "assets/food/spark-espresso.webp",
@@ -372,10 +408,22 @@
       "sha256": "3701e8516b15a6bcd53cfaf9e876ea4eb14ced1129320b24756f37a817c12707"
     },
     {
+      "path": "assets/rooms/cellar.webp",
+      "lazy": true,
+      "bytes": 100838,
+      "sha256": "cd058f9663c536c62c10ad9adf9b6e2bdbf22bc601765ade4dff09ac09e3d59a"
+    },
+    {
       "path": "assets/rooms/espresso.webp",
       "lazy": true,
       "bytes": 98172,
       "sha256": "79d8d91b995990ab5cd8486e514c6b7fb81accdd131d2de551a117502ebb464d"
+    },
+    {
+      "path": "assets/rooms/frost.webp",
+      "lazy": true,
+      "bytes": 102608,
+      "sha256": "65f78d06343abe449b3fc800b9f81573263b5f2714c4dd2d6b733fb6afce277e"
     },
     {
       "path": "assets/rooms/garden.webp",
@@ -388,6 +436,18 @@
       "lazy": true,
       "bytes": 112050,
       "sha256": "c074fc60b6296bb5b3b01cf31addb7e0c656caec4665c8bcae26d3bbc3b0bbc7"
+    },
+    {
+      "path": "assets/rooms/lounge-night.webp",
+      "lazy": true,
+      "bytes": 93074,
+      "sha256": "0c525a5841fc8357d28be3d9778c471dfc7752f90d21af6704973a1d7b2b2d6a"
+    },
+    {
+      "path": "assets/rooms/lounge.webp",
+      "lazy": true,
+      "bytes": 97020,
+      "sha256": "3b42a50fae96c05ab3d352130e5b74facbab1895f2558babe0fd03059b787a37"
     },
     {
       "path": "assets/rooms/terrace.webp",
@@ -444,5 +504,5 @@
       "sha256": "eab1c81c2a2d99a325fa30cd8c374df17499fda13777c2c0de1b786516e67848"
     }
   ],
-  "contentVersion": "fd8b59b2fb1687dbd19885d4c0bee0290e8d00b22c2528db998e1fe6b74dd56b"
+  "contentVersion": "9c0f7f9c09fb1161b8d9dcca6a9cd08f971854886d5bbd36f5384ce58f0c67ea"
 }

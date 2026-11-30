@@ -1,7 +1,7 @@
 const key = 'nova-mobile.novamon-cafe.save';
 
 export function defaultSave() {
-  return { format: 1, cafe: null, settings: { music: 0.42, sfx: 0.55, haptics: true, reducedMotion: false } };
+  return { format: 1, cafe: null, away: null, settings: { music: 0.42, sfx: 0.55, haptics: true, reducedMotion: false } };
 }
 
 export function migrate(raw) {
@@ -10,8 +10,30 @@ export function migrate(raw) {
   const cafe = raw.cafe;
   return {
     ...defaults,
-    cafe: cafe ? { records: { served: 0, coins: 0, dishes: 0, left: 0 }, batches: {}, clockRemainder: 0, ...cafe } : null,
+    away: raw.away ?? null,
+    cafe: cafe ? {
+      batches: {}, clockRemainder: 0, dishesMade: {}, nightStart: null,
+      ...cafe,
+      records: { served: 0, coins: 0, dishes: 0, left: 0, ...cafe.records },
+      grown: { berry: 0, herb: 0, ...cafe.grown },
+      mons: Object.fromEntries(Object.entries(cafe.mons ?? {}).map(([id, mon]) =>
+        [id, { friendship: mon.dishes ?? 0, lastTreat: null, ...mon }])),
+    } : null,
     settings: { ...defaults.settings, ...raw.settings },
+  };
+}
+
+export function combineSummaries(first, second) {
+  if (!first || !second) return first ?? second;
+  const combine = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(key =>
+    [key, (a[key] ?? 0) + (b[key] ?? 0)]));
+  return {
+    seconds: first.seconds + second.seconds,
+    served: first.served + second.served,
+    coins: first.coins + second.coins,
+    xp: first.xp + second.xp,
+    dishes: combine(first.dishes, second.dishes),
+    grown: combine(first.grown, second.grown),
   };
 }
 

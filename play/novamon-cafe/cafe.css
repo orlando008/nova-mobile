@@ -218,3 +218,32 @@ dialog header button { width: 44px; font-size: 1.35rem; padding: 0; }
 .toast { position: fixed; z-index: 8; bottom: max(76px, calc(65px + env(safe-area-inset-bottom))); left: 50%; transform: translateX(-50%); max-width: 90%; width: max-content; background: #254934; color: white; padding: .45rem .75rem; border-radius: 12px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { transition: none !important; animation: none !important; }
+
+#phase { font-weight: 850; }
+.is-night .status { background: linear-gradient(#5f456f, #483752); border-color: #2f2942; color: #fff0d6; }
+.is-night .room-scene:not(.scene-lounge) { background-image: linear-gradient(#30224977, #2419326e), var(--room); }
+.is-night .scene-lounge { background-image: var(--night-room); }
+.station-frost { left: 27%; top: 24%; }
+.station-kitchen { right: 9%; top: 26%; }
+.station-lounge { right: 12%; top: 27%; }
+.scene-cellar .customer { left: 17%; top: 54%; }
+.daylight { min-width: 106px; width: max-content; display: grid; place-content: center; color: #6b4f72; }
+.golden-apron { position: relative; }
+.golden-apron::after {
+  content: "★"; position: absolute; bottom: 3px; left: 44%; padding: 1px 4px; line-height: 1.05;
+  background: #f6cf55; color: #663e18; border: 1px solid #a0641f; border-radius: 5px 5px 8px 8px;
+}
+.friendship {
+  display: grid; gap: .22rem; padding: .53rem .6rem; border: 1px solid #e0b790; border-radius: 11px;
+  background: #fcead9; color: #614131;
+}
+.friendship progress { width: 100%; accent-color: #ad6d57; }
+.signature-art { border: 2px solid #c3892e; background: #ffefb9; border-radius: 10px; }
+.signature-art img { width: 50px; height: 50px; }
+.away-totals { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); text-align: center; gap: .35rem; }
+.away-totals div { display: grid; padding: .52rem .16rem; border: 1px solid #b8c283; border-radius: 10px; background: #e9efd2; }
+.away-totals strong { font-size: 1.25rem; color: #345537; }
+.away-list { display: grid; gap: .25rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.away-list li, .away-visitor { display: flex; align-items: center; gap: .4rem; padding: .16rem .4rem; background: #f6eacb; border-radius: 9px; }
+.away-list img, .away-visitor img { width: 44px; height: 44px; }
+.away-list b { margin-left: auto; }

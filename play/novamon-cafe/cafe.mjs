@@ -1,12 +1,12 @@
-import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs';
+import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs?v=2';
 import {
-  newCafe, advance, resumeClock, assign, rest, rename, rush, buyRoom, upgradeStation,
+  newCafe, advance, catchUp, resumeClock, isNight, untilLightChange, menuDishes, treat, assign, rest, rename, rush, buyRoom, upgradeStation,
   buyDecor, placeDecor, setMenu, befriend,
-} from '../../carts/novamon-cafe/code.js';
-import { cue, setAudio, unlock } from './audio.mjs?v=1';
-import { defaultSave, load, store } from './save.mjs';
+} from '../../carts/novamon-cafe/code.js?v=2';
+import { cue, setAudio, unlock } from './audio.mjs?v=2';
+import { defaultSave, load, store, combineSummaries } from './save.mjs?v=2';
 import { bindStaffDrag } from './staff-drag.mjs';
-import * as view from './views.mjs?v=2';
+import * as view from './views.mjs?v=3';
 
 const main = document.querySelector('#main');
 const sheet = document.querySelector('#sheet');
@@ -15,6 +15,7 @@ const account = document.querySelector('#account');
 const level = document.querySelector('#level');
 const xp = document.querySelector('#xp');
 const coins = document.querySelector('#coins');
+const phase = document.querySelector('#phase');
 const note = document.querySelector('#storage-note');
 const toast = document.querySelector('#announcement');
 const display = new WeakMap();
@@ -53,7 +54,12 @@ function paintStatus() {
   level.textContent = 'Café Level ' + cafe.level;
   xp.max = ceiling ? ceiling - floor : 1;
   xp.value = ceiling ? cafe.xp - floor : 1;
-  xp.setAttribute('aria-valuetext', ceiling ? cafe.xp + ' of ' + ceiling + ' experience' : 'Level 4');
+  xp.setAttribute('aria-valuetext', ceiling ? cafe.xp + ' of ' + ceiling + ' experience' : 'Level ' + cafe.level);
+  const night = isNight(cafe);
+  phase.hidden = cafe.nightStart == null;
+  const minutes = Math.ceil(untilLightChange(cafe) / 60);
+  phase.textContent = night ? '☾ Night · ' + minutes + 'm' : '☀ Day · ' + minutes + 'm';
+  document.body.classList.toggle('is-night', night);
   coins.textContent = '◉ ' + cafe.coins.toLocaleString('en-US');
   coins.setAttribute('aria-label', cafe.coins + ' coins');
 }
@@ -102,7 +108,7 @@ function render({ focus = false } = {}) {
     else button.removeAttribute('aria-current');
   }
   document.body.classList.toggle('reduce-motion', save.settings.reducedMotion);
-  setAudio(save.settings, page !== 'title');
+  setAudio(save.settings, page !== 'title', cafe ? isNight(cafe) : false);
   if (focus) {
     const heading = main.querySelector('h1');
     heading.tabIndex = -1;
@@ -119,7 +125,8 @@ function go(next) {
   } else render();
 }
 
-function show({ title, body }) {
+function show({ title, body }, recap = false) {
+  sheet.toggleAttribute('data-recap', recap);
   sheet.innerHTML = '<header><h2 id="sheet-title">' + title + '</h2>' + view.btn('close', '×', {
     attrs: ' aria-label="Close"',
   }) + '</header><div class="sheet-body">' + body + '</div>';
@@ -169,13 +176,31 @@ function settings() {
   });
 }
 
+function returnToCafe() {
+  const now = Date.now();
+  if (save.away && sheet.open && sheet.hasAttribute('data-recap')) return;
+  const { cafe, summary } = catchUp(state(), now);
+  save.cafe = cafe;
+  save.away = combineSummaries(save.away, summary);
+  persist();
+  if (page === 'title') go('cafe');
+  else render();
+  if (save.away) show(view.awayCard(cafe, save.away), true);
+}
+
+function collect() {
+  if (!save.away) return;
+  save.cafe = resumeClock(state(), Date.now());
+  save.away = null;
+  sheet.removeAttribute('data-recap');
+  persist();
+}
+
 const actions = {
   start: () => go('starter'),
   title: () => { if (state()) persist(); go('title'); },
-  continue: () => {
-    save.cafe = resumeClock(state(), Date.now());
-    go('cafe');
-  },
+  continue: returnToCafe,
+  collect: () => { collect(); sheet.close(); },
   choose: data => {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     save.cafe = newCafe({ seed, now: Date.now(), starter: data.mon });
@@ -202,6 +227,12 @@ const actions = {
     go('title');
   },
   mon: data => show(view.monCard(state(), data.mon)),
+  treat: data => {
+    if (!saveCafe(treat(state(), data.mon), 'tap')) return;
+    sheet.close();
+    render();
+    announce('A treat for ' + escName(data.mon) + ' is in the kitchen.');
+  },
   rest: data => {
     const next = rest(state(), data.mon);
     if (next === state()) announce('The staff bench is full.');
@@ -283,15 +314,28 @@ sheet.addEventListener('submit', event => {
   change(rename(state(), id, new FormData(event.target).get('nickname')), 'place');
 });
 
+sheet.addEventListener('close', () => {
+  if (sheet.open) return;
+  if (sheet.hasAttribute('data-recap')) collect();
+  if (page === 'menu' || page === 'build') render();
+});
+
 function step() {
   const current = state();
-  if (!current || page === 'title' || document.hidden) return;
-  const next = advance(current, Date.now());
+  if (!current || page === 'title' || document.hidden || save.away) return;
+  const now = Date.now();
+  if (now - current.clock > C.awayAfter * 1000) {
+    returnToCafe();
+    return;
+  }
+  const next = advance(current, now);
   if (next === current) return;
   save.cafe = next;
   paintStatus();
+  if (isNight(current) !== isNight(next)) setAudio(save.settings, true, isNight(next));
   if (page === 'cafe') refreshScene();
   if (page === 'menu') {
+    if (!sheet.open && menuDishes(next).length !== menuDishes(current).length) render();
     const target = main.querySelector('.pantry');
     for (const [index, kind] of ['berry', 'herb'].entries()) {
       const label = target.children[index].lastChild;
@@ -315,8 +359,8 @@ function step() {
 
 document.addEventListener('visibilitychange', () => {
   if (!state() || page === 'title') return;
-  if (!document.hidden) save.cafe = resumeClock(state(), Date.now());
-  persist();
+  if (!document.hidden) returnToCafe();
+  else persist();
 });
 window.addEventListener('pagehide', () => { if (state()) persist(); });
 render();

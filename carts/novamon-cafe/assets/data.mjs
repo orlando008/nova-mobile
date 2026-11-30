@@ -1,17 +1,21 @@
 export const CONFIG = {
-  levelXp: [0, 24, 100, 240],
+  levelXp: [0, 24, 100, 240, 900, 1800, 3200],
   starterCoins: 35, starterDecor: 'meadow-cups',
   fitBest: 1.5, fitOther: 0.75,
   styles: { Quick: { speed: 1.3, drain: 1.25 }, Hearty: { double: 0.2 }, Steady: { drain: 0.6 } },
   drainPerMin: 6, restPerMin: 20, tiredAt: 15, restedAt: 80, tiredSpeed: 0.5,
-  staffSeats: [2, 2, 3, 3],
+  staffSeats: [2, 2, 3, 3, 4, 4, 5],
+  friendshipLevels: [0, 40, 120, 260, 480], friendshipSpeed: 0.05,
+  treatXp: 25, treatCooldown: 1200, signatureLevel: 3, signaturePrice: 1.5,
   arriveBase: 11, arriveMin: 4, arrivePerAppeal: 0.05, jitter: 0.3,
-  twoDishChance: 0.35, togoFrom: 4, togoShare: 0.2, togoPay: 1.5, tripSeconds: 15,
-  patience: 120, tipBase: 0.10, tipPer10Appeal: 0.01, tipMax: 0.30, smilesMax: 50,
+  twoDishChance: 0.35, groupChance: 0.05, togoFrom: 4, togoShare: 0.2, togoPay: 1.5, tripSeconds: 15,
+  patience: 120, loungePatience: 1.5, tipBase: 0.10, tipPer10Appeal: 0.01, tipMax: 0.30, smilesMax: 50,
   pantryMax: 20, berrySeconds: 20, herbSeconds: 30, rushSpeed: 2,
   tierCost: [1, 4, 10], tierSpeed: 0.2, baseRoomValue: 100,
   visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 45, visitChance: 0.50,
   maxVisitors: 2, visitStay: 300, tutorialVisitorAt: 22,
+  dayLength: 600, nightLength: 300, nightFrom: 7,
+  awayAfter: 30, awayPace: 0.5, awayCap: 28800, awayPatience: 2,
 };
 
 export const STARTERS = ['embercub', 'tidal', 'mosshell'];
@@ -21,12 +25,18 @@ export const STATIONS = {
   garden: { name: 'Garden', room: 'garden', icon: '✿', types: ['Grass', 'Bug', 'Ground'] },
   espresso: { name: 'Espresso bar', room: 'espresso', icon: '☕', types: ['Electric'] },
   delivery: { name: 'Delivery hatch', room: 'terrace', icon: '↗', types: ['Flying', 'Normal'] },
+  frost: { name: 'Frost counter', room: 'frost', icon: '❄', types: ['Ice'] },
+  kitchen: { name: 'Kitchen', room: 'cellar', icon: '♨', types: ['Fighting', 'Rock'] },
+  lounge: { name: 'Night lounge', room: 'lounge', icon: '☾', types: ['Ghost', 'Psychic', 'Poison'] },
 };
 export const ROOMS = {
   ground: { name: 'Ground Floor', level: 1, cost: 0, stations: ['oven', 'tea'], tables: 3, slots: ['wall', 'floor', 'table'] },
   garden: { name: 'Garden Patio', level: 2, cost: 150, stations: ['garden'], tables: 2, slots: ['wall', 'floor', 'table'] },
   espresso: { name: 'Espresso Corner', level: 3, cost: 400, stations: ['espresso'], tables: 2, slots: ['wall', 'floor', 'table'] },
   terrace: { name: 'Front Terrace', level: 4, cost: 900, stations: ['delivery'], tables: 3, slots: ['wall', 'wall', 'floor', 'table'] },
+  frost: { name: 'Frost Parlor', level: 5, cost: 1800, stations: ['frost'], tables: 2, slots: ['wall', 'floor', 'table'] },
+  cellar: { name: 'Cellar Kitchen', level: 6, cost: 3500, stations: ['kitchen'], tables: 0, groups: 1, slots: ['wall', 'floor', 'table'] },
+  lounge: { name: 'Night Lounge', level: 7, cost: 6000, stations: ['lounge'], tables: 3, slots: ['wall', 'wall', 'floor', 'table'] },
 };
 
 const dishRows = [
@@ -37,9 +47,15 @@ const dishRows = [
   ['honey-herb-tea', 'Honey Herb Tea', 'tea', 16, 15, 3, 'herb'],
   ['spark-espresso', 'Spark Espresso', 'espresso', 5, 7, 3],
   ['thunder-latte', 'Thunder Latte', 'espresso', 12, 14, 4],
+  ['snow-cone', 'Snow Cone', 'frost', 7, 8, 5],
+  ['glacier-sundae', 'Glacier Sundae', 'frost', 18, 22, 6, 'berry'],
+  ['dragonfruit-cake', 'Dragonfruit Cake', 'oven', 30, 30, 6, 'berry'],
+  ['hearty-stew', 'Hearty Stew', 'kitchen', 25, 28, 6, 'herb'],
+  ['boulder-platter', 'Boulder Platter', 'kitchen', 40, 50, 7, ['berry', 'herb']],
+  ['dream-cocoa', 'Dream Cocoa', 'lounge', 12, 16, 7],
 ];
 export const DISHES = Object.fromEntries(dishRows.map(([id, name, station, time, price, level, ingredient]) =>
-  [id, { name, station, time, price, level, ingredient }]));
+  [id, { name, station, time, price, level, ingredients: [ingredient].flat().filter(Boolean), night: station === 'lounge', art: id }]));
 
 const speciesRows = [
   ["patchpuff", "Patchpuff", "Normal", "Bruiser"],
@@ -94,16 +110,20 @@ const visitors = {
   tidal: 'lagoon-soda', breakershell: 'lagoon-soda', voltkit: 'spark-espresso', zingwing: 'thunder-latte',
   mosshell: 'leaf-tea', sprigstep: 'leaf-tea', dozermole: 'berry-tart', dunejack: 'leaf-tea',
   cloudcrane: 'honey-herb-tea', snipmantis: 'berry-tart', ridgewyrm: 'berry-tart',
+  woolbara: 'honey-herb-tea', cindrake: 'dragonfruit-cake', riffin: 'leaf-tea', ramvolt: 'thunder-latte',
+  grovebulk: 'honey-herb-tea', rimelyn: 'snow-cone', frostfox: 'snow-cone', glaciseal: 'glacier-sundae',
+  skitterstone: 'hearty-stew', pebblor: 'boulder-platter', boarbell: 'boulder-platter',
+  adobeetle: 'dragonfruit-cake', puffowl: 'lagoon-soda', dartwing: 'leaf-tea', bucklerbug: 'berry-tart',
+  geodrake: 'dragonfruit-cake',
 };
 const defaultFavorite = {
   Normal: 'leaf-tea', Fire: 'ember-bun', Water: 'leaf-tea', Electric: 'spark-espresso',
-  Grass: 'honey-herb-tea', Ice: 'lagoon-soda', Fighting: 'ember-bun', Poison: 'honey-herb-tea',
-  Ground: 'berry-tart', Flying: 'leaf-tea', Psychic: 'lagoon-soda', Bug: 'honey-herb-tea',
-  Rock: 'berry-tart', Ghost: 'leaf-tea', Dragon: 'ember-bun',
+  Grass: 'honey-herb-tea', Ice: 'snow-cone', Fighting: 'hearty-stew', Poison: 'dream-cocoa',
+  Ground: 'berry-tart', Flying: 'leaf-tea', Psychic: 'dream-cocoa', Bug: 'honey-herb-tea',
+  Rock: 'hearty-stew', Ghost: 'dream-cocoa', Dragon: 'ember-bun',
 };
 export const SPECIES = Object.fromEntries(speciesRows.map(([id, name, type, role]) =>
   [id, { name, type, role, style: styles[role], favorite: visitors[id] ?? defaultFavorite[type] }]));
-export const VISITORS = Object.keys(visitors);
 export const TYPES = [...new Set(Object.values(SPECIES).map(mon => mon.type))];
 export const TYPE_COLORS = {
   Normal: '#bfa97c', Fire: '#e89168', Water: '#76bfdb', Electric: '#ebc65f', Grass: '#94bd69',
@@ -128,6 +148,23 @@ const decorRows = [
   ['cloud-mobile', 'Cloud Mobile', 'wall', 220, 4, '☁️', { Flying: 8, Normal: 3 }],
   ['terrace-rug', 'Quilted Rug', 'floor', 180, 4, '🧶', { Flying: 6, Normal: 7 }],
   ['dragon-tile', 'Dragon Mosaic', 'wall', 290, 4, '🟣', { Dragon: 14, Fire: 4 }],
+  ['ice-crystals', 'Crystal Garland', 'wall', 310, 5, '❄️', { Ice: 11, Water: 4 }],
+  ['frost-vase', 'Frosted Vase', 'table', 380, 5, 'glacier-sundae', { Ice: 13, Flying: 3 }],
+  ['glacier-rug', 'Glacier Rug', 'floor', 340, 5, '🧊', { Ice: 8, Water: 4 }],
+  ['ember-hearth', 'Ember Hearth', 'floor', 490, 5, '🔥', { Fire: 13, Dragon: 6 }],
+  ['kinetic-clock', 'Kinetic Clock', 'wall', 410, 5, '⚡', { Electric: 11, Normal: 3 }],
+  ['herb-display', 'Herb Display', 'table', 260, 5, 'herb', { Grass: 10, Bug: 5 }],
+  ['ring-poster', 'Sparring Poster', 'wall', 420, 6, '🥊', { Fighting: 12, Normal: 4 }],
+  ['training-stone', 'Training Stone', 'floor', 430, 6, '🪨', { Fighting: 11, Rock: 6 }],
+  ['cairn', 'River Stone Cairn', 'floor', 390, 6, '🪨', { Rock: 12, Ground: 4 }],
+  ['cliff-display', 'Cliff Display', 'table', 430, 6, 'boulder-platter', { Rock: 13, Fighting: 4 }],
+  ['old-map', 'Old Trail Map', 'wall', 390, 6, '🗺️', { Ground: 11, Flying: 4 }],
+  ['night-garland', 'Moon Lanterns', 'wall', 530, 7, 'lantern', { Ghost: 12, Psychic: 5 }],
+  ['cocoa-cups', 'Midnight Cups', 'table', 560, 7, 'dream-cocoa', { Ghost: 11, Poison: 8 }],
+  ['star-curtain', 'Star Curtain', 'wall', 480, 7, '🌟', { Psychic: 13, Ghost: 5 }],
+  ['crystal-table', 'Stargazer Crystal', 'table', 480, 7, '🔮', { Psychic: 11, Poison: 5 }],
+  ['moon-planter', 'Moonflower Planter', 'floor', 480, 7, '🪴', { Poison: 13, Ghost: 5 }],
+  ['violet-tiles', 'Violet Mosaic', 'floor', 460, 7, '🟣', { Poison: 10, Psychic: 6 }],
 ];
 export const DECOR = Object.fromEntries(decorRows.map(([id, name, slot, price, level, art, appeal]) =>
   [id, { name, slot, price, level, art, appeal }]));

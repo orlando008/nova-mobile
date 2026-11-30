@@ -4,7 +4,9 @@ const effects = {
   tap: [69], place: [64, 69], rush: [57, 65, 73], served: [76, 81],
   friend: [67, 72, 76, 79], level: [60, 64, 67, 72, 76], build: [55, 60, 64, 67],
 };
-const secondsPerBeat = 60 / 84;
+const nightChords = [[45, 52, 55, 60, 64], [41, 48, 53, 57, 60], [43, 50, 53, 57, 62], [40, 47, 52, 55, 62]];
+const nightMelody = [[72, 76, 74], [69, 72, 67], [71, 74, 69], [67, 71, 64]];
+let nightTheme = false;
 let context;
 let music;
 let sounds;
@@ -48,23 +50,30 @@ function schedule() {
   }
   if (next === undefined || next < context.currentTime) next = context.currentTime + 0.03;
   while (next < context.currentTime + 0.14) {
-    const bar = Math.floor(beat / 4) % chords.length;
-    const chord = chords[bar];
+    const chart = nightTheme ? nightChords : chords;
+    const tune = nightTheme ? nightMelody : melody;
+    const bar = Math.floor(beat / 4) % chart.length;
+    const chord = chart[bar];
     const step = beat % 4;
     if (step === 0 || step === 2) {
       tone(music, chord[0] - (step === 0 ? 0 : 5), next, 0.53, 0.19, 'sine');
-      chord.slice(1).forEach((note, i) => tone(music, note, next + i * 0.018, 1.1, 0.042));
+      chord.slice(1).forEach((note, i) => tone(music, note, next + i * 0.018, nightTheme ? 1.65 : 1.1, 0.042));
     }
-    if (step && (bar + step) % 4 !== 0) tone(music, melody[bar][step - 1], next + 0.11, 0.45, 0.07, 'sine');
-    if (step % 2) brushHit(next + 0.065);
+    if (step && (bar + step) % 4 !== 0) tone(music, tune[bar][step - 1], next + 0.11, 0.45, 0.07, 'sine');
+    if (!nightTheme && step % 2) brushHit(next + 0.065);
     beat++;
-    next += secondsPerBeat;
+    next += 60 / (nightTheme ? 68 : 84);
   }
 }
 
-export function setAudio(newSettings, playing = active) {
+export function setAudio(newSettings, playing = active, night = nightTheme) {
   settings = newSettings;
   active = playing;
+  if (night !== nightTheme) {
+    nightTheme = night;
+    next = undefined;
+    beat = 0;
+  }
   if (!context) return;
   music.gain.setTargetAtTime(active ? settings.music * 0.75 : 0, context.currentTime, 0.05);
   sounds.gain.setTargetAtTime(settings.sfx * 0.45, context.currentTime, 0.05);

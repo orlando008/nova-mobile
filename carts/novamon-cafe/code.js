@@ -1,4 +1,4 @@
-import { CONFIG as C, STARTERS, STATIONS, ROOMS, DISHES, DECOR, SPECIES, VISITORS, TYPES, TOWNSFOLK } from './assets/data.mjs';
+import { CONFIG as C, STARTERS, STATIONS, ROOMS, DISHES, DECOR, SPECIES, TYPES, TOWNSFOLK } from './assets/data.mjs?v=2';
 
 const copy = state => structuredClone(state);
 const maximumEnergy = 100;
@@ -29,7 +29,7 @@ function makeStation() {
 }
 
 function makeMon(id) {
-  return { nickname: SPECIES[id].name, energy: maximumEnergy, resting: false, garden: 0, crop: 'berry', dishes: 0 };
+  return { nickname: SPECIES[id].name, energy: maximumEnergy, resting: false, garden: 0, crop: 'berry', dishes: 0, friendship: 0, lastTreat: null };
 }
 
 export function newCafe({ seed, starter, now = 0 }) {
@@ -45,12 +45,51 @@ export function newCafe({ seed, starter, now = 0 }) {
     menu: { [assignment === 'oven' ? 'ember-bun' : 'leaf-tea']: true },
     nextCustomer: 1, nextVisitor: C.visitCheck, tutorial: { served: false, placed: false, befriend: false, invited: false },
     records: { served: 0, coins: 0, dishes: 0, left: 0 },
+    dishesMade: {}, grown: { berry: 0, herb: 0 }, nightStart: null,
   };
 }
 
 export function resumeClock(cafe, now) {
   return now > cafe.clock ? { ...cafe, clock: now } : cafe;
 }
+
+export function isNight(cafe) {
+  return cafe.nightStart != null && (cafe.elapsed - cafe.nightStart) % (C.dayLength + C.nightLength) >= C.dayLength;
+}
+
+export function untilLightChange(cafe) {
+  if (cafe.nightStart == null) return null;
+  const position = (cafe.elapsed - cafe.nightStart) % (C.dayLength + C.nightLength);
+  return (position < C.dayLength ? C.dayLength : C.dayLength + C.nightLength) - position;
+}
+
+export function friendshipLevel(mon) {
+  return C.friendshipLevels.filter(threshold => (mon.friendship ?? 0) >= threshold).length;
+}
+
+const signatureKey = mon => 'signature-' + mon;
+
+export function dishInfo(cafe, id) {
+  if (DISHES[id]) return DISHES[id];
+  if (!id.startsWith('signature-')) return null;
+  const mon = id.slice('signature-'.length);
+  const member = cafe.mons[mon];
+  if (!member || friendshipLevel(member) < C.signatureLevel) return null;
+  const original = DISHES[SPECIES[mon].favorite];
+  return { ...original, name: member.nickname + '’s ' + original.name, price: Math.round(original.price * C.signaturePrice), chef: mon };
+}
+
+export function menuDishes(cafe) {
+  return [...Object.keys(DISHES), ...Object.keys(cafe.mons).filter(id =>
+    friendshipLevel(cafe.mons[id]) >= C.signatureLevel).map(signatureKey)];
+}
+
+export function dishUnlocked(cafe, id) {
+  const dish = dishInfo(cafe, id);
+  return Boolean(dish && cafe.level >= dish.level && cafe.stations[dish.station]);
+}
+
+const dishServingNow = (cafe, id) => dishUnlocked(cafe, id) && (!dishInfo(cafe, id).night || isNight(cafe));
 
 export function staffPosition(cafe, monId) {
   for (const [station, room] of Object.entries(cafe.stations)) {
@@ -70,7 +109,8 @@ export function workSpeed(cafe, monId, station, rushed = false) {
   const fit = bestFit(monId, station) ? C.fitBest : C.fitOther;
   const tier = 1 + (cafe.stations[station].tier - 1) * C.tierSpeed;
   const rest = mon.energy < C.tiredAt ? C.tiredSpeed : 1;
-  return fit * (style.speed ?? 1) * tier * rest * (rushed ? C.rushSpeed : 1);
+  const friendship = 1 + (friendshipLevel(mon) - 1) * C.friendshipSpeed;
+  return fit * (style.speed ?? 1) * tier * rest * friendship * (rushed ? C.rushSpeed : 1);
 }
 
 export function appealFor(cafe) {
@@ -92,7 +132,14 @@ const appealSum = cafe => Object.values(appealFor(cafe)).reduce((sum, value) => 
 const tableCount = cafe => Object.keys(cafe.rooms).reduce((count, room) => count + ROOMS[room].tables, 0);
 const seats = cafe => C.staffSeats[cafe.level - 1];
 const staff = (cafe, station) => cafe.stations[station]?.slots.filter(Boolean) ?? [];
-const unlockedDish = (cafe, id) => Boolean(DISHES[id] && cafe.level >= DISHES[id].level && cafe.stations[DISHES[id].station]);
+const nightTypes = new Set(STATIONS.lounge.types);
+const hasChef = (cafe, dish) => staff(cafe, dish.station).some(id => !dish.chef || dish.chef === id);
+
+function enableFirstDish(cafe, station) {
+  const basic = Object.keys(DISHES).find(id =>
+    DISHES[id].station === station && !DISHES[id].ingredients.length && dishUnlocked(cafe, id));
+  if (basic && !(basic in cafe.menu)) cafe.menu[basic] = true;
+}
 
 function releaseWork(cafe, mon) {
   for (const order of cafe.orders) if (order.worker === mon) order.worker = null;
@@ -111,7 +158,10 @@ export function assign(cafe, mon, station, slot) {
   releaseWork(next, mon);
   if (replaced) releaseWork(next, replaced);
   if (from) next.stations[from.station].slots[from.slot] = replaced;
-  if (station !== null) next.stations[station].slots[slot] = mon;
+  if (station !== null) {
+    next.stations[station].slots[slot] = mon;
+    enableFirstDish(next, station);
+  }
   return next;
 }
 
@@ -179,7 +229,7 @@ export function placeDecor(cafe, room, slot, id) {
 }
 
 export function setMenu(cafe, dish, on) {
-  if (!unlockedDish(cafe, dish) || Boolean(cafe.menu[dish]) === on) return cafe;
+  if (!dishUnlocked(cafe, dish) || Boolean(cafe.menu[dish]) === on) return cafe;
   return { ...cafe, menu: { ...cafe.menu, [dish]: on } };
 }
 
@@ -196,28 +246,48 @@ export function rush(cafe, orderId) {
 
 function orderDish(cafe, dish, owner, ownerId) {
   const order = {
-    id: ++cafe.id, dish, [owner]: ownerId, remaining: DISHES[dish].time,
+    id: ++cafe.id, dish, [owner]: ownerId, remaining: dishInfo(cafe, dish).time,
     worker: null, rushed: false, prepared: false,
   };
-  if (owner === 'visitor') cafe.orders.unshift(order);
+  if (owner !== 'customer') cafe.orders.unshift(order);
   else cafe.orders.push(order);
 }
 
 export function befriend(cafe, visitorId) {
   const visitor = cafe.visitors.find(entry => entry.id === visitorId);
-  if (!visitor || visitor.requested || !unlockedDish(cafe, visitor.dish)) return cafe;
+  if (!visitor || visitor.requested || !dishServingNow(cafe, visitor.dish)) return cafe;
   const next = copy(cafe);
   next.visitors.find(entry => entry.id === visitorId).requested = true;
   orderDish(next, visitor.dish, 'visitor', visitorId);
   return next;
 }
 
+export function treatAvailability(cafe, mon) {
+  const member = cafe.mons[mon];
+  if (!member) return { ready: false };
+  const dish = SPECIES[mon].favorite;
+  const station = DISHES[dish].station;
+  if (cafe.orders.some(order => order.treat === mon)) return { ready: false, dish, pending: true };
+  const remaining = member.lastTreat == null ? 0 : C.treatCooldown - (cafe.elapsed - member.lastTreat);
+  if (remaining > 0) return { ready: false, dish, remaining };
+  return { ready: dishServingNow(cafe, dish) && hasChef(cafe, DISHES[dish]), dish, station };
+}
+
+export function treat(cafe, mon) {
+  const available = treatAvailability(cafe, mon);
+  if (!available.ready) return cafe;
+  const next = copy(cafe);
+  orderDish(next, available.dish, 'treat', mon);
+  return next;
+}
+
 export function eligibleVisitors(cafe) {
   const appeal = appealFor(cafe);
-  return VISITORS.filter(id => {
+  return Object.keys(SPECIES).filter(id => {
     const mon = SPECIES[id];
     return !cafe.mons[id] && !cafe.visitors.some(visitor => visitor.mon === id) &&
-      appeal[mon.type] >= C.visitAt[mon.role] && unlockedDish(cafe, mon.favorite) &&
+      appeal[mon.type] >= C.visitAt[mon.role] && dishServingNow(cafe, mon.favorite) &&
+      (!nightTypes.has(mon.type) || isNight(cafe)) &&
       Object.keys(cafe.stations).some(station => bestFit(id, station));
   });
 }
@@ -226,8 +296,12 @@ function hostVisitor(cafe, mon, dish, tutorial = false) {
   cafe.visitors.push({ id: ++cafe.id, mon, dish, at: cafe.elapsed, requested: false, tutorial });
 }
 
-function updateVisitors(cafe) {
-  cafe.visitors = cafe.visitors.filter(v => v.tutorial || v.requested || cafe.elapsed - v.at < C.visitStay);
+function updateVisitors(cafe, away) {
+  if (away) {
+    for (const visitor of cafe.visitors) visitor.at++;
+  } else {
+    cafe.visitors = cafe.visitors.filter(v => v.tutorial || v.requested || cafe.elapsed - v.at < C.visitStay);
+  }
   if (!cafe.tutorial.invited && cafe.tutorial.placed && cafe.tutorial.served && cafe.elapsed >= C.tutorialVisitorAt) {
     if (!cafe.mons.patchpuff) {
       const dish = staff(cafe, 'oven').length ? 'ember-bun' : 'leaf-tea';
@@ -237,7 +311,7 @@ function updateVisitors(cafe) {
   }
   if (cafe.elapsed < cafe.nextVisitor) return;
   cafe.nextVisitor += C.visitCheck;
-  if (!cafe.tutorial.befriend || cafe.visitors.length >= C.maxVisitors) return;
+  if (!cafe.tutorial.befriend || cafe.visitors.length >= (away ? 1 : C.maxVisitors)) return;
   const eligible = eligibleVisitors(cafe);
   if (eligible.length && random(cafe) < C.visitChance) {
     const chosen = weighted(cafe, eligible, id => 1 / C.visitAt[SPECIES[id].role]);
@@ -245,20 +319,27 @@ function updateVisitors(cafe) {
   }
 }
 
-function enterCustomer(cafe) {
-  if (cafe.elapsed < cafe.nextCustomer || cafe.customers.length >= tableCount(cafe)) return;
+function enterCustomer(cafe, away) {
+  if (cafe.elapsed < cafe.nextCustomer) return;
+  const tables = cafe.customers.filter(customer => !customer.group).length < tableCount(cafe);
+  const groupTable = cafe.rooms.cellar && !cafe.customers.some(customer => customer.group);
+  if (!tables && !groupTable) return;
   const possible = Object.keys(cafe.menu).filter(id =>
-    cafe.menu[id] && unlockedDish(cafe, id) && staff(cafe, DISHES[id].station).length);
+    cafe.menu[id] && dishServingNow(cafe, id) && hasChef(cafe, dishInfo(cafe, id)));
   if (!possible.length) return;
   const interval = Math.max(C.arriveMin, C.arriveBase - C.arrivePerAppeal * appealSum(cafe));
   cafe.nextCustomer = cafe.elapsed + Math.max(1, Math.round(interval * (1 + C.jitter * (2 * random(cafe) - 1))));
-  const count = random(cafe) < C.twoDishChance ? 2 : 1;
-  const dishes = Array.from({ length: count }, () => weighted(cafe, possible, id => 1 / Math.sqrt(DISHES[id].price)));
+  const group = Boolean(groupTable && random(cafe) < C.groupChance);
+  if (!group && !tables) return;
+  const count = group ? 3 : random(cafe) < C.twoDishChance ? 2 : 1;
+  const dishes = Array.from({ length: count }, () => weighted(cafe, possible, id => 1 / Math.sqrt(dishInfo(cafe, id).price)));
   const id = ++cafe.id;
+  const lounge = isNight(cafe) && staff(cafe, 'lounge').some(id => !cafe.mons[id].resting);
+  const patience = C.patience * (lounge ? C.loungePatience : 1) * (away ? C.awayPatience : 1);
   cafe.customers.push({
-    id, person: pick(cafe, TOWNSFOLK.map((_, i) => i)), count, remaining: count,
-    price: dishes.reduce((price, dish) => price + DISHES[dish].price, 0),
-    expires: cafe.elapsed + C.patience, toGo: cafe.level >= C.togoFrom && staff(cafe, 'delivery').length > 0 &&
+    id, person: pick(cafe, TOWNSFOLK.map((_, i) => i)), count, remaining: count, group,
+    price: dishes.reduce((price, dish) => price + dishInfo(cafe, dish).price, 0),
+    expires: cafe.elapsed + patience, toGo: !group && cafe.level >= C.togoFrom && staff(cafe, 'delivery').length > 0 &&
       random(cafe) < C.togoShare, trip: C.tripSeconds, courier: null,
   });
   for (const dish of dishes) orderDish(cafe, dish, 'customer', id);
@@ -278,6 +359,7 @@ function finishCustomer(cafe, customer, happy) {
   cafe.coins += coins;
   cafe.xp += customer.count;
   while (cafe.level < C.levelXp.length && cafe.xp >= C.levelXp[cafe.level]) cafe.level++;
+  if (cafe.level >= C.nightFrom && cafe.nightStart == null) cafe.nightStart = cafe.elapsed;
   cafe.records.coins += coins;
   cafe.records.served++;
   cafe.tutorial.served = true;
@@ -298,20 +380,27 @@ function recruit(cafe, visitor) {
   if (chosen) {
     const [id, station] = chosen;
     station.slots[station.slots.indexOf(null)] = visitor.mon;
-    const base = Object.keys(DISHES).find(dish => DISHES[dish].station === id && !DISHES[dish].ingredient && unlockedDish(cafe, dish));
-    if (base && !(base in cafe.menu)) cafe.menu[base] = true;
+    enableFirstDish(cafe, id);
   }
 }
 
 function finishOrder(cafe, order, worker) {
   if (worker) {
     cafe.mons[worker].dishes++;
+    cafe.mons[worker].friendship = (cafe.mons[worker].friendship ?? 0) + 1;
     const chance = C.styles[SPECIES[worker].style].double;
     if (order.customer && chance && !cafe.batches[order.dish] && random(cafe) < chance) cafe.batches[order.dish] = 1;
   }
   cafe.records.dishes++;
+  cafe.dishesMade[order.dish] = (cafe.dishesMade[order.dish] ?? 0) + 1;
   cafe.orders = cafe.orders.filter(job => job.id !== order.id);
-  if (order.visitor) {
+  if (order.treat) {
+    const member = cafe.mons[order.treat];
+    member.friendship = (member.friendship ?? 0) + C.treatXp;
+    member.energy = maximumEnergy;
+    member.resting = false;
+    member.lastTreat = cafe.elapsed;
+  } else if (order.visitor) {
     const visitor = cafe.visitors.find(entry => entry.id === order.visitor);
     if (visitor) recruit(cafe, visitor);
   } else {
@@ -320,13 +409,22 @@ function finishOrder(cafe, order, worker) {
   }
 }
 
-function cook(cafe, station, monId) {
+export function missingIngredients(cafe, order) {
+  if (order.prepared || order.visitor || order.treat || cafe.batches[order.dish]) return [];
+  return dishInfo(cafe, order.dish).ingredients.filter(ingredient => cafe.pantry[ingredient] < 1);
+}
+
+function cook(cafe, station, monId, away) {
   let order = cafe.orders.find(job => job.worker === monId);
+  if (away && order?.treat) {
+    order.worker = null;
+    order = undefined;
+  }
   if (!order) {
     order = cafe.orders.find(job => {
-      const { ingredient, station: kitchen } = DISHES[job.dish];
-      return !job.worker && kitchen === station && (job.prepared || job.visitor || cafe.batches[job.dish] ||
-        !ingredient || cafe.pantry[ingredient] > 0);
+      const dish = dishInfo(cafe, job.dish);
+      return !job.worker && dish?.station === station && (!dish.chef || dish.chef === monId) &&
+        (!away || !job.treat) && !missingIngredients(cafe, job).length;
     });
     if (!order) return;
     if (!order.prepared && order.customer && cafe.batches[order.dish]) {
@@ -334,11 +432,13 @@ function cook(cafe, station, monId) {
       finishOrder(cafe, order, null);
       return;
     }
-    if (!order.prepared && order.customer && DISHES[order.dish].ingredient) cafe.pantry[DISHES[order.dish].ingredient]--;
+    if (!order.prepared && order.customer) {
+      for (const ingredient of dishInfo(cafe, order.dish).ingredients) cafe.pantry[ingredient]--;
+    }
     order.worker = monId;
     order.prepared = true;
   }
-  order.remaining -= workSpeed(cafe, monId, station, order.rushed);
+  order.remaining -= workSpeed(cafe, monId, station, order.rushed && !away);
   workEnergy(cafe, monId);
   if (order.remaining <= 0) finishOrder(cafe, order, monId);
 }
@@ -350,7 +450,10 @@ function grow(cafe, monId) {
   workEnergy(cafe, monId);
   const length = mon.crop === 'berry' ? C.berrySeconds : C.herbSeconds;
   if (mon.garden < length) return;
-  cafe.pantry[mon.crop] = Math.min(C.pantryMax, cafe.pantry[mon.crop] + 1);
+  if (cafe.pantry[mon.crop] < C.pantryMax) {
+    cafe.pantry[mon.crop]++;
+    cafe.grown[mon.crop]++;
+  }
   mon.garden -= length;
   mon.crop = mon.crop === 'berry' ? 'herb' : 'berry';
 }
@@ -365,7 +468,7 @@ function deliver(cafe, monId) {
   if (customer.trip <= 0) finishCustomer(cafe, customer, true);
 }
 
-function updateStaff(cafe) {
+function updateStaff(cafe, away) {
   let resting = 0;
   for (const mon of Object.values(cafe.mons)) {
     if (!mon.resting) continue;
@@ -383,7 +486,22 @@ function updateStaff(cafe) {
         resting++;
       } else if (station === 'garden') grow(cafe, monId);
       else if (station === 'delivery') deliver(cafe, monId);
-      else cook(cafe, station, monId);
+      else cook(cafe, station, monId, away);
+    }
+  }
+}
+
+function simulate(cafe, milliseconds, away = false) {
+  const total = milliseconds + cafe.clockRemainder;
+  const seconds = Math.floor(total / 1000);
+  cafe.clockRemainder = total % 1000;
+  for (let second = 0; second < seconds; second++) {
+    cafe.elapsed++;
+    enterCustomer(cafe, away);
+    updateStaff(cafe, away);
+    updateVisitors(cafe, away);
+    for (const customer of [...cafe.customers]) {
+      if (customer.expires <= cafe.elapsed) finishCustomer(cafe, customer, false);
     }
   }
 }
@@ -391,21 +509,35 @@ function updateStaff(cafe) {
 export function advance(cafe, now) {
   const elapsed = now - cafe.clock;
   if (!(elapsed > 0)) return cafe;
-  const total = elapsed + cafe.clockRemainder;
-  const seconds = Math.floor(total / 1000);
-  const clockRemainder = total % 1000;
-  if (!seconds) return { ...cafe, clock: now, clockRemainder };
   const next = copy(cafe);
   next.clock = now;
-  next.clockRemainder = clockRemainder;
-  for (let second = 0; second < seconds; second++) {
-    next.elapsed++;
-    enterCustomer(next);
-    updateStaff(next);
-    updateVisitors(next);
-    for (const customer of [...next.customers]) {
-      if (customer.expires <= next.elapsed) finishCustomer(next, customer, false);
-    }
-  }
+  simulate(next, elapsed);
   return next;
+}
+
+export function catchUp(cafe, now) {
+  const gap = now - cafe.clock;
+  const normal = C.awayAfter * 1000;
+  if (gap <= normal) return { cafe: advance(cafe, now), summary: null };
+  const next = copy(cafe);
+  const covered = Math.min(gap, C.awayCap * 1000);
+  simulate(next, normal);
+  for (const customer of next.customers) {
+    customer.expires += Math.max(0, customer.expires - next.elapsed) * (C.awayPatience - 1);
+  }
+  simulate(next, (covered - normal) * C.awayPace, true);
+  next.clock = now;
+  const delta = (after, before) => Object.fromEntries(Object.entries(after).map(([id, value]) =>
+    [id, value - (before[id] ?? 0)]).filter(([, value]) => value > 0));
+  return {
+    cafe: next,
+    summary: {
+      seconds: Math.floor(covered / 1000),
+      served: next.records.served - cafe.records.served,
+      coins: next.records.coins - cafe.records.coins,
+      xp: next.xp - cafe.xp,
+      dishes: delta(next.dishesMade, cafe.dishesMade),
+      grown: delta(next.grown, cafe.grown),
+    },
+  };
 }

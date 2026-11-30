@@ -1,5 +1,8 @@
-import { CONFIG as C, STARTERS, SPECIES, STATIONS, ROOMS, DISHES, DECOR, TOWNSFOLK, TYPE_COLORS, VISITORS } from '../../carts/novamon-cafe/assets/data.mjs';
-import { bestFit, staffPosition, appealFor, decorAvailable, upgradeCost } from '../../carts/novamon-cafe/code.js';
+import { CONFIG as C, STARTERS, SPECIES, STATIONS, ROOMS, DISHES, DECOR, TOWNSFOLK, TYPE_COLORS } from '../../carts/novamon-cafe/assets/data.mjs?v=2';
+import {
+  bestFit, staffPosition, appealFor, decorAvailable, upgradeCost, friendshipLevel, treatAvailability,
+  dishInfo, dishUnlocked, menuDishes, isNight, missingIngredients,
+} from '../../carts/novamon-cafe/code.js?v=2';
 
 export const assets = '../../carts/novamon-cafe/assets/';
 export const esc = value => String(value).replace(/[&<>"']/g, char =>
@@ -64,7 +67,8 @@ export function opening(cafe) {
 export function scene(cafe) {
   const stages = Object.keys(cafe.rooms).reverse().map(id =>
     '<section class="room-scene scene-' + id + '" aria-label="' + ROOMS[id].name + '" style="--room:url(' + assets +
-    'rooms/' + id + '.webp)"><h2 class="wood-sign">' + ROOMS[id].name + '</h2>' +
+    'rooms/' + id + '.webp)' + (id === 'lounge' ? ';--night-room:url(' + assets + 'rooms/lounge-night.webp)' : '') +
+    '"><h2 class="wood-sign">' + ROOMS[id].name + '</h2>' +
     '<div class="scenery-decor">' + cafe.rooms[id].decor.map((piece, i) => piece ?
       '<span class="scene-decor decor-' + ROOMS[id].slots[i] + ' slot-' + i + '">' + decorArt(piece) + '</span>' : '').join('') +
     '</div><div data-live="customers-' + id + '"></div><div data-live="stations-' + id + '"></div>' +
@@ -78,20 +82,21 @@ export function liveStations(cafe, room) {
   return ROOMS[room].stations.map(id => {
     const station = cafe.stations[id];
     const info = STATIONS[id];
-    const queue = cafe.orders.filter(order => DISHES[order.dish].station === id);
+    const queue = cafe.orders.filter(order => dishInfo(cafe, order.dish)?.station === id);
     const cook = queue.find(order => order.worker) ?? queue[0];
     const group = station.slots.filter(member => member && !cafe.mons[member].resting);
     const kitchen = id === 'garden' ? 'Grows berries and herbs' : id === 'delivery' ? 'Takes orders to go' : '';
-    const current = cook ? DISHES[cook.dish] : null;
-    const missing = current?.ingredient && !cook.prepared && !cook.visitor && !cafe.pantry[current.ingredient] && !cafe.batches[cook.dish];
-    const bubble = cook ? btn('rush', foodArt(cook.dish) + (missing ? '<span>Needs ' + current.ingredient + '</span>' :
+    const current = cook ? dishInfo(cafe, cook.dish) : null;
+    const missing = cook ? missingIngredients(cafe, cook) : [];
+    const bubble = cook ? btn('rush', foodArt(current.art) + (missing.length ? '<span>Needs ' + missing.join(' + ') + '</span>' :
       cook.worker ? '<progress aria-label="Cooking progress" max="' + current.time + '" data-order="' + cook.id +
       '"></progress>' : '<span>Queued</span>'), { className: 'order-bubble', attrs: data('id', cook.id) +
         ' aria-label="' + (cook.rushed ? 'Rushed ' : 'Rush ') + esc(current.name) + '"' }) : '';
     return '<div class="scene-station station-' + id + '"><div class="working-mons">' +
-      group.map(mon => btn('mon', monArt(mon), { className: 'scene-mon', attrs: data('mon', mon) +
+      group.map(mon => btn('mon', monArt(mon), { className: 'scene-mon' + (friendshipLevel(cafe.mons[mon]) === C.friendshipLevels.length ? ' golden-apron' : ''), attrs: data('mon', mon) +
         ' aria-label="' + esc(cafe.mons[mon].nickname) + '"' })).join('') + '</div>' +
-      (bubble || (!group.length ? btn('station-staff', 'Assign', { className: 'order-bubble empty', attrs: data('station', id) }) : '')) +
+      (id === 'lounge' && !isNight(cafe) && !bubble ? '<span class="order-bubble empty daylight">Opens at night</span>' :
+        bubble || (!group.length ? btn('station-staff', 'Assign',  { className: 'order-bubble empty', attrs: data('station', id) }) : '')) +
       '<span class="station-sign" title="' + kitchen + '">' + info.name + '</span></div>';
   }).join('');
 }
@@ -99,7 +104,8 @@ export function liveStations(cafe, room) {
 export function liveCustomers(cafe, room) {
   const rooms = Object.keys(cafe.rooms);
   const offset = rooms.slice(0, rooms.indexOf(room)).reduce((total, id) => total + ROOMS[id].tables, 0);
-  const guests = cafe.customers.filter(customer => !customer.toGo).slice(offset, offset + ROOMS[room].tables);
+  const guests = room === 'cellar' ? cafe.customers.filter(customer => customer.group) :
+    cafe.customers.filter(customer => !customer.toGo && !customer.group).slice(offset, offset + ROOMS[room].tables);
   return guests.map((customer, index) => '<span class="customer customer-' + index + '" title="' + TOWNSFOLK[customer.person][0] + '">' +
     art('townsfolk', customer.person, 'guest-art') + '</span>').join('') +
     (room === 'terrace' ? cafe.customers.filter(customer => customer.toGo).slice(0, 1).map(customer =>
@@ -122,7 +128,7 @@ export function liveRest(cafe) {
 export function service(cafe) {
   const smile = cafe.smiles.length ? Math.round(cafe.smiles.filter(Boolean).length * 100 / cafe.smiles.length) + '% smiles' : 'First orders';
   return '<div><b>' + cafe.records.served + '</b><span>Customers served</span></div><div><b>' + smile +
-    '</b><span>Last ' + C.smilesMax + ' customers</span></div><div><b>' + Object.keys(cafe.mons).length + ' / ' + VISITORS.length +
+    '</b><span>Last ' + C.smilesMax + ' customers</span></div><div><b>' + Object.keys(cafe.mons).length + ' / ' + Object.keys(SPECIES).length +
     '</b><span>Mons befriended</span></div>';
 }
 
@@ -153,12 +159,26 @@ export function monCard(cafe, id) {
   const mon = cafe.mons[id];
   const species = SPECIES[id];
   const job = staffPosition(cafe, id);
+  const friendship = friendshipLevel(mon);
+  const next = C.friendshipLevels[friendship];
+  const floor = C.friendshipLevels[friendship - 1];
+  const gift = treatAvailability(cafe, id);
+  const note = gift.pending ? 'The kitchen is making this treat.' : gift.remaining
+    ? 'Another treat in ' + Math.ceil(gift.remaining / 60) + ' min.'
+    : gift.ready ? 'A treat restores energy and adds ' + C.treatXp + ' friendship.'
+    : 'Needs a staffed ' + STATIONS[DISHES[species.favorite].station].name + ' serving this dish.';
   return {
     title: esc(mon.nickname),
     body: '<div class="mon-detail">' + monArt(id) + '<div>' + typeBadge(species.type) +
       '<p><b>' + species.style + '</b> · ' + (job ? STATIONS[job.station].name : 'Meadow') + '</p><p>Favorite · ' + DISHES[species.favorite].name +
       '</p><label>Energy <progress value="' + mon.energy + '" max="100"></progress></label></div></div>' +
-      '<div class="split">' + btn('staff-mon', 'Assign', { className: 'primary', attrs: data('mon', id) }) +
+      '<div class="friendship"><b>♥ Friendship ' + friendship + ' / ' + C.friendshipLevels.length + '</b>' +
+      (next ? '<progress aria-label="Friendship progress" value="' + (mon.friendship - floor) + '" max="' + (next - floor) +
+        '"></progress><small>' + mon.friendship + ' / ' + next + ' XP</small>' : '<small>Best friends · Golden apron</small>') +
+      (friendship >= C.signatureLevel ? '<small>Signature dish · ' + esc(dishInfo(cafe, 'signature-' + id).name) + '</small>' : '') +
+      '</div><p>' + note + '</p>' +
+      btn('treat', 'Make a treat', { className: 'primary', attrs: data('mon', id), disabled: !gift.ready }) +
+      '<div class="split">' + btn('staff-mon', 'Assign', { className: 'secondary', attrs: data('mon', id) }) +
       btn('rest', mon.resting ? 'Resting' : 'Rest', { className: 'secondary', attrs: data('mon', id), disabled: mon.resting || mon.energy >= C.restedAt }) + '</div>' +
       btn('rename', 'Rename', { className: 'secondary', attrs: data('mon', id) }),
   };
@@ -168,13 +188,15 @@ export function visitorCard(cafe, visitor) {
   const mon = SPECIES[visitor.mon];
   const dish = DISHES[visitor.dish];
   const team = cafe.stations[dish.station]?.slots.some(Boolean);
+  const waitingForNight = dish.night && !isNight(cafe);
   return {
     title: mon.name + ' came to visit',
     body: '<div class="mon-detail">' + monArt(visitor.mon) + '<div>' + typeBadge(mon.type) + '<p>' + mon.style +
       '</p><p>' + mon.name + ' would love ' + dish.name + '.</p></div></div>' +
       '<div class="dish-choice">' + foodArt(visitor.dish) + '<strong>' + dish.name + '</strong></div>' +
       (visitor.requested ? '<p>The order is in the ' + STATIONS[dish.station].name + ' queue.</p>'
-        : btn('befriend', 'Make it', { className: 'primary', attrs: data('id', visitor.id), disabled: !team })) +
+        : btn('befriend', 'Make it', { className: 'primary', attrs: data('id', visitor.id), disabled: !team || waitingForNight })) +
+      (waitingForNight ? '<p>The Night Lounge serves this dish after sunset.</p>' : '') +
       (!team ? btn('station-staff', 'Assign someone to ' + STATIONS[dish.station].name, {
         className: 'secondary', attrs: data('station', dish.station),
       }) : ''),
@@ -202,7 +224,7 @@ export function roomCard(cafe, id) {
   return {
     title: room.name,
     body: '<img class="room-preview" src="' + assets + 'rooms/' + id + '.webp" alt="">' +
-      '<p>' + room.stations.map(station => STATIONS[station].name).join(', ') + ' · ' + room.tables + ' tables</p>' +
+      '<p>' + room.stations.map(station => STATIONS[station].name).join(', ') + ' · ' + (room.groups ? 'Group table' : room.tables + ' tables') + '</p>' +
       (cafe.level < room.level ? '<p>Unlocks at café level ' + room.level + '.</p>' : '') +
       btn('buy-room', 'Build for ' + money(room.cost), {
         className: 'primary', attrs: data('room', id), disabled: cafe.level < room.level || cafe.coins < room.cost,
@@ -250,21 +272,48 @@ export function decorCard(cafe, id, slot) {
 export function menu(cafe) {
   return heading('Menu', 'Choose what your customers can order.') +
     '<div class="pantry">' + ['berry', 'herb'].map(id => '<span>' + foodArt(id) + ' ' + cafe.pantry[id] + '/' + C.pantryMax + '</span>').join('') +
-    '</div><ul class="menu-list">' + Object.entries(DISHES).map(([id, dish]) => {
+    '</div><ul class="menu-list">' + menuDishes(cafe).map(id => {
+      const dish = dishInfo(cafe, id);
       const station = STATIONS[dish.station];
-      const hasStation = Boolean(cafe.stations[dish.station]);
-      const levelLocked = cafe.level < dish.level;
-      const enabled = !levelLocked && hasStation;
       const requirements = [];
-      if (levelLocked) requirements.push('Unlocks at level ' + dish.level);
-      if (!hasStation) requirements.push('Requires ' + ROOMS[station.room].name);
-      if (enabled && dish.ingredient) requirements.push('Needs ' + dish.ingredient);
-      return '<li>' + foodArt(id) + '<div class="menu-item"><strong>' + dish.name + '</strong><small>' +
+      const enabled = dishUnlocked(cafe, id);
+      if (cafe.level < dish.level) requirements.push('Unlocks at level ' + dish.level);
+      if (!cafe.stations[dish.station]) requirements.push('Requires ' + ROOMS[station.room].name);
+      if (enabled && dish.ingredients.length) requirements.push('Needs ' + dish.ingredients.join(' and '));
+      if (dish.night) requirements.push('Served at night');
+      if (dish.chef) requirements.push('Signature dish · ' + cafe.mons[dish.chef].nickname + ' cooks it');
+      const picture = foodArt(dish.art);
+      return '<li>' + (dish.chef ? '<span class="signature-art">' + picture + '</span>' : picture) +
+        '<div class="menu-item"><strong>' + esc(dish.name) + '</strong><small>' +
         station.name + ' · ' + money(dish.price) + '</small>' +
-        requirements.map(requirement => '<small class="menu-hint">' + requirement + '</small>').join('') +
+        requirements.map(requirement => '<small class="menu-hint">' + esc(requirement) + '</small>').join('') +
         '</div><label class="toggle"><input type="checkbox" data-dish="' + id + '" aria-label="' +
-        dish.name + ' on the menu"' + (cafe.menu[id] ? ' checked' : '') + (enabled ? '' : ' disabled') + '><i></i></label></li>';
+        esc(dish.name) + ' on the menu"' + (cafe.menu[id] ? ' checked' : '') + (enabled ? '' : ' disabled') + '><i></i></label></li>';
     }).join('') + '</ul>';
+}
+
+export function awayCard(cafe, summary) {
+  const minutes = Math.floor(summary.seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const duration = hours ? hours + 'h ' + minutes % 60 + 'm' : minutes ? minutes + ' min' : summary.seconds + ' sec';
+  const dishes = Object.entries(summary.dishes).map(([id, count]) => {
+    const dish = dishInfo(cafe, id);
+    return dish ? '<li>' + foodArt(dish.art) + '<span>' + esc(dish.name) + '</span><b>×' + count + '</b></li>' : '';
+  }).join('');
+  const harvest = Object.entries(summary.grown).map(([id, count]) => '<li>' + foodArt(id) +
+    '<span>' + (id === 'berry' ? 'Berries' : 'Herbs') + '</span><b>×' + count + '</b></li>').join('');
+  return {
+    title: 'While you were away',
+    body: '<p>Your café kept working for ' + duration + ' away.</p>' +
+      '<div class="away-totals"><div><strong>' + summary.served.toLocaleString('en-US') + '</strong><small>Customers</small></div>' +
+      '<div><strong>' + summary.coins.toLocaleString('en-US') + '</strong><small>Coins</small></div>' +
+      '<div><strong>' + summary.xp.toLocaleString('en-US') + '</strong><small>Café XP</small></div></div>' +
+      (dishes ? '<details><summary>Dishes made</summary><ul class="away-list">' + dishes + '</ul></details>' : '') +
+      (harvest ? '<details><summary>Garden harvest</summary><ul class="away-list">' + harvest + '</ul></details>' : '') +
+      cafe.visitors.map(visitor => '<div class="away-visitor">' + monArt(visitor.mon) + '<p><b>' +
+        SPECIES[visitor.mon].name + '</b> is waiting by the door.</p></div>').join('') +
+      btn('collect', 'Collect', { className: 'primary' }),
+  };
 }
 
 export function help() {
@@ -274,6 +323,7 @@ export function help() {
       '<li>Match a mon’s type to its job in Staff. Tired mons rest and return to work when ready.</li>' +
       '<li>Buy rooms and place decor in Build. Type appeal decides which wild mons visit.</li>' +
       '<li>Greet a wild mon and serve the dish it asks for. It joins the café when the dish is ready.</li>' +
-      '<li>Use the Menu to switch off dishes when the pantry runs low.</li></ol>',
+      '<li>Use the Menu to switch off dishes when the pantry runs low. Treats build friendship and unlock signature dishes.</li>' +
+      '<li>While you’re away, the café works slowly for up to eight hours. Night service starts at café level 7.</li></ol>',
   };
 }

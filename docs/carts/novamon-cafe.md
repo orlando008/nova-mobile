@@ -1,13 +1,13 @@
 # Novamon Café
 
 **Cart id:** `novamon-cafe` · **Title:** Novamon Café · **Shelf:** Build · **Orientation:** portrait ·
-**Status:** Phase 1 playable through café level 4.
+**Status:** Phase 2 playable through café level 7.
 
-The level 4 build has four rooms, five stations, seven dishes and 15 recruitable species. The opening teaches
+The café has seven rooms, eight stations, 13 standard dishes and all 45 recruitable species. The opening teaches
 service and decor placement, brings Patchpuff to visit, and unlocks the Garden Patio in a short session. Patchpuff
 asks for a dish from the starter’s station for that visit. The level 2, 3 and 4 XP targets are 24, 100 and 240 in
-this build. Progress saves locally and advances while the café is open and visible. The later phases below describe
-the planned time-away simulation, friendship, signature dishes, evening hours, and the Golden Café.
+this build. Café levels 5–7 use the targets below. Visits are limited by type appeal, so the additional mons become
+available as the rooms open. The later phases describe levels 8–10, the Café Book, the Daily Special and the Golden Café.
 
 Novamon Café is a relaxed café-building and management game for NOVA Mobile, set in the world of Novamon Gym
 Challenge (`docs/carts/novamon.md`). You take over a run-down café at the edge of a Novamon meadow. Townsfolk come in
@@ -303,7 +303,7 @@ type-colored bars, with a marker at each visitor threshold.
 
 ### 8.1 The simulation
 
-- **The rules run in whole simulated seconds.** `advance(cafe, now)` computes the elapsed time since `cafe.clock`,
+- **The rules run in whole simulated seconds.** `advance(cafe, now)` computes the active time since `cafe.clock`,
   and runs that many 1-second steps. One step updates arrivals, cooking, carrying, energy, the garden, visitors and
   patience in a fixed order.
 - **`cafe.clock` only moves forward.** If `now` is earlier than `cafe.clock` (the device clock was set back), nothing
@@ -320,15 +320,15 @@ type-colored bars, with a marker at each visitor threshold.
 
 ### 8.3 Time away
 
-- **Away** means any gap longer than `CONFIG.awayAfter` = 30 seconds between `advance` calls (the app was closed or
-  hidden).
+- **Away** means a gap longer than `CONFIG.awayAfter` = 30 seconds. The interface calls `catchUp(cafe, now)` on
+  return or after a long timer gap. The simulation uses active time for ordinary `advance` calls.
 - The first 30 seconds of a gap run at full pace. The rest runs at `CONFIG.awayPace` = 0.5, for up to
   `CONFIG.awayCap` = 8 hours. At half pace, the café behaves as it would live, except that:
   - staff don't take treats, and nothing is rushed
-  - at most 1 visitor waits at the door, and it stays until the player returns
+  - existing visitors stay until the player returns. If the bench is empty, at most one new visitor arrives
   - customers are 2× as patient, so a café left alone isn't punished for being unattended
 - **The away summary** is built while simulating: customers served, coins, XP, dishes by type, ingredients grown,
-  and a visitor waiting if one arrived.
+  and any visitors waiting. The gains and the pending recap are saved together so reloading cannot pay out twice.
 - **Cost:** 8 hours at half pace is 14,400 steps, which a small JSON state handles well within a frame on a phone. If
   profiling shows otherwise, the interface shows a "Catching up…" spinner and runs the steps in chunks between frames,
   with the same result.
