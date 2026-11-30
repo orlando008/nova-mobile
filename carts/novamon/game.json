@@ -290,20 +290,20 @@
     {
       "path": "assets/mons/adobeetle.webp",
       "lazy": true,
-      "bytes": 57130,
-      "sha256": "d210cd8ef4a496ea8f2843c8513a19ea62c881cc3d96815d4fc1653f6b9cb4ba"
+      "bytes": 63752,
+      "sha256": "b79e6134dbbdb6bc56750f72b431de3a3dabc44384f3483ce69748fcdf9fe2d4"
     },
     {
       "path": "assets/mons/boarbell.webp",
       "lazy": true,
-      "bytes": 53344,
-      "sha256": "d0fb98e0753852e37f9eebca00fbd19c58f6c19b0e44c8f9deea6c964129026e"
+      "bytes": 66398,
+      "sha256": "4f984e795e0811d5165947ea65ffa9b9f0696d3c23609e16948dd368dcbb4aa5"
     },
     {
       "path": "assets/mons/breakershell.webp",
       "lazy": true,
-      "bytes": 54996,
-      "sha256": "6a5b7b3b592cf6182e866200aeb35e9ef6d8e51c33156c67e7c44bb6e58ff6fd"
+      "bytes": 59936,
+      "sha256": "d7e1a0a830b9d87b51b5d0f867c2f1bb1884edd6282af4c0d9ab1db38530f68e"
     },
     {
       "path": "assets/mons/bucklerbug.webp",
@@ -320,8 +320,8 @@
     {
       "path": "assets/mons/cloudcrane.webp",
       "lazy": true,
-      "bytes": 63080,
-      "sha256": "93f8814618d8213922ba777d6067822430850d026e3a44ddb4dc9fd0b1dd53e7"
+      "bytes": 69514,
+      "sha256": "e98e679b67fe17420bda6305f2857fbd6c261091317884f011127d29fa8dedec"
     },
     {
       "path": "assets/mons/cragcap.webp",
@@ -338,26 +338,26 @@
     {
       "path": "assets/mons/dozermole.webp",
       "lazy": true,
-      "bytes": 55834,
-      "sha256": "74eb8c4cd8b61c470859a5f9f0b18a9572ca02639966f1e29a071c8f15ce9901"
+      "bytes": 61888,
+      "sha256": "da24b9dabf0075ffa72116e362e7e8f239c5ba7e41e1e4409497929d938a6905"
     },
     {
       "path": "assets/mons/dreamsnout.webp",
       "lazy": true,
-      "bytes": 51928,
-      "sha256": "dd525ffed0072def06b806e8053431e8a5443fbf8625932360ea90ccb0be9d93"
+      "bytes": 69366,
+      "sha256": "4c23140eaf0ec92603e8564ea2cc07483f313d534c2cac7e7a816f6d70f4cbcc"
     },
     {
       "path": "assets/mons/dunejack.webp",
       "lazy": true,
-      "bytes": 72464,
-      "sha256": "fedd269133760af8958121e8c8f2dbc37ba0675c117a74c5e0be689a84e1a169"
+      "bytes": 81048,
+      "sha256": "ae6af8a837ffc5ce18bf2816f722b52ef000f6cff6539dd3854f832a0d0d2832"
     },
     {
       "path": "assets/mons/embercub.webp",
       "lazy": true,
-      "bytes": 53782,
-      "sha256": "2959687c51568121e5518d2c9d41523787c16fef706d0b8c00d0ecb058b5a72f"
+      "bytes": 58622,
+      "sha256": "dd8a35d1c4a0b3d646802c3b879c38fa7240993a0834b4817451fccc2a4fd800"
     },
     {
       "path": "assets/mons/frostfox.webp",
@@ -374,8 +374,8 @@
     {
       "path": "assets/mons/galeswift.webp",
       "lazy": true,
-      "bytes": 53774,
-      "sha256": "082393745920ee039a3e3e80b49b16ff1ae1da604af629eca54673d0ba2079fa"
+      "bytes": 59812,
+      "sha256": "b737534760be2345c445b73386c285615f35376ee29cc855db2e065f9fb134f6"
     },
     {
       "path": "assets/mons/geodrake.webp",
@@ -386,8 +386,8 @@
     {
       "path": "assets/mons/glaciseal.webp",
       "lazy": true,
-      "bytes": 48986,
-      "sha256": "fce2f4c87c9f9ea4dfb4a28d58a4a7e864a05c4338907454a41329483c52a7f3"
+      "bytes": 52744,
+      "sha256": "5c3ef1517fd3d98df3b33e2773f4c4143821f1e25410b13453f31cf5e68547c9"
     },
     {
       "path": "assets/mons/globfrog.webp",
@@ -398,20 +398,20 @@
     {
       "path": "assets/mons/grovebulk.webp",
       "lazy": true,
-      "bytes": 52088,
-      "sha256": "8bd3da1d1682731d0967106e878d25f73a83e7a208efeaa16d817244fb69db57"
+      "bytes": 55700,
+      "sha256": "fec77a3ff094df4da23c7d147755637928145414d6374082500c9c0633aa5718"
     },
     {
       "path": "assets/mons/hoodhaze.webp",
       "lazy": true,
-      "bytes": 55580,
-      "sha256": "6f2b5f4c12106ea4dcde00ff3a42d35c54caaa7874849d11cf55c2b34266eb45"
+      "bytes": 82108,
+      "sha256": "c072a97a28c0211d865e9bd3959c4da0aea142106f501cad1c3f916ad4617f43"
     },
     {
       "path": "assets/mons/jabwisp.webp",
       "lazy": true,
-      "bytes": 78348,
-      "sha256": "37c06b031e8912e120a815b4ef9afec51bf41e77a436573110c8d8f83a018b9e"
+      "bytes": 87092,
+      "sha256": "8b1f369de2d4263099193d4ad89021f75d58449d41e3d907b6dbff6feda3cd56"
     },
     {
       "path": "assets/mons/mindfen.webp",
@@ -422,20 +422,20 @@
     {
       "path": "assets/mons/mosshell.webp",
       "lazy": true,
-      "bytes": 63318,
-      "sha256": "46571eb441ce3f315021baf62ceab7ced5fffb01cbcc771d5e393e155e248984"
+      "bytes": 69406,
+      "sha256": "c445907c51768df34e0cebca375b3db48e056afd01e9686fa33aefb0de7baf26"
     },
     {
       "path": "assets/mons/patchpuff.webp",
       "lazy": true,
-      "bytes": 53700,
-      "sha256": "72db8ee4b073e68987d4d2b67e036b4036c951a0133e84c95c281932198fe518"
+      "bytes": 60884,
+      "sha256": "7ff92e61c3065502ad3ea13a85f6d53f7264c04acd039843c60089c284f62e5e"
     },
     {
       "path": "assets/mons/pebblor.webp",
       "lazy": true,
-      "bytes": 56966,
-      "sha256": "ce799b0f0f0008128684f6c05d9051f19eddc428b8be265eda16ec6b1cb694c9"
+      "bytes": 63116,
+      "sha256": "647ed6c4c6a6645d77a17947cf126c9b9f9326035dc35d47e1761cda95426deb"
     },
     {
       "path": "assets/mons/phantail.webp",
@@ -452,14 +452,14 @@
     {
       "path": "assets/mons/psyolotl.webp",
       "lazy": true,
-      "bytes": 53852,
-      "sha256": "1093fe6aeaec1b21f4d181c0071ec0c7b654026d2200067b784da560429b2a54"
+      "bytes": 59254,
+      "sha256": "8881b4bbe3ef564abd3e68a29a0f5a85748f0370840fbe641812a0f06ab7347e"
     },
     {
       "path": "assets/mons/puffowl.webp",
       "lazy": true,
-      "bytes": 60470,
-      "sha256": "9efed325effbd67916916c7d5dd1ac105aeb2544fe5f8c2439bedae1a9405675"
+      "bytes": 70420,
+      "sha256": "0eeb5bc71ce1a5616d0641dea05500814ec173545cfaeeb620bbede2f996ade2"
     },
     {
       "path": "assets/mons/pyrrot.webp",
@@ -470,14 +470,14 @@
     {
       "path": "assets/mons/quiltspecter.webp",
       "lazy": true,
-      "bytes": 57642,
-      "sha256": "0b022d80aa5ec722f69e647a3018c4d32de8fbfccd663cd2b853534b061a5ba5"
+      "bytes": 63036,
+      "sha256": "c47e54d2a3e82ce5c7048181c8ae3e8c9665098b9b4d76bbe9026fffe55c0b7a"
     },
     {
       "path": "assets/mons/ramvolt.webp",
       "lazy": true,
-      "bytes": 61188,
-      "sha256": "c29706f745f563636a20706cdf2b98df49aaf8fc0fb1ff04ba2f5cb1abe781d1"
+      "bytes": 69994,
+      "sha256": "ee351208d3f4c6acd9e43e707e3cab7771b4f8a98a552f28eb2c787af56e0377"
     },
     {
       "path": "assets/mons/ribbonhop.webp",
@@ -488,14 +488,14 @@
     {
       "path": "assets/mons/ribbonwyrm.webp",
       "lazy": true,
-      "bytes": 94484,
-      "sha256": "9afb5f67064e0d2f789f144901f99b893e67332e889f7744737c2429fa81fe6b"
+      "bytes": 102600,
+      "sha256": "e150492ae590727441e37eedb81f443340c75af0997d289c6497c50c95bca2b5"
     },
     {
       "path": "assets/mons/ridgewyrm.webp",
       "lazy": true,
-      "bytes": 65524,
-      "sha256": "b5d2364d1a973bdbdfeb94c91c1d875c0ecbe062f2eb2a0c43e54105cfc868f1"
+      "bytes": 74090,
+      "sha256": "d7db40db47476a24b3a93a108166924668d09058da53ea2f375d53e00c237838"
     },
     {
       "path": "assets/mons/riffin.webp",
@@ -506,14 +506,14 @@
     {
       "path": "assets/mons/rimelyn.webp",
       "lazy": true,
-      "bytes": 66324,
-      "sha256": "2cb15b323bd6a2b07ab00e9079bf49b5e555c15032bdd11a28c3ae8dc2f8f3d2"
+      "bytes": 79258,
+      "sha256": "16130b1b8b59686e580815447acf86a44da8cf93302ec36914c4bf88c5693a68"
     },
     {
       "path": "assets/mons/skitterstone.webp",
       "lazy": true,
-      "bytes": 65494,
-      "sha256": "9f80bde8801fe579e12873d8b19cf700a4b26986c8898ec606340607c942ee26"
+      "bytes": 70960,
+      "sha256": "9cc10ee773123cc852a3abd7f5c35e9c0efc3046c3f94f6aec7ee6598b0ef377"
     },
     {
       "path": "assets/mons/snipmantis.webp",
@@ -524,14 +524,14 @@
     {
       "path": "assets/mons/sprigstep.webp",
       "lazy": true,
-      "bytes": 81996,
-      "sha256": "7f03877cfda7c438cf05ef63f3d6bf200e2cc4c016e483ed21d9979e3b541139"
+      "bytes": 89278,
+      "sha256": "763a5dfb23cc32b42239edb37c775eac289b0d786c027d818ba9c2ac5622bef6"
     },
     {
       "path": "assets/mons/tidal.webp",
       "lazy": true,
-      "bytes": 51062,
-      "sha256": "bd1a411dfb946cace084e7f54bc4749fdb282d250c7db1317f66a570989cb3c6"
+      "bytes": 56568,
+      "sha256": "4767c3af32f516325bd2a968353a0214933e14ba00f9c4bf17ab61ed970dd2a8"
     },
     {
       "path": "assets/mons/voltkit.webp",
@@ -542,8 +542,8 @@
     {
       "path": "assets/mons/wickwisp.webp",
       "lazy": true,
-      "bytes": 69644,
-      "sha256": "e7815f5cf73043e972aa99ef96cc479e9126c5e9c1bcf5e41592097a4907d6d2"
+      "bytes": 79248,
+      "sha256": "a90ed401e76b60e299aa13a6363ffeb32f804c07a6eaa9cb24c6e0bb75e19e31"
     },
     {
       "path": "assets/mons/woolbara.webp",
@@ -564,5 +564,5 @@
       "sha256": "f6daffd1e4c037bd531edc5de4bf3d6ffaf353eb58ae9a7857013fe5b89dd0e2"
     }
   ],
-  "contentVersion": "42362724e6487efc30cbc9cffde5fd0991a2f90fb779c79fcb3179c622ca93f5"
+  "contentVersion": "53485a299468620eb0f0efc7a13f91825d99153dd121b4385e31a0af066df864"
 }

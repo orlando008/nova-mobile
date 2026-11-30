@@ -428,7 +428,7 @@ function applyVolume() {
   music.gain.setTargetAtTime((settings.music ?? 0) * 1.4, context.currentTime, 0.05);
 }
 
-export function setAudio(nextSettings, nextTrack) {
+export function setAudio(nextSettings, nextTrack = track) {
   settings = nextSettings;
   applyVolume();
   if (track === nextTrack) return;
