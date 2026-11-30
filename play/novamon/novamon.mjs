@@ -5,6 +5,7 @@ import {
 } from '../../carts/novamon/code.js';
 import { cue, setAudio, unlockAudio } from './audio.mjs';
 import { defaultSave, localDate, readSave, recordBattle, recordDaily, recordDex, shareText, writeSave } from './save.mjs';
+import { bindTeamDrag } from './team-drag.mjs';
 import * as view from './views.mjs';
 
 const screen = document.querySelector('#screen');
@@ -21,6 +22,7 @@ let viewer = null;
 let battleTimer;
 let pendingMode;
 let touchStart;
+const teamDrag = bindTeamDrag(screen, moveTeamMon);
 
 function persist() {
   available = writeSave(save);
@@ -81,6 +83,7 @@ function currentRunMvp(run) {
 }
 
 function render() {
+  teamDrag.cancel();
   const run = save.run;
   homeButton.hidden = page === 'home';
   notice.hidden = available;
@@ -323,6 +326,16 @@ function changeStarter(index) {
   screen.querySelector('[data-action="starter-index"][data-index="' + starterIndex + '"]').focus({ preventScroll: true });
 }
 
+function moveTeamMon(from, to) {
+  const next = reorder(save.run, from, to);
+  if (next === save.run) return;
+  if (dialog.open) dialog.close();
+  setRun(next);
+  render();
+  screen.querySelector('.team-grip[data-slot="' + to + '"]').focus({ preventScroll: true });
+  screen.querySelector('#team-status').textContent = nameOf(next.team[to]) + ' moved to position ' + (to + 1) + '.';
+}
+
 const actions = {
   home: () => jump('home'),
   settings,
@@ -387,10 +400,8 @@ const actions = {
     jump('team');
   },
   'team-back': () => jump(teamReturn),
-  reorder: data => {
-    setRun(reorder(save.run, Number(data.slot), Number(data.to)));
-    render();
-  },
+  'reorder-options': data => openContent(view.teamPositions(save.run, Number(data.slot))),
+  reorder: data => moveTeamMon(Number(data.slot), Number(data.to)),
   'mon-detail': data => openContent(view.monDetail(save.run.team[data.slot], Number(data.slot))),
   items: data => openContent(view.itemPicker(save.run, Number(data.slot))),
   equip: data => {

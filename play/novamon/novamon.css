@@ -164,13 +164,45 @@ img { vertical-align: middle; }
 .move-line > :last-child { flex-basis: 100%; color: #43515a; }
 .team-list, .gains, .help { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
 .team-list > li { border-radius: 13px; padding: .25rem .35rem; border: 1px solid var(--line); }
-.team-row { display: grid; grid-template-columns: 1.2rem 1fr auto; align-items: center; background: #fffef6; }
+.team-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2rem 1fr auto;
+  align-items: center;
+  background: #fffef6;
+  transform: translateY(var(--team-shift, 0px));
+  transition: transform .15s ease-out;
+}
+.team-row.dragging {
+  z-index: 3;
+  border-color: #477998;
+  box-shadow: 0 6px 16px #19304738;
+  pointer-events: none;
+  transition: none;
+}
 .order { font-weight: 900; text-align: center; }
 .mon-open { display: grid; grid-template-columns: 69px minmax(0, 1fr); gap: .3rem; align-items: center; text-align: left; border: 0; box-shadow: none; background: transparent; padding: .25rem; min-width: 0; }
 .mon-open > .mon-art { height: 63px; }
 .mon-open small, .gains small { display: block; line-height: 1.24; }
-.reorder { display: grid; gap: .16rem; }
-.reorder button { width: 44px; padding: .15rem; }
+.team-grip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: #556777;
+  background: #f9efd8;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.team-grip:active { cursor: grabbing; }
+.team-grip span {
+  width: 16px;
+  height: 24px;
+  background: radial-gradient(circle, currentColor 2px, transparent 2.5px) 0 0 / 8px 8px;
+  pointer-events: none;
+}
 .vacant { display: flex; align-items: center; gap: .7rem; min-height: 42px; color: #54636a; border-style: dashed !important; background: #f9efd8; }
 .bag-note { margin: .6rem 0; text-align: center; }
 .intro-arena {

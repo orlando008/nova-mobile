@@ -217,7 +217,7 @@ export function draftTarget(run, card, target) {
 
 export function teamScreen(run) {
   const type = run.gyms[run.gymIndex].type;
-  return header('Your team', 'Mons fight in this order. Move your best matchup to the front.') +
+  return header('Your team', 'Drag the handles to set your battle order.') +
     '<ol class="team-list">' + Array.from({ length: C.maxTeam }, (_, i) => {
       const mon = run.team[i];
       if (!mon) return '<li class="vacant"><span>' + (i + 1) + '</span> Empty slot</li>';
@@ -225,12 +225,26 @@ export function teamScreen(run) {
         button('mon-detail', art(mon) + '<span><strong>' + escape(nameOf(mon)) + '</strong><small>Lv. ' + mon.level +
           ' · ' + SPECIES[mon.species].type + '</small><small>' + itemLine(mon.item) + '</small><small>' +
           matchupLabel(mon, type) + '</small></span>', { data: 'data-slot="' + i + '"', className: 'mon-open' }) +
-        '<span class="reorder">' +
-        button('reorder', '▲', { data: 'data-slot="' + i + '" data-to="' + (i - 1) + '"', attributes: 'aria-label="Move up"', disabled: i === 0 }) +
-        button('reorder', '▼', { data: 'data-slot="' + i + '" data-to="' + (i + 1) + '"', attributes: 'aria-label="Move down"', disabled: i === run.team.length - 1 }) +
-        '</span></li>';
-    }).join('') + '</ol><p class="bag-note">' + run.items.length + ' unequipped item' + (run.items.length === 1 ? '' : 's') + ' in bag</p>' +
+        button('reorder-options', '<span aria-hidden="true"></span>', {
+          className: 'team-grip',
+          disabled: run.team.length < 2,
+          data: 'data-slot="' + i + '"',
+          attributes: 'aria-haspopup="dialog" aria-label="Reorder ' + escape(nameOf(mon)) + ', position ' + (i + 1) + '"',
+        }) + '</li>';
+    }).join('') + '</ol><p id="team-status" class="sr-only" role="status"></p><p class="bag-note">' + run.items.length + ' unequipped item' + (run.items.length === 1 ? '' : 's') + ' in bag</p>' +
     controls(primary('team-back', 'Done'));
+}
+
+export function teamPositions(run, from) {
+  return {
+    title: 'Move ' + escape(nameOf(run.team[from])),
+    body: '<p>Choose a new spot in the battle order.</p>' + run.team.map((mon, to) =>
+      button('reorder', 'Position ' + (to + 1) + ' · ' + (to === from ? 'Current position' : escape(nameOf(mon))), {
+        className: 'secondary',
+        data: 'data-slot="' + from + '" data-to="' + to + '"',
+        disabled: from === to,
+      })).join(''),
+  };
 }
 
 export function monDetail(mon, slot, bestGym) {

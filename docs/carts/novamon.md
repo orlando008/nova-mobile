@@ -425,7 +425,7 @@ at least 44 × 44 CSS pixels (SPEC 4.1), and text is at least 15 CSS pixels. Con
    expand it, then **Take**. Below the cards are **Reroll (2 left)** and **Skip**. Picking a mon with a full team opens
    a "Release who?" sheet.
 5. **Team:**
-   - **The list:** 6 slots in battle order. Drag to reorder, or tap ▲ ▼.
+   - **The list:** 6 slots in battle order. Drag a grip to reorder, or select it to choose a position.
    - **Each slot** shows the portrait, name, level, type, held item and a "vs next gym" arrow.
    - **Mon detail:** stats, moves (type, power, tag in plain words), item, and buttons to **Move item** and **Rename**.
 6. **Gym intro:**
