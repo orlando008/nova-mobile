@@ -1,6 +1,7 @@
 {
   "format": 1,
   "carts": [
+    { "name": "novamon", "path": "carts/novamon/" },
     { "name": "italian-detective", "path": "carts/italian-detective/" },
     { "name": "italian-tutor", "path": "carts/italian-tutor/" },
     { "name": "orchard-drop", "path": "carts/orchard-drop/" },

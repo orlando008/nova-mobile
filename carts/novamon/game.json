@@ -1,0 +1,568 @@
+{
+  "format": 1,
+  "name": "novamon",
+  "title": "Novamon Gym Challenge",
+  "version": "0.1.0",
+  "console": "0.1",
+  "description": "Draft a team of monsters, counter the next gym, and auto-battle your way to eight badges.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/arena-bug.webp",
+      "lazy": true,
+      "bytes": 106376,
+      "sha256": "d6fa1bfafa5ceb779fd52f8e7db7dea2ec849c287eb2f74092f7360b8400d3d8"
+    },
+    {
+      "path": "assets/arena-champion.webp",
+      "lazy": true,
+      "bytes": 113198,
+      "sha256": "a14d099bb05f3a7d3561acb3607adbb68a1de981fa853e94bdb528417072181c"
+    },
+    {
+      "path": "assets/arena-dragon.webp",
+      "lazy": true,
+      "bytes": 101640,
+      "sha256": "357e21ae5f7d81b6bede6853888590a0fe9133ccc8313a94485c856843553868"
+    },
+    {
+      "path": "assets/arena-electric.webp",
+      "lazy": true,
+      "bytes": 95560,
+      "sha256": "a297f603471b11f30679bb6342b98f1b8882c574850e6b4fe901baf2d827512c"
+    },
+    {
+      "path": "assets/arena-fighting.webp",
+      "lazy": true,
+      "bytes": 90460,
+      "sha256": "fd867182659f3935780222c732921c115b8c41ac348747ef635a8fc6ffea75aa"
+    },
+    {
+      "path": "assets/arena-fire.webp",
+      "lazy": true,
+      "bytes": 101440,
+      "sha256": "9d10ff19b0ff9de7444d2a96597b3a3f6c3d515217b79b9b2f46b3085877c0e6"
+    },
+    {
+      "path": "assets/arena-flying.webp",
+      "lazy": true,
+      "bytes": 96694,
+      "sha256": "d2bbed21f81882cfa2c833366eeb4b938558e910cc16d3814edaabd5bd8c4827"
+    },
+    {
+      "path": "assets/arena-ghost.webp",
+      "lazy": true,
+      "bytes": 97764,
+      "sha256": "c7e4aaf43edbe2392df6850c745488d6a18ded30ebc8a0a44544f617d74fbcab"
+    },
+    {
+      "path": "assets/arena-grass.webp",
+      "lazy": true,
+      "bytes": 119300,
+      "sha256": "ed24e2c621f94aa6db14ce6b00e9678f6535afb6c9b3c00a44719500582a1178"
+    },
+    {
+      "path": "assets/arena-ground.webp",
+      "lazy": true,
+      "bytes": 89720,
+      "sha256": "110a88b146aa072623bfd92f7eaa40c20c9925193d4cd1aa9572768751cc4319"
+    },
+    {
+      "path": "assets/arena-ice.webp",
+      "lazy": true,
+      "bytes": 98028,
+      "sha256": "396f93bb234f572fad7d06f75ea10f32839f8e8a3b6b5540e7aa0a00c1c212ee"
+    },
+    {
+      "path": "assets/arena-normal.webp",
+      "lazy": true,
+      "bytes": 90654,
+      "sha256": "ea02b120c0ccbbcaab53920bbde2ae67a4df03039222034b977f7190cb4055c8"
+    },
+    {
+      "path": "assets/arena-poison.webp",
+      "lazy": true,
+      "bytes": 114464,
+      "sha256": "ee783d2aa2bdafde55ab65aed439c0f406fd7d368770b6ac1845894349177c94"
+    },
+    {
+      "path": "assets/arena-psychic.webp",
+      "lazy": true,
+      "bytes": 101990,
+      "sha256": "fc1a31bba7cd2a2c7b9bf6209e4cf41f913e15625eadecb8376fd5f304966f91"
+    },
+    {
+      "path": "assets/arena-rock.webp",
+      "lazy": true,
+      "bytes": 94742,
+      "sha256": "932b1ccbce4559d71b1f005a8c16f4c0133afbfd1d024c64bb77b7879543a8ae"
+    },
+    {
+      "path": "assets/arena-water.webp",
+      "lazy": true,
+      "bytes": 119110,
+      "sha256": "0625813e5f07379030e4dd0e4c2be200b978b327c5097c108f3ac478525a044e"
+    },
+    {
+      "path": "assets/data.mjs",
+      "bytes": 8326,
+      "sha256": "8cd33bfbee2dbd5bb9ec3a3b9876fa514b4e5699f1009205e4db5e1786bb4f30"
+    },
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 419986,
+      "sha256": "96c4e520e708cffeb4204ba429af9d0ec56c6d5db704f70d0777fad064aeb87d"
+    },
+    {
+      "path": "assets/items/berry.webp",
+      "lazy": true,
+      "bytes": 21926,
+      "sha256": "d4201fa7abc16402b09c66c0c0d53c89ac41ea7189670dc64180c0d30ccd1e9c"
+    },
+    {
+      "path": "assets/items/charm.webp",
+      "lazy": true,
+      "bytes": 19326,
+      "sha256": "3bf1ab405590eaf4944986d8bc3d618db60f1069677b47acf09f733581c67303"
+    },
+    {
+      "path": "assets/items/coach-whistle.webp",
+      "lazy": true,
+      "bytes": 23778,
+      "sha256": "f03ef4d9124d143026436542d1e9d277a1c6e2db54124d4cb5c4ae2d568b68aa"
+    },
+    {
+      "path": "assets/items/hearty-snack.webp",
+      "lazy": true,
+      "bytes": 19070,
+      "sha256": "6469b511f648d3a8ce962724ba3388ccc870b5ab1719bbcd5f0f34faaf59395b"
+    },
+    {
+      "path": "assets/items/iron-shell.webp",
+      "lazy": true,
+      "bytes": 18966,
+      "sha256": "5d9b218527c3dfe2484a8fe2e123b5c966ada3c6b3d9b263816bc5f23596d55c"
+    },
+    {
+      "path": "assets/items/lucky-clover.webp",
+      "lazy": true,
+      "bytes": 27950,
+      "sha256": "a3e1aae40b15646595ebf1afa5e4c14acf495f3f024ea442669351c002413131"
+    },
+    {
+      "path": "assets/items/power-band.webp",
+      "lazy": true,
+      "bytes": 19744,
+      "sha256": "9a2f4e5a7b98ff62d66c77716deaa71964c295b9ba97fdafea2db35efb2eda67"
+    },
+    {
+      "path": "assets/items/quick-bell.webp",
+      "lazy": true,
+      "bytes": 24538,
+      "sha256": "8499582a44250dc5fe28f81cdb0d03a271785537b4758687317aa3cd150930fd"
+    },
+    {
+      "path": "assets/items/second-wind.webp",
+      "lazy": true,
+      "bytes": 27670,
+      "sha256": "0a3a977da7f103c4b0fd15b1da29f5c425b186eda4c97baf1b38a692bdd54b83"
+    },
+    {
+      "path": "assets/items/spiky-coat.webp",
+      "lazy": true,
+      "bytes": 24456,
+      "sha256": "38d5acf2ab83f9e21da972a9b95a27b9ef7c5e0b1d074a4183f2be8af1d1ccec"
+    },
+    {
+      "path": "assets/items/swift-feather.webp",
+      "lazy": true,
+      "bytes": 16622,
+      "sha256": "054bcc6d6a564da7dbe1d4fff329131ff4192f1a0a894e14899f701f788bd1c1"
+    },
+    {
+      "path": "assets/items/training.webp",
+      "lazy": true,
+      "bytes": 22230,
+      "sha256": "d037ac90ae4bf663c324bc3e2c479878feefb2c6c151e992685de80e952341e1"
+    },
+    {
+      "path": "assets/leaders/bug.webp",
+      "lazy": true,
+      "bytes": 47848,
+      "sha256": "6f402d1d70caa40d353f6a02f19b1bfc55e317ec075b959c0efc5715546bba6c"
+    },
+    {
+      "path": "assets/leaders/champion.webp",
+      "lazy": true,
+      "bytes": 47694,
+      "sha256": "20176099980d6eb65d75f769b099977dafd3a3fcc1a2b087561b31f57f703256"
+    },
+    {
+      "path": "assets/leaders/dragon.webp",
+      "lazy": true,
+      "bytes": 45056,
+      "sha256": "1af85c519aaafbbeecc538dfbd5aa7584e4f4c3075ad46aaf725cc7583b131d0"
+    },
+    {
+      "path": "assets/leaders/electric.webp",
+      "lazy": true,
+      "bytes": 48288,
+      "sha256": "351cf61b9b85766fa9e9565174a355446a229ce81177f38cafe5672d853874c5"
+    },
+    {
+      "path": "assets/leaders/fighting.webp",
+      "lazy": true,
+      "bytes": 47964,
+      "sha256": "1ff1d9c4d4cb69615f5431826cb84789aa70978b0e82949916097a821ca73c62"
+    },
+    {
+      "path": "assets/leaders/fire.webp",
+      "lazy": true,
+      "bytes": 50996,
+      "sha256": "a5659bfb460153999ac2cfc8a314fff0741ccbf899b27e3ffa4eca4c49a136de"
+    },
+    {
+      "path": "assets/leaders/flying.webp",
+      "lazy": true,
+      "bytes": 55648,
+      "sha256": "82b7fcccc56091e07b6b89e7903cb3e32437e8bd60f2b01326e334c1671676db"
+    },
+    {
+      "path": "assets/leaders/ghost.webp",
+      "lazy": true,
+      "bytes": 47010,
+      "sha256": "66867cd02a5ce3fbbd9aa2ff676438eb80c3b68d241d9972d4a5e235b380a438"
+    },
+    {
+      "path": "assets/leaders/grass.webp",
+      "lazy": true,
+      "bytes": 54476,
+      "sha256": "0218958d05348ebdf932eb995fe14074e34f9bd7e38703e7e54519ced68e69a1"
+    },
+    {
+      "path": "assets/leaders/ground.webp",
+      "lazy": true,
+      "bytes": 45072,
+      "sha256": "d6e68a9b19cec397c0041d11e22cc971eff58a6b298f168a8b56fafdd6151c68"
+    },
+    {
+      "path": "assets/leaders/ice.webp",
+      "lazy": true,
+      "bytes": 45626,
+      "sha256": "1ebfc78f0cdf0ba444de7a70dd98d8aabed362733b3eb39fdbe0df6b9b2a7757"
+    },
+    {
+      "path": "assets/leaders/normal.webp",
+      "lazy": true,
+      "bytes": 46952,
+      "sha256": "ab544bcfd05837e5edeb5700b2e646c3c026c5cc7b0794d46169a0ab0f357fcc"
+    },
+    {
+      "path": "assets/leaders/poison.webp",
+      "lazy": true,
+      "bytes": 49942,
+      "sha256": "ab2665c6005e190fcfff79289d190cb0e1fe2e5fc061f3b5bba54a960d9d8675"
+    },
+    {
+      "path": "assets/leaders/psychic.webp",
+      "lazy": true,
+      "bytes": 48206,
+      "sha256": "40366b96e4dd9454d9d5948fec86560c1cad6529e762165365da70b7e3b53da6"
+    },
+    {
+      "path": "assets/leaders/rock.webp",
+      "lazy": true,
+      "bytes": 56598,
+      "sha256": "7d2b56dfddda48be52d30ae2147bb2f4c946c8eafa71ca9a8efd4776d7bf74f1"
+    },
+    {
+      "path": "assets/leaders/water.webp",
+      "lazy": true,
+      "bytes": 53330,
+      "sha256": "d34acfd6acbf97498521af850aea7437ae3a2ec598c545bb5a475bc08ccd7670"
+    },
+    {
+      "path": "assets/mons/adobeetle.webp",
+      "lazy": true,
+      "bytes": 63752,
+      "sha256": "b79e6134dbbdb6bc56750f72b431de3a3dabc44384f3483ce69748fcdf9fe2d4"
+    },
+    {
+      "path": "assets/mons/boarbell.webp",
+      "lazy": true,
+      "bytes": 66398,
+      "sha256": "4f984e795e0811d5165947ea65ffa9b9f0696d3c23609e16948dd368dcbb4aa5"
+    },
+    {
+      "path": "assets/mons/breakershell.webp",
+      "lazy": true,
+      "bytes": 59936,
+      "sha256": "d7e1a0a830b9d87b51b5d0f867c2f1bb1884edd6282af4c0d9ab1db38530f68e"
+    },
+    {
+      "path": "assets/mons/bucklerbug.webp",
+      "lazy": true,
+      "bytes": 64464,
+      "sha256": "60aa5ee633e583868b0bc13e5a6bcb8482d2091ec02e11a1d5d3f25ba28e3a0a"
+    },
+    {
+      "path": "assets/mons/cindrake.webp",
+      "lazy": true,
+      "bytes": 63500,
+      "sha256": "fc6d3a53b129880b8af64d0f61b24dc8dfbcd1c393039c64b6fedb900ef818af"
+    },
+    {
+      "path": "assets/mons/cloudcrane.webp",
+      "lazy": true,
+      "bytes": 69514,
+      "sha256": "e98e679b67fe17420bda6305f2857fbd6c261091317884f011127d29fa8dedec"
+    },
+    {
+      "path": "assets/mons/cragcap.webp",
+      "lazy": true,
+      "bytes": 71780,
+      "sha256": "66c1be262bb799cb2f0e5827ae812f3830f656d434eb49a4be77f3a52671ac36"
+    },
+    {
+      "path": "assets/mons/dartwing.webp",
+      "lazy": true,
+      "bytes": 75078,
+      "sha256": "ccfd342df56ab8974e1fd53069e9006839e97c4809932e93de0836b3c97a718e"
+    },
+    {
+      "path": "assets/mons/dozermole.webp",
+      "lazy": true,
+      "bytes": 61888,
+      "sha256": "da24b9dabf0075ffa72116e362e7e8f239c5ba7e41e1e4409497929d938a6905"
+    },
+    {
+      "path": "assets/mons/dreamsnout.webp",
+      "lazy": true,
+      "bytes": 69366,
+      "sha256": "4c23140eaf0ec92603e8564ea2cc07483f313d534c2cac7e7a816f6d70f4cbcc"
+    },
+    {
+      "path": "assets/mons/dunejack.webp",
+      "lazy": true,
+      "bytes": 81048,
+      "sha256": "ae6af8a837ffc5ce18bf2816f722b52ef000f6cff6539dd3854f832a0d0d2832"
+    },
+    {
+      "path": "assets/mons/embercub.webp",
+      "lazy": true,
+      "bytes": 58622,
+      "sha256": "dd8a35d1c4a0b3d646802c3b879c38fa7240993a0834b4817451fccc2a4fd800"
+    },
+    {
+      "path": "assets/mons/frostfox.webp",
+      "lazy": true,
+      "bytes": 71248,
+      "sha256": "7660fe9e1c0faf576d39f938b4295842559dd88727a50372dad90ecdf3c517ac"
+    },
+    {
+      "path": "assets/mons/fumescuttle.webp",
+      "lazy": true,
+      "bytes": 72866,
+      "sha256": "790476e8496abcf0af007ecc08875ac90969f62826b5dd60ef3c4a75e3bc3de6"
+    },
+    {
+      "path": "assets/mons/galeswift.webp",
+      "lazy": true,
+      "bytes": 59812,
+      "sha256": "b737534760be2345c445b73386c285615f35376ee29cc855db2e065f9fb134f6"
+    },
+    {
+      "path": "assets/mons/geodrake.webp",
+      "lazy": true,
+      "bytes": 70376,
+      "sha256": "a84e57d516b9576258ad645d1f09454c66cbf39b6b1eab0755a30e6776225561"
+    },
+    {
+      "path": "assets/mons/glaciseal.webp",
+      "lazy": true,
+      "bytes": 52744,
+      "sha256": "5c3ef1517fd3d98df3b33e2773f4c4143821f1e25410b13453f31cf5e68547c9"
+    },
+    {
+      "path": "assets/mons/globfrog.webp",
+      "lazy": true,
+      "bytes": 58816,
+      "sha256": "f0089202bb591179b9af50461a15564cb4e9a410838bfdd32c8e242e91f21e51"
+    },
+    {
+      "path": "assets/mons/grovebulk.webp",
+      "lazy": true,
+      "bytes": 55700,
+      "sha256": "fec77a3ff094df4da23c7d147755637928145414d6374082500c9c0633aa5718"
+    },
+    {
+      "path": "assets/mons/hoodhaze.webp",
+      "lazy": true,
+      "bytes": 82108,
+      "sha256": "c072a97a28c0211d865e9bd3959c4da0aea142106f501cad1c3f916ad4617f43"
+    },
+    {
+      "path": "assets/mons/jabwisp.webp",
+      "lazy": true,
+      "bytes": 87092,
+      "sha256": "8b1f369de2d4263099193d4ad89021f75d58449d41e3d907b6dbff6feda3cd56"
+    },
+    {
+      "path": "assets/mons/mindfen.webp",
+      "lazy": true,
+      "bytes": 70784,
+      "sha256": "60fd6f892d62e44e8299f337d2e28d51d0af132f67b72378d60015d178675875"
+    },
+    {
+      "path": "assets/mons/mosshell.webp",
+      "lazy": true,
+      "bytes": 69406,
+      "sha256": "c445907c51768df34e0cebca375b3db48e056afd01e9686fa33aefb0de7baf26"
+    },
+    {
+      "path": "assets/mons/patchpuff.webp",
+      "lazy": true,
+      "bytes": 60884,
+      "sha256": "7ff92e61c3065502ad3ea13a85f6d53f7264c04acd039843c60089c284f62e5e"
+    },
+    {
+      "path": "assets/mons/pebblor.webp",
+      "lazy": true,
+      "bytes": 63116,
+      "sha256": "647ed6c4c6a6645d77a17947cf126c9b9f9326035dc35d47e1761cda95426deb"
+    },
+    {
+      "path": "assets/mons/phantail.webp",
+      "lazy": true,
+      "bytes": 71874,
+      "sha256": "3055265a0d3d4305472e0c161ffb33ce748f1b57fbc6cbcc63e09919030622e5"
+    },
+    {
+      "path": "assets/mons/pouchpunch.webp",
+      "lazy": true,
+      "bytes": 61092,
+      "sha256": "cff9d8b81cbe9755558fc122d39966670b0377d49c0f512e322759ed065399f2"
+    },
+    {
+      "path": "assets/mons/psyolotl.webp",
+      "lazy": true,
+      "bytes": 59254,
+      "sha256": "8881b4bbe3ef564abd3e68a29a0f5a85748f0370840fbe641812a0f06ab7347e"
+    },
+    {
+      "path": "assets/mons/puffowl.webp",
+      "lazy": true,
+      "bytes": 70420,
+      "sha256": "0eeb5bc71ce1a5616d0641dea05500814ec173545cfaeeb620bbede2f996ade2"
+    },
+    {
+      "path": "assets/mons/pyrrot.webp",
+      "lazy": true,
+      "bytes": 64608,
+      "sha256": "3b6b8c57eaceecde0ba7c6ef51b1d02ad03617c0a3a1055b84e9d8554dacf5e4"
+    },
+    {
+      "path": "assets/mons/quiltspecter.webp",
+      "lazy": true,
+      "bytes": 63036,
+      "sha256": "c47e54d2a3e82ce5c7048181c8ae3e8c9665098b9b4d76bbe9026fffe55c0b7a"
+    },
+    {
+      "path": "assets/mons/ramvolt.webp",
+      "lazy": true,
+      "bytes": 69994,
+      "sha256": "ee351208d3f4c6acd9e43e707e3cab7771b4f8a98a552f28eb2c787af56e0377"
+    },
+    {
+      "path": "assets/mons/ribbonhop.webp",
+      "lazy": true,
+      "bytes": 69118,
+      "sha256": "4d7402ee07043080575f31fe948a5c517a282af2417498972fb61eb620879528"
+    },
+    {
+      "path": "assets/mons/ribbonwyrm.webp",
+      "lazy": true,
+      "bytes": 102600,
+      "sha256": "e150492ae590727441e37eedb81f443340c75af0997d289c6497c50c95bca2b5"
+    },
+    {
+      "path": "assets/mons/ridgewyrm.webp",
+      "lazy": true,
+      "bytes": 74090,
+      "sha256": "d7db40db47476a24b3a93a108166924668d09058da53ea2f375d53e00c237838"
+    },
+    {
+      "path": "assets/mons/riffin.webp",
+      "lazy": true,
+      "bytes": 54564,
+      "sha256": "a85ce044eec0efe61ea2258aa43e16fc0c217369bfc7e20d1f5b529efecdaa5c"
+    },
+    {
+      "path": "assets/mons/rimelyn.webp",
+      "lazy": true,
+      "bytes": 79258,
+      "sha256": "16130b1b8b59686e580815447acf86a44da8cf93302ec36914c4bf88c5693a68"
+    },
+    {
+      "path": "assets/mons/skitterstone.webp",
+      "lazy": true,
+      "bytes": 70960,
+      "sha256": "9cc10ee773123cc852a3abd7f5c35e9c0efc3046c3f94f6aec7ee6598b0ef377"
+    },
+    {
+      "path": "assets/mons/snipmantis.webp",
+      "lazy": true,
+      "bytes": 76464,
+      "sha256": "aaec16e04f362d3820204aa7d0495a96aaac1e54052a941ef83ab30ccbf8de45"
+    },
+    {
+      "path": "assets/mons/sprigstep.webp",
+      "lazy": true,
+      "bytes": 89278,
+      "sha256": "763a5dfb23cc32b42239edb37c775eac289b0d786c027d818ba9c2ac5622bef6"
+    },
+    {
+      "path": "assets/mons/tidal.webp",
+      "lazy": true,
+      "bytes": 56568,
+      "sha256": "4767c3af32f516325bd2a968353a0214933e14ba00f9c4bf17ab61ed970dd2a8"
+    },
+    {
+      "path": "assets/mons/voltkit.webp",
+      "lazy": true,
+      "bytes": 72384,
+      "sha256": "4fedd404bb54c5ab150f6330ce5dde7439af81401f46faae7d6b714478f88c12"
+    },
+    {
+      "path": "assets/mons/wickwisp.webp",
+      "lazy": true,
+      "bytes": 79248,
+      "sha256": "a90ed401e76b60e299aa13a6363ffeb32f804c07a6eaa9cb24c6e0bb75e19e31"
+    },
+    {
+      "path": "assets/mons/woolbara.webp",
+      "lazy": true,
+      "bytes": 50674,
+      "sha256": "2716a715f7c36fc6dd13b766ba730bef42056b95c249f56c1e768c40d4745783"
+    },
+    {
+      "path": "assets/mons/zingwing.webp",
+      "lazy": true,
+      "bytes": 69278,
+      "sha256": "aefe29e78dc9e44bfd9a1c3ce507301852c941734eb14f9ccb3d53f1a7ae3c0a"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 1389251,
+      "sha256": "f6daffd1e4c037bd531edc5de4bf3d6ffaf353eb58ae9a7857013fe5b89dd0e2"
+    }
+  ],
+  "contentVersion": "53485a299468620eb0f0efc7a13f91825d99153dd121b4385e31a0af066df864"
+}
