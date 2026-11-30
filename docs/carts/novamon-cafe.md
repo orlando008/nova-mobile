@@ -1,7 +1,13 @@
 # Novamon Café
 
 **Cart id:** `novamon-cafe` · **Title:** Novamon Café · **Shelf:** Build · **Orientation:** portrait ·
-**Status:** spec draft, November 30, 2026.
+**Status:** Phase 1 playable through café level 4.
+
+The level 4 build has four rooms, five stations, seven dishes and 15 recruitable species. The opening teaches
+service and decor placement, brings Patchpuff to visit, and unlocks the Garden Patio in a short session. Patchpuff
+asks for a dish from the starter’s station for that visit. The level 2, 3 and 4 XP targets are 24, 100 and 240 in
+this build. Progress saves locally and advances while the café is open and visible. The later phases below describe
+the planned time-away simulation, friendship, signature dishes, evening hours, and the Golden Café.
 
 Novamon Café is a relaxed café-building and management game for NOVA Mobile, set in the world of Novamon Gym
 Challenge (`docs/carts/novamon.md`). You take over a run-down café at the edge of a Novamon meadow. Townsfolk come in
