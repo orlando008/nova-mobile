@@ -82,6 +82,7 @@ progress, meter { accent-color: var(--green); }
 
 .cafe-scene { border-bottom: 4px solid #96633c; }
 .room-scene {
+  width: 100%;
   aspect-ratio: 3 / 2;
   min-height: 252px;
   position: relative;
