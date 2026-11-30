@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SPECIES as GYM_SPECIES } from '../carts/novamon/assets/data.mjs';
-import { CONFIG as C, DECOR, DISHES, ROOMS, SPECIES, STATIONS, STARTERS, TYPES } from '../carts/novamon-cafe/assets/data.mjs';
+import { CONFIG as C, DECOR, DAILY_DECOR, GOLDEN_SIGN, DISHES, ROOMS, SPECIES, STATIONS, STARTERS, TYPES } from '../carts/novamon-cafe/assets/data.mjs';
 import {
   advance, appealFor, assign, befriend, buyDecor, buyRoom, decorAvailable, eligibleVisitors, newCafe, placeDecor,
   catchUp, resumeClock, rush, setMenu, upgradeStation, workSpeed, treat, treatAvailability, friendshipLevel,
-  dishInfo, isNight, untilLightChange,
+  dishInfo, isNight, untilLightChange, restSeats, goldenProgress,
 } from '../carts/novamon-cafe/code.js';
 import { defaultSave, migrate, combineSummaries } from '../play/novamon-cafe/save.mjs';
 
@@ -247,4 +247,125 @@ test('an old save keeps rooms, staff, coins, and earned dishes, with a persisten
   const restored = migrate(JSON.parse(JSON.stringify({ format: 1, cafe: extra.cafe, away })));
   assert.equal(restored.away.coins, extra.cafe.coins - older.coins);
   assert.deepEqual(restored.away, away);
+});
+
+test('the upper room adds two bench seats and rooftop bonuses apply only to Flying and Dragon', () => {
+  let cafe = { ...setup(), level: 10, coins: 40000 };
+  cafe = buyRoom(buyRoom(cafe, 'upper'), 'rooftop');
+  assert.equal(restSeats(cafe), C.staffSeats.at(-1) + 2);
+  assert.equal(cafe.rooms.upper.decor.length, 5);
+  assert.equal(cafe.rooms.rooftop.decor.length, 5);
+  const before = appealFor(cafe);
+  cafe = placeDecor(buyDecor(cafe, 'roof-mosaic'), 'rooftop', 0, 'roof-mosaic');
+  const after = appealFor(cafe);
+  assert.equal(after.Dragon - before.Dragon, 30);
+  assert.equal(after.Rock - before.Rock, 5);
+  cafe = placeDecor(buyDecor(cafe, 'roof-fountain'), 'rooftop', 2, 'roof-fountain');
+  assert.equal(appealFor(cafe).Flying - after.Flying, 20);
+});
+
+test('daily challenges are date-seeded and only reward successfully served dishes of the right type', () => {
+  const date = '2028-02-29';
+  const start = newCafe({ starter: 'embercub', seed: 1, date });
+  const other = newCafe({ starter: 'embercub', seed: 999, date });
+  assert.deepEqual(other.daily, start.daily);
+  assert.equal(start.daily.dish, 'ember-bun');
+  assert.equal(start.daily.type, 'Fire');
+  const ended = advance(start, 280000);
+  assert.equal(ended.daily.count, C.dailyCount);
+  assert.equal(ended.daily.done, true);
+  assert.equal(ended.records.dailies, 1);
+  assert.equal(ended.records.dailyStreak, 1);
+  assert.ok(DAILY_DECOR.includes(ended.daily.reward));
+  assert.equal(ended.decor[ended.daily.reward], 1);
+  assert.equal(buyDecor(start, DAILY_DECOR[0]), start);
+  assert.equal(advance(ended, 470000).records.dailies, 1);
+
+  const changed = { ...start, daily: { ...start.daily, type: 'Water' } };
+  const served = advance(changed, 280000);
+  assert.ok(served.records.served > 0);
+  assert.equal(served.daily.count, 0);
+
+  const nextDay = [{ at: ended.clock, date }, { at: ended.clock + 1000, date: '2028-03-01' }];
+  const next = advance(ended, 540000, nextDay);
+  assert.equal(next.records.dailyStreak, 2);
+  assert.equal(next.records.dailies, 2);
+  assert.notEqual(next.daily.reward, ended.daily.reward);
+});
+
+test('away service rolls over local midnight and awards each completed special exactly once', () => {
+  const date = '2026-11-30';
+  const next = '2026-12-01';
+  const cafe = newCafe({ starter: 'embercub', seed: 74, date });
+  const dates = [{ at: 0, date }, { at: 650000, date: next }];
+  const { cafe: returned, summary } = catchUp(cafe, 1300000, dates);
+  assert.equal(returned.daily.date, next);
+  assert.equal(returned.records.dailies, 2);
+  assert.equal(returned.records.lastDailyDate, next);
+  assert.equal(summary.specials, 2);
+  assert.equal(summary.rewards.length, 2);
+  assert.deepEqual(catchUp(returned, returned.clock, dates), { cafe: returned, summary: null });
+  assert.equal(advance(returned, returned.clock + 1000, [{ at: returned.clock, date }]).daily.date, next);
+});
+
+test('a dish completed exactly at midnight goes toward the new special', () => {
+  const date = '2026-12-01';
+  const next = '2026-12-02';
+  const cafe = newCafe({ starter: 'embercub', seed: 74, date });
+  cafe.nextCustomer = 200;
+  cafe.customers = [{ id: 1, count: 1, remaining: 1, price: 6, expires: 120 }];
+  cafe.orders = [{ id: 2, dish: 'ember-bun', customer: 1, remaining: 1, worker: 'embercub', prepared: true }];
+  const result = advance(cafe, 1000, [{ at: 0, date }, { at: 1000, date: next }]);
+  assert.equal(result.daily.date, next);
+  assert.equal(result.daily.count, 1);
+  assert.equal(result.clockRemainder, 0);
+});
+
+test('a completed décor collection earns the Daily Special coin fallback', () => {
+  const cafe = newCafe({ starter: 'embercub', seed: 8, date: '2026-11-30' });
+  cafe.decor = Object.fromEntries(DAILY_DECOR.map(id => [id, 1]));
+  const result = advance(cafe, 280000);
+  assert.equal(result.daily.reward, C.dailyFallbackCoins);
+  assert.equal(result.records.dailies, 1);
+  assert.ok(result.coins >= C.dailyFallbackCoins);
+});
+
+test('Golden Café needs level 10, all mons and 15 best friends, then awards one sign', () => {
+  const cafe = { ...setup(), level: 10, xp: C.levelXp.at(-1) };
+  cafe.mons = Object.fromEntries(Object.entries(SPECIES).map(([id, mon], index) =>
+    [id, { nickname: mon.name, energy: 100, friendship: index < C.goldenFriends - 1 ? 480 : 0 }]));
+  assert.equal(advance(cafe, 1000).golden, false);
+  assert.equal(goldenProgress(cafe).friends, 14);
+  cafe.mons[Object.keys(SPECIES)[14]].friendship = 480;
+  const lower = { ...cafe, level: 9, nextCustomer: 9000 };
+  assert.equal(advance(lower, 1000).golden, false);
+  const missing = structuredClone(cafe);
+  delete missing.mons.geodrake;
+  assert.equal(advance(missing, 1000).golden, false);
+  const awarded = advance(cafe, 1000);
+  assert.deepEqual(goldenProgress(awarded), { level: 10, mons: 45, friends: 15 });
+  assert.equal(awarded.golden, true);
+  assert.equal(awarded.decor[GOLDEN_SIGN], 1);
+  assert.equal(advance(awarded, 5000).decor[GOLDEN_SIGN], 1);
+});
+
+test('every species has a reachable visit once the full café is built', () => {
+  let base = { ...setup(), level: 10, xp: C.levelXp.at(-1), coins: 1000000, elapsed: 600, nightStart: 0 };
+  for (const id of Object.keys(ROOMS)) base = buyRoom(base, id);
+  for (const type of TYPES) {
+    let cafe = structuredClone(base);
+    const decor = Object.entries(DECOR).filter(([, piece]) => !piece.reward && piece.appeal[type]);
+    for (const [room, spec] of Object.entries(ROOMS)) {
+      for (const [slot, kind] of spec.slots.entries()) {
+        const best = decor.filter(([, piece]) => piece.slot === kind)
+          .sort(([, a], [, b]) => b.appeal[type] - a.appeal[type])[0];
+        if (best) cafe = placeDecor(buyDecor(cafe, best[0]), room, slot, best[0]);
+        if (appealFor(cafe)[type] >= C.visitAt.Tank) break;
+      }
+      if (appealFor(cafe)[type] >= C.visitAt.Tank) break;
+    }
+    const visitors = eligibleVisitors(cafe);
+    const guests = Object.entries(SPECIES).filter(([id, mon]) => id !== 'embercub' && mon.type === type);
+    assert.ok(guests.every(([id]) => visitors.includes(id)), type + ' visitors must all be reachable');
+  }
 });

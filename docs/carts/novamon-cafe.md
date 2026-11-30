@@ -1,13 +1,13 @@
 # Novamon Café
 
 **Cart id:** `novamon-cafe` · **Title:** Novamon Café · **Shelf:** Build · **Orientation:** portrait ·
-**Status:** Phase 2 playable through café level 7.
+**Status:** Playable through café level 10, including the Golden Café and continued play.
 
-The café has seven rooms, eight stations, 13 standard dishes and all 45 recruitable species. The opening teaches
-service and decor placement, brings Patchpuff to visit, and unlocks the Garden Patio in a short session. Patchpuff
-asks for a dish from the starter’s station for that visit. The level 2, 3 and 4 XP targets are 24, 100 and 240 in
-this build. Café levels 5–7 use the targets below. Visits are limited by type appeal, so the additional mons become
-available as the rooms open. The later phases describe levels 8–10, the Café Book, the Daily Special and the Golden Café.
+The café has nine rooms, eight stations, 13 standard dishes, 45 recruitable species, and 30 Daily Special rewards.
+The first session brings Patchpuff to visit and unlocks the Garden Patio in a few minutes. Patchpuff requests a
+dish from the starter’s station for that visit. The level 2, 3 and 4 XP targets are 24, 100 and 240 in this build.
+Daily Specials roll over at local midnight, assign a dish and a cook type from the current café, and award
+their prizes automatically when a customer is served. The Café Book tracks friends, dishes, décor and records.
 
 Novamon Café is a relaxed café-building and management game for NOVA Mobile, set in the world of Novamon Gym
 Challenge (`docs/carts/novamon.md`). You take over a run-down café at the edge of a Novamon meadow. Townsfolk come in
@@ -365,7 +365,7 @@ type-colored bars, with a marker at each visitor threshold.
   changes. For example: "Today's Special: Berry Tart, baked by a Fire mon."
 - **The reward:** a piece of daily decor not yet owned, chosen by the seed from a pool of 30. When all are owned, it's
   500 coins.
-- Progress counts during time away. The interface passes the local date with each `advance` call.
+- Progress counts during time away. The interface passes local-date boundaries to `advance` and `catchUp`, so orders completed across midnight count toward the right Special.
 
 ### 10.2 The Café Book
 

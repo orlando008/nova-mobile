@@ -1,21 +1,23 @@
-import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs?v=2';
+import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs?v=3';
 import {
   newCafe, advance, catchUp, resumeClock, isNight, untilLightChange, menuDishes, treat, assign, rest, rename, rush, buyRoom, upgradeStation,
   buyDecor, placeDecor, setMenu, befriend,
-} from '../../carts/novamon-cafe/code.js?v=2';
-import { cue, setAudio, unlock } from './audio.mjs?v=2';
-import { defaultSave, load, store, combineSummaries } from './save.mjs?v=2';
+} from '../../carts/novamon-cafe/code.js?v=3';
+import { cue, setAudio, unlock } from './audio.mjs?v=3';
+import { defaultSave, load, store, combineSummaries } from './save.mjs?v=3';
 import { bindStaffDrag } from './staff-drag.mjs';
-import * as view from './views.mjs?v=3';
+import * as view from './views.mjs?v=4';
 
 const main = document.querySelector('#main');
 const sheet = document.querySelector('#sheet');
 const nav = document.querySelector('#nav');
 const account = document.querySelector('#account');
-const level = document.querySelector('#level');
+const level = document.querySelector('#level-value');
 const xp = document.querySelector('#xp');
 const coins = document.querySelector('#coins');
 const phase = document.querySelector('#phase');
+const phaseIcon = document.querySelector('#phase-icon');
+const phaseValue = document.querySelector('#phase-value');
 const note = document.querySelector('#storage-note');
 const toast = document.querySelector('#announcement');
 const display = new WeakMap();
@@ -24,6 +26,8 @@ let page = 'title';
 let selected = null;
 let requestedStation = null;
 let toastTimer;
+let bookTab = 'mons';
+let missingOnly = false;
 const cancelStaffDrag = bindStaffDrag(main, moveStaff);
 
 function persist() {
@@ -33,6 +37,26 @@ function persist() {
 
 function state() {
   return save.cafe;
+}
+
+function localDate(date) {
+  const pad = value => String(value).padStart(2, '0');
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+}
+
+function calendarFor(from, now) {
+  const first = new Date(from);
+  const calendar = [{ at: from, date: localDate(first) }];
+  const midnight = new Date(from);
+  midnight.setHours(24, 0, 0, 0);
+  const creditedUntil = Math.min(now, from + C.awayCap * 1000);
+  while (midnight.getTime() <= creditedUntil) {
+    calendar.push({ at: midnight.getTime(), date: localDate(midnight) });
+    midnight.setHours(24, 0, 0, 0);
+  }
+  const today = localDate(new Date(now));
+  if (today !== calendar.at(-1).date) calendar.push({ at: now, date: today });
+  return calendar;
 }
 
 function announce(message) {
@@ -51,14 +75,15 @@ function paintStatus() {
   if (!open) return;
   const ceiling = C.levelXp[cafe.level];
   const floor = C.levelXp[cafe.level - 1];
-  level.textContent = 'Café Level ' + cafe.level;
+  level.textContent = 'Level ' + cafe.level;
   xp.max = ceiling ? ceiling - floor : 1;
   xp.value = ceiling ? cafe.xp - floor : 1;
   xp.setAttribute('aria-valuetext', ceiling ? cafe.xp + ' of ' + ceiling + ' experience' : 'Level ' + cafe.level);
   const night = isNight(cafe);
   phase.hidden = cafe.nightStart == null;
   const minutes = Math.ceil(untilLightChange(cafe) / 60);
-  phase.textContent = night ? '☾ Night · ' + minutes + 'm' : '☀ Day · ' + minutes + 'm';
+  phaseIcon.textContent = night ? '☾ ' : '☀ ';
+  phaseValue.textContent = (night ? 'Night' : 'Day') + ' · ' + minutes + 'm';
   document.body.classList.toggle('is-night', night);
   coins.textContent = '◉ ' + cafe.coins.toLocaleString('en-US');
   coins.setAttribute('aria-label', cafe.coins + ' coins');
@@ -80,6 +105,7 @@ function refreshScene() {
   sync('visitors', view.liveVisitors(cafe));
   sync('rest', view.liveRest(cafe));
   sync('opening', view.opening(cafe));
+  sync('daily', view.dailyRibbon(cafe));
   sync('service', view.service(cafe));
   for (const meter of main.querySelectorAll('progress[data-order]')) {
     const order = cafe.orders.find(job => job.id === Number(meter.dataset.order));
@@ -101,6 +127,7 @@ function render({ focus = false } = {}) {
     case 'staff': main.innerHTML = view.staffScreen(cafe, selected, requestedStation); break;
     case 'build': main.innerHTML = view.build(cafe); break;
     case 'menu': main.innerHTML = view.menu(cafe); break;
+    case 'book': main.innerHTML = view.book(cafe, bookTab, missingOnly); break;
   }
   paintStatus();
   for (const button of nav.querySelectorAll('button')) {
@@ -125,8 +152,8 @@ function go(next) {
   } else render();
 }
 
-function show({ title, body }, recap = false) {
-  sheet.toggleAttribute('data-recap', recap);
+function show({ title, body }, kind = '') {
+  sheet.dataset.kind = kind;
   sheet.innerHTML = '<header><h2 id="sheet-title">' + title + '</h2>' + view.btn('close', '×', {
     attrs: ' aria-label="Close"',
   }) + '</header><div class="sheet-body">' + body + '</div>';
@@ -178,21 +205,31 @@ function settings() {
 
 function returnToCafe() {
   const now = Date.now();
-  if (save.away && sheet.open && sheet.hasAttribute('data-recap')) return;
-  const { cafe, summary } = catchUp(state(), now);
+  if (save.away && sheet.open && sheet.dataset.kind === 'recap') return;
+  const { cafe, summary } = catchUp(state(), now, calendarFor(state().clock, now));
   save.cafe = cafe;
   save.away = combineSummaries(save.away, summary);
   persist();
   if (page === 'title') go('cafe');
   else render();
-  if (save.away) show(view.awayCard(cafe, save.away), true);
+  if (save.away) show(view.awayCard(cafe, save.away), 'recap');
+  else showNewAward();
+}
+
+function showNewAward() {
+  if (!state()?.golden || save.goldenSeen || sheet.open || page === 'title') return;
+  save.goldenSeen = true;
+  persist();
+  cue('golden');
+  show(view.goldenCard(state()));
 }
 
 function collect() {
   if (!save.away) return;
-  save.cafe = resumeClock(state(), Date.now());
+  const now = Math.max(state().clock, Date.now());
+  save.cafe = advance(resumeClock(state(), now), now, calendarFor(now, now));
   save.away = null;
-  sheet.removeAttribute('data-recap');
+  sheet.dataset.kind = '';
   persist();
 }
 
@@ -203,7 +240,8 @@ const actions = {
   collect: () => { collect(); sheet.close(); },
   choose: data => {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    save.cafe = newCafe({ seed, now: Date.now(), starter: data.mon });
+    const now = Date.now();
+    save.cafe = newCafe({ seed, now, starter: data.mon, date: localDate(new Date(now)) });
     persist();
     go('cafe');
   },
@@ -211,6 +249,27 @@ const actions = {
   staff: () => { requestedStation = null; go('staff'); },
   build: () => go('build'),
   menu: () => go('menu'),
+  book: () => go('book'),
+  'book-tab': data => {
+    bookTab = data.tab;
+    render();
+    main.querySelector('[data-action="book-tab"][aria-pressed="true"]').focus({ preventScroll: true });
+  },
+  'book-missing': () => {
+    missingOnly = !missingOnly;
+    render();
+    main.querySelector('[data-action="book-missing"]').focus({ preventScroll: true });
+  },
+  'missing-mon': data => show(view.missingMon(state(), data.mon)),
+  daily: () => show(view.dailyCard(state()), 'daily'),
+  'offer-special': data => {
+    if (saveCafe(setMenu(state(), data.dish, true), 'place')) {
+      if (page === 'cafe') refreshScene();
+      show(view.dailyCard(state()), 'daily');
+    }
+  },
+  golden: () => show(view.goldenCard(state())),
+  'golden-done': () => sheet.close(),
   close: () => sheet.close(),
   settings,
   how: () => show(view.help()),
@@ -223,6 +282,8 @@ const actions = {
     save = { ...defaultSave(), settings: save.settings };
     selected = null;
     requestedStation = null;
+    bookTab = 'mons';
+    missingOnly = false;
     persist();
     go('title');
   },
@@ -316,8 +377,9 @@ sheet.addEventListener('submit', event => {
 
 sheet.addEventListener('close', () => {
   if (sheet.open) return;
-  if (sheet.hasAttribute('data-recap')) collect();
-  if (page === 'menu' || page === 'build') render();
+  if (sheet.dataset.kind === 'recap') collect();
+  if (['menu', 'build', 'book'].includes(page)) render();
+  showNewAward();
 });
 
 function step() {
@@ -328,12 +390,26 @@ function step() {
     returnToCafe();
     return;
   }
-  const next = advance(current, now);
+  const next = advance(current, now, calendarFor(current.clock, now));
   if (next === current) return;
   save.cafe = next;
   paintStatus();
   if (isNight(current) !== isNight(next)) setAudio(save.settings, true, isNight(next));
-  if (page === 'cafe') refreshScene();
+  if (next.golden !== current.golden) render();
+  else if (page === 'cafe') refreshScene();
+  if (sheet.open && sheet.dataset.kind === 'daily' && next.daily?.count !== current.daily?.count) {
+    if (next.daily.done) show(view.dailyCard(next), 'daily');
+    else {
+      sheet.querySelector('#daily-count').textContent = next.daily.count + ' / ' + C.dailyCount + ' served';
+      sheet.querySelector('#daily-progress').value = next.daily.count;
+    }
+  }
+  if (sheet.open && sheet.dataset.kind === 'daily' && next.daily?.date !== current.daily?.date) show(view.dailyCard(next), 'daily');
+  if (next.records.dailies !== current.records.dailies || next.daily?.date !== current.daily?.date) {
+    if (next.records.dailies !== current.records.dailies) announce('Daily Special complete!');
+    if (page === 'book' && !sheet.open) render();
+    persist();
+  }
   if (page === 'menu') {
     if (!sheet.open && menuDishes(next).length !== menuDishes(current).length) render();
     const target = main.querySelector('.pantry');
@@ -346,15 +422,17 @@ function step() {
   if (joined.length) {
     cue('friend');
     announce(SPECIES[joined[0]].name + ' joined your café!');
-    if (page === 'staff' && !sheet.open) render();
+    if (['staff', 'book'].includes(page) && !sheet.open) render();
     persist();
   } else if (next.level > current.level) {
     cue('level');
-    announce('Café Level ' + next.level + ' · ' + Object.values(ROOMS).find(room => room.level === next.level).name + ' unlocked!');
-    if (['build', 'menu'].includes(page) && !sheet.open) render();
+    const room = Object.values(ROOMS).find(room => room.level === next.level);
+    announce('Café Level ' + next.level + (room ? ' · ' + room.name + ' unlocked!' : '!'));
+    if (['build', 'menu', 'book'].includes(page) && !sheet.open) render();
     persist();
   } else if (next.records.served > current.records.served && page === 'cafe') cue('served');
-  if (Math.floor(next.elapsed / 10) !== Math.floor(current.elapsed / 10)) persist();
+  if (next.golden !== current.golden || Math.floor(next.elapsed / 10) !== Math.floor(current.elapsed / 10)) persist();
+  showNewAward();
 }
 
 document.addEventListener('visibilitychange', () => {

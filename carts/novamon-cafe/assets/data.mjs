@@ -1,10 +1,10 @@
 export const CONFIG = {
-  levelXp: [0, 24, 100, 240, 900, 1800, 3200],
+  levelXp: [0, 24, 100, 240, 900, 1800, 3200, 5200, 8000, 12000],
   starterCoins: 35, starterDecor: 'meadow-cups',
   fitBest: 1.5, fitOther: 0.75,
   styles: { Quick: { speed: 1.3, drain: 1.25 }, Hearty: { double: 0.2 }, Steady: { drain: 0.6 } },
   drainPerMin: 6, restPerMin: 20, tiredAt: 15, restedAt: 80, tiredSpeed: 0.5,
-  staffSeats: [2, 2, 3, 3, 4, 4, 5],
+  staffSeats: [2, 2, 3, 3, 4, 4, 5, 5, 5, 5],
   friendshipLevels: [0, 40, 120, 260, 480], friendshipSpeed: 0.05,
   treatXp: 25, treatCooldown: 1200, signatureLevel: 3, signaturePrice: 1.5,
   arriveBase: 11, arriveMin: 4, arrivePerAppeal: 0.05, jitter: 0.3,
@@ -15,6 +15,7 @@ export const CONFIG = {
   visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 45, visitChance: 0.50,
   maxVisitors: 2, visitStay: 300, tutorialVisitorAt: 22,
   dayLength: 600, nightLength: 300, nightFrom: 7,
+  dailyCount: 15, dailyFallbackCoins: 500, goldenFriends: 15,
   awayAfter: 30, awayPace: 0.5, awayCap: 28800, awayPatience: 2,
 };
 
@@ -37,6 +38,8 @@ export const ROOMS = {
   frost: { name: 'Frost Parlor', level: 5, cost: 1800, stations: ['frost'], tables: 2, slots: ['wall', 'floor', 'table'] },
   cellar: { name: 'Cellar Kitchen', level: 6, cost: 3500, stations: ['kitchen'], tables: 0, groups: 1, slots: ['wall', 'floor', 'table'] },
   lounge: { name: 'Night Lounge', level: 7, cost: 6000, stations: ['lounge'], tables: 3, slots: ['wall', 'wall', 'floor', 'table'] },
+  upper: { name: 'Upper Dining Room', level: 8, cost: 10000, stations: [], tables: 4, staffSeats: 2, slots: ['wall', 'wall', 'floor', 'table', 'table'] },
+  rooftop: { name: 'Rooftop Garden', level: 9, cost: 16000, stations: [], tables: 3, doubled: ['Dragon', 'Flying'], slots: ['wall', 'wall', 'floor', 'floor', 'table'] },
 };
 
 const dishRows = [
@@ -165,9 +168,40 @@ const decorRows = [
   ['crystal-table', 'Stargazer Crystal', 'table', 480, 7, '🔮', { Psychic: 11, Poison: 5 }],
   ['moon-planter', 'Moonflower Planter', 'floor', 480, 7, '🪴', { Poison: 13, Ghost: 5 }],
   ['violet-tiles', 'Violet Mosaic', 'floor', 460, 7, '🟣', { Poison: 10, Psychic: 6 }],
+  ['upper-daisies', 'Window Daisies', 'table', 625, 8, 'daily-planter', { Grass: 12, Normal: 7 }],
+  ['trestle-rug', 'Trestle Rug', 'floor', 690, 8, 'daily-rug', { Normal: 14, Fighting: 7 }],
+  ['moon-tapestry', 'Moon Tapestry', 'wall', 690, 8, 'daily-tapestry', { Ghost: 15, Psychic: 4 }],
+  ['fire-urn', 'Fireglazed Urn', 'table', 730, 8, 'daily-urn', { Fire: 13, Dragon: 7 }],
+  ['roof-stars', 'Sky Lanterns', 'wall', 780, 9, 'daily-garland', { Flying: 15, Psychic: 4 }],
+  ['roof-mosaic', 'Wyrm Mosaic', 'wall', 810, 9, 'daily-tile', { Dragon: 15, Rock: 5 }],
+  ['roof-fountain', 'Cloudfall Fountain', 'floor', 840, 9, 'daily-fountain', { Flying: 10, Dragon: 6 }],
 ];
-export const DECOR = Object.fromEntries(decorRows.map(([id, name, slot, price, level, art, appeal]) =>
-  [id, { name, slot, price, level, art, appeal }]));
+const dailyPieces = [
+  ['planter', 'Daisy Planter', 'floor'], ['rug', 'Woven Rug', 'floor'],
+  ['tapestry', 'Window Tapestry', 'wall'], ['urn', 'Ceramic Urn', 'table'],
+  ['lamp', 'Petal Lamp', 'table'], ['crate', 'Herb Crate', 'floor'],
+  ['garland', 'Glass Garland', 'wall'], ['bird', 'Songbird Figurine', 'table'],
+  ['terrarium', 'Moss Terrarium', 'table'], ['tile', 'Carved Tile', 'wall'],
+];
+const dailyThemes = [
+  ['meadow', 'Meadow', 0, ['Grass', 'Bug', 'Ground', 'Normal', 'Rock']],
+  ['sunrise', 'Sunrise', 62, ['Fire', 'Electric', 'Flying', 'Fighting', 'Dragon']],
+  ['twilight', 'Twilight', 218, ['Water', 'Ice', 'Psychic', 'Poison', 'Ghost']],
+];
+const dailyDecor = dailyThemes.flatMap(([theme, name, hue, types]) =>
+  dailyPieces.map(([id, piece, slot], index) => [
+    theme + '-' + id,
+    { name: name + ' ' + piece, slot, level: 1, art: 'daily-' + id, reward: 'daily', hue,
+      appeal: { [types[index % 5]]: 9 + index % 3, [types[(index + 1) % 5]]: 3 } },
+  ]));
+export const DAILY_DECOR = dailyDecor.map(([id]) => id);
+export const GOLDEN_SIGN = 'golden-sign';
+export const DECOR = Object.fromEntries([
+  ...decorRows.map(([id, name, slot, price, level, art, appeal]) => [id, { name, slot, price, level, art, appeal }]),
+  ...dailyDecor,
+  [GOLDEN_SIGN, { name: 'Golden Sign', slot: 'wall', level: 10, art: GOLDEN_SIGN,
+    reward: 'golden', appeal: { Normal: 16, Dragon: 8 } }],
+]);
 
 export const TOWNSFOLK = [
   ['Alma', '#a44939', '#3d231e', '#c5865e'], ['Ben', '#5288a9', '#784528', '#ffcfad'],

@@ -14,8 +14,80 @@
   "assets": [
     {
       "path": "assets/data.mjs",
-      "bytes": 11538,
-      "sha256": "fc5edda5306e8d3ce3d76b06089ec6cc9e9f71ea4f580c7afcc9af066f8dd0f5"
+      "bytes": 13873,
+      "sha256": "61f7936e66db674c871639fc1cee4d9cbe924e993097e859066653ae646c00cb"
+    },
+    {
+      "path": "assets/decor/daily-bird.webp",
+      "lazy": true,
+      "bytes": 12900,
+      "sha256": "e08bac685facfc503022896fdc2ba9eb0a0de553199bf2e18c3e98e63bc98f9d"
+    },
+    {
+      "path": "assets/decor/daily-crate.webp",
+      "lazy": true,
+      "bytes": 18376,
+      "sha256": "4730d82ca40e9c9065a5c841e7509a94564d243bbfb1db3de845f275ee7fc0e9"
+    },
+    {
+      "path": "assets/decor/daily-fountain.webp",
+      "lazy": true,
+      "bytes": 17764,
+      "sha256": "f91d34978910f6ef9199ecd21a522c99ff8d6f3d68241bb49c9c4c611b36dc3f"
+    },
+    {
+      "path": "assets/decor/daily-garland.webp",
+      "lazy": true,
+      "bytes": 15330,
+      "sha256": "9677d3a8f8ad475cf8a0920e554a5548e73dd9a5f62b3df898e190c09f821259"
+    },
+    {
+      "path": "assets/decor/daily-lamp.webp",
+      "lazy": true,
+      "bytes": 12316,
+      "sha256": "56894eff7facc1fbc0980ee4f31466fcc007d8cd6befdb4b41337bb8182dfa1e"
+    },
+    {
+      "path": "assets/decor/daily-planter.webp",
+      "lazy": true,
+      "bytes": 17444,
+      "sha256": "826ca5cedc1f298ca6d022fa2d22c28a2154c6006b24802c8b6d544d0374289c"
+    },
+    {
+      "path": "assets/decor/daily-rug.webp",
+      "lazy": true,
+      "bytes": 7856,
+      "sha256": "dc71e923137a016cbb6d4dd5397871a9001840423e1a98ca7d77bffbe32a32a2"
+    },
+    {
+      "path": "assets/decor/daily-tapestry.webp",
+      "lazy": true,
+      "bytes": 14158,
+      "sha256": "c2c03e184c29999647a655c36b004d7f159f3294774c6cca3bc568027fa75043"
+    },
+    {
+      "path": "assets/decor/daily-terrarium.webp",
+      "lazy": true,
+      "bytes": 13738,
+      "sha256": "3ffa31a326e2a670c72790fddc7810c94b6361eb5ee3924cd6127b61f3897918"
+    },
+    {
+      "path": "assets/decor/daily-tile.webp",
+      "lazy": true,
+      "bytes": 14370,
+      "sha256": "861686b325d49c022e76a423d09d6881cb6b10406ddc6fa247d314fd0f8db3f8"
+    },
+    {
+      "path": "assets/decor/daily-urn.webp",
+      "lazy": true,
+      "bytes": 13882,
+      "sha256": "95580de9611a647e450d1038cbcc8b085e315e7670252001a8970c429fd88e61"
+    },
+    {
+      "path": "assets/decor/golden-sign.webp",
+      "lazy": true,
+      "bytes": 14608,
+      "sha256": "dd225f3aaf25bcaa2ddcd3c909e50d59bc7cc6788fa0730362794cbc6e03675f"
     },
     {
       "path": "assets/food/berry-tart.webp",
@@ -450,10 +522,34 @@
       "sha256": "3b42a50fae96c05ab3d352130e5b74facbab1895f2558babe0fd03059b787a37"
     },
     {
+      "path": "assets/rooms/rooftop-night.webp",
+      "lazy": true,
+      "bytes": 128212,
+      "sha256": "3e5ebbd252a570ded6101dfdefbffdda00ef07b0eaf1ad9c9f82c6a27f98d162"
+    },
+    {
+      "path": "assets/rooms/rooftop.webp",
+      "lazy": true,
+      "bytes": 138634,
+      "sha256": "e72bc7140e307db07fe4d002fa1424f35004d4619da4ea1a62886b1e1caef236"
+    },
+    {
       "path": "assets/rooms/terrace.webp",
       "lazy": true,
       "bytes": 104926,
       "sha256": "173a6a6ff2c9dad5e6f1c0b3d3136a8b73bf844e49e25f5ba502efdc818f7983"
+    },
+    {
+      "path": "assets/rooms/upper-night.webp",
+      "lazy": true,
+      "bytes": 120312,
+      "sha256": "f0d6c15b74194d9e5ccf15ec2a0fa242ffbc3766b1f4a1ac9c2ddc8c12a6f5e0"
+    },
+    {
+      "path": "assets/rooms/upper.webp",
+      "lazy": true,
+      "bytes": 127512,
+      "sha256": "5874d352b63024f120f321f08f9d801f573145b681a078d94e9b7d897c0861ad"
     },
     {
       "path": "assets/townsfolk/0.webp",
@@ -504,5 +600,5 @@
       "sha256": "eab1c81c2a2d99a325fa30cd8c374df17499fda13777c2c0de1b786516e67848"
     }
   ],
-  "contentVersion": "9c0f7f9c09fb1161b8d9dcca6a9cd08f971854886d5bbd36f5384ce58f0c67ea"
+  "contentVersion": "2878590d45f3a5bab699a8c9b0a8a6c55ad3266d38c7677950622a75f793a757"
 }
