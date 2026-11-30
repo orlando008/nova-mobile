@@ -3,7 +3,7 @@ import {
   draft, equip, fightGym, finishViewer, makeMon, nameOf, newRun, nextRoute, pickStarter, rename,
   reorder, reroll, simulateBattle, statsFor,
 } from '../../carts/novamon/code.js';
-import { cue, setAudio, unlockAudio } from './audio.mjs';
+import { cue, setAudio, unlockAudio } from './audio.mjs?v=2';
 import { defaultSave, localDate, readSave, recordBattle, recordDaily, recordDex, shareText, writeSave } from './save.mjs';
 import { bindTeamDrag } from './team-drag.mjs';
 import * as view from './views.mjs';
@@ -467,6 +467,7 @@ dialog.addEventListener('input', event => {
   if (!setting) return;
   save.settings[setting] = event.target.type === 'checkbox' ? event.target.checked : Number(event.target.value);
   persist();
+  if (setting === 'music') setAudio(save.settings);
   if (page === 'battle') showSpeed();
 });
 dialog.addEventListener('close', () => {
