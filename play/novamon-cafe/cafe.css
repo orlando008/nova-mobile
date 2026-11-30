@@ -173,9 +173,10 @@ progress, meter { accent-color: var(--green); }
 .menu-list { display: grid; gap: .5rem; list-style: none; padding: 0; margin: .6rem 0; }
 .menu-list li { display: grid; grid-template-columns: 54px minmax(0,1fr) 46px; align-items: center; gap: .4rem; padding: .35rem; background: #fff9e8; border: 1px solid #d9be88; border-radius: 12px; }
 .menu-list img { width: 54px; height: 54px; }
-.menu-list small { display: block; }
+.menu-item { display: grid; gap: .12rem; }
+.menu-hint { color: var(--muted); font-weight: 620; }
 .pantry { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
-.pantry span { display: flex; align-items: center; padding: .22rem .55rem; background: #f3e8c8; border-radius: 25px; }
+.pantry span { display: flex; align-items: center; gap: .2rem; padding: .22rem .55rem; background: #f3e8c8; border-radius: 25px; }
 .pantry img { width: 36px; height: 36px; }
 .toggle { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; cursor: pointer; }
 .toggle input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; }

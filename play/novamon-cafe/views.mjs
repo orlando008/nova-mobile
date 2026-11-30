@@ -251,11 +251,18 @@ export function menu(cafe) {
   return heading('Menu', 'Choose what your customers can order.') +
     '<div class="pantry">' + ['berry', 'herb'].map(id => '<span>' + foodArt(id) + ' ' + cafe.pantry[id] + '/' + C.pantryMax + '</span>').join('') +
     '</div><ul class="menu-list">' + Object.entries(DISHES).map(([id, dish]) => {
-      const enabled = cafe.level >= dish.level && cafe.stations[dish.station];
-      const hint = !enabled ? 'Available with ' + ROOMS[STATIONS[dish.station].room].name + ' at level ' + dish.level
-        : (dish.ingredient ? ' · Needs ' + dish.ingredient : '');
-      return '<li>' + foodArt(id) + '<span><strong>' + dish.name + '</strong><small>' + STATIONS[dish.station].name + ' · ' +
-        money(dish.price) + hint + '</small></span><label class="toggle"><input type="checkbox" data-dish="' + id + '" aria-label="' +
+      const station = STATIONS[dish.station];
+      const hasStation = Boolean(cafe.stations[dish.station]);
+      const levelLocked = cafe.level < dish.level;
+      const enabled = !levelLocked && hasStation;
+      const requirements = [];
+      if (levelLocked) requirements.push('Unlocks at level ' + dish.level);
+      if (!hasStation) requirements.push('Requires ' + ROOMS[station.room].name);
+      if (enabled && dish.ingredient) requirements.push('Needs ' + dish.ingredient);
+      return '<li>' + foodArt(id) + '<div class="menu-item"><strong>' + dish.name + '</strong><small>' +
+        station.name + ' · ' + money(dish.price) + '</small>' +
+        requirements.map(requirement => '<small class="menu-hint">' + requirement + '</small>').join('') +
+        '</div><label class="toggle"><input type="checkbox" data-dish="' + id + '" aria-label="' +
         dish.name + ' on the menu"' + (cafe.menu[id] ? ' checked' : '') + (enabled ? '' : ' disabled') + '><i></i></label></li>';
     }).join('') + '</ul>';
 }

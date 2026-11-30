@@ -6,7 +6,7 @@ import {
 import { cue, setAudio, unlock } from './audio.mjs?v=1';
 import { defaultSave, load, store } from './save.mjs';
 import { bindStaffDrag } from './staff-drag.mjs';
-import * as view from './views.mjs';
+import * as view from './views.mjs?v=2';
 
 const main = document.querySelector('#main');
 const sheet = document.querySelector('#sheet');
