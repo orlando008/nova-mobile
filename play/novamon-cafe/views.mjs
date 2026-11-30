@@ -1,8 +1,8 @@
-import { CONFIG as C, STARTERS, SPECIES, STATIONS, ROOMS, DISHES, DECOR, TOWNSFOLK, TYPE_COLORS, GOLDEN_SIGN } from '../../carts/novamon-cafe/assets/data.mjs?v=3';
+import { CONFIG as C, STARTERS, SPECIES, STATIONS, ROOMS, DISHES, DECOR, TOWNSFOLK, TYPE_COLORS, GOLDEN_SIGN } from '../../carts/novamon-cafe/assets/data.mjs?v=4';
 import {
   bestFit, staffPosition, appealFor, decorAvailable, upgradeCost, friendshipLevel, treatAvailability,
   dishInfo, dishUnlocked, menuDishes, isNight, missingIngredients, goldenProgress,
-} from '../../carts/novamon-cafe/code.js?v=3';
+} from '../../carts/novamon-cafe/code.js?v=4';
 
 export const assets = '../../carts/novamon-cafe/assets/';
 export const esc = value => String(value).replace(/[&<>"']/g, char =>

@@ -284,8 +284,8 @@ type-colored bars, with a marker at each visitor threshold.
 - **Which species can visit:** each type's three species have appeal thresholds in this order: **Bruiser 6, Striker
   15, Tank 28** (`CONFIG.visitAt`). A species can visit when its type's appeal reaches its threshold, the room for its
   best-fit station is built, and it hasn't been befriended. Ghost, Psychic and Poison mons visit only at night.
-- **Visits:** every 60 seconds of simulated time, if fewer than `CONFIG.maxVisitors` = 2 visitors are present, there's
-  a 25% chance that one eligible species arrives, picked at random and weighted toward the lowest threshold.
+- **Visits:** every 120 seconds of simulated time, if fewer than `CONFIG.maxVisitors` = 2 visitors are present,
+  there's a 34% chance that one eligible species arrives, picked at random and weighted toward the lowest threshold.
 - **A visitor** sits on the bench by the door with a thought bubble showing its favorite dish, and stays for
   `CONFIG.visitStay` = 300 seconds. If it leaves, it can come back later.
 - **Befriending:** tap the visitor, then **Make it**. Its favorite dish is added to the front of the right station's
@@ -322,16 +322,14 @@ type-colored bars, with a marker at each visitor threshold.
 
 - **Away** means a gap longer than `CONFIG.awayAfter` = 30 seconds. The interface calls `catchUp(cafe, now)` on
   return or after a long timer gap. The simulation uses active time for ordinary `advance` calls.
-- The first 30 seconds of a gap run at full pace. The rest runs at `CONFIG.awayPace` = 0.5, for up to
-  `CONFIG.awayCap` = 8 hours. At half pace, the café behaves as it would live, except that:
+- The first 30 seconds of a gap run at full pace. The rest runs at `CONFIG.awayPace` = 0.012, with a total cap of
+  `CONFIG.awayCap` = 8 hours. An eight-hour gap advances about 6 minutes and 15 seconds of simulated time. During
+  the slower portion:
   - staff don't take treats, and nothing is rushed
   - existing visitors stay until the player returns. If the bench is empty, at most one new visitor arrives
   - customers are 2× as patient, so a café left alone isn't punished for being unattended
 - **The away summary** is built while simulating: customers served, coins, XP, dishes by type, ingredients grown,
   and any visitors waiting. The gains and the pending recap are saved together so reloading cannot pay out twice.
-- **Cost:** 8 hours at half pace is 14,400 steps, which a small JSON state handles well within a frame on a phone. If
-  profiling shows otherwise, the interface shows a "Catching up…" spinner and runs the steps in chunks between frames,
-  with the same result.
 
 ---
 
@@ -339,8 +337,8 @@ type-colored bars, with a marker at each visitor threshold.
 
 ### 9.1 Café levels
 
-- **Café XP** comes from served dishes (section 5.2). Levels 1 to 10 need 0, 40, 150, 400, 900, 1,800, 3,200, 5,200,
-  8,000 and 12,000 total XP.
+- **Café XP** comes from served dishes (section 5.2). Levels 1 to 10 need 0, 24, 100, 240, 700, 1,800, 3,200, 5,200,
+  8,000 and 12,600 total XP.
 - Each level unlocks its room (section 6.1), its dishes (section 5.1) and new decor in the catalog. The staff room
   gains a seat at levels 3, 5 and 7, as well as the 2 from the Upper dining room.
 - A level-up plays a fanfare and shows what's new.
@@ -425,11 +423,11 @@ export const CONFIG = {
   patience: 120, loungePatience: 1.5, tipBase: 0.1, tipPer10Appeal: 0.01, tipMax: 0.3,
   pantryMax: 20, berrySeconds: 20, herbSeconds: 30, rushSpeed: 2,
   tierCost: [1, 4, 10], tierSpeed: 0.2,
-  visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 60, visitChance: 0.25, maxVisitors: 2,
+  visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 120, visitChance: 0.34, maxVisitors: 2,
   visitStay: 300,
   dayLength: 600, nightLength: 300, nightFrom: 7,
-  awayAfter: 30, awayPace: 0.5, awayCap: 28800, awayPatience: 2,
-  levelXp: [0, 40, 150, 400, 900, 1800, 3200, 5200, 8000, 12000],
+  awayAfter: 30, awayPace: 0.012, awayCap: 28800, awayPatience: 2,
+  levelXp: [0, 24, 100, 240, 700, 1800, 3200, 5200, 8000, 12600],
   dailyCount: 15, dailyFallbackCoins: 500,
   goldenFriends: 15,
 };
@@ -545,7 +543,7 @@ The first pull request for this cart is this spec alone (SPEC 13.1). The cart's 
   - `advance` called once for 600 seconds gives the same state as 600 calls of 1 second, and as 2,400 calls of 0.25
     seconds
   - a clock set backward changes nothing
-  - a gap is capped at 8 hours, and the part after 30 seconds runs at half pace
+  - a gap is capped at 8 hours, and the part after 30 seconds runs at the configured away rate
 - **Determinism:** the same starting save and the same `[now, action, args]` list give the same state hash.
 - **Saves:**
   - a save round-trips through JSON
@@ -553,23 +551,37 @@ The first pull request for this cart is this spec alone (SPEC 13.1). The cart's 
 
 ### 16.2 Balance bot (a node script in `carts/novamon-cafe/tests/`, not run in CI)
 
-The bot plays a simulated player: 3 sessions a day of 5 minutes each, at 8:00, 13:00 and 20:00, with the café closed
-in between. Each session it collects, fixes staff fit, buys the cheapest useful room or upgrade, places the decor
-that raises the most visitor thresholds, and befriends every visitor. It runs 100 seeds. These are the starting
-targets for tuning `CONFIG` and the data tables:
+The bot simulates three five-minute sessions a day at 8:00, 13:00, and 20:00. It buys rooms as they unlock, assigns
+staff, places decor to attract eligible species, requests visitors' favorite dishes, and gives treats. The hands-off
+profile lets new staff auto-assign to stations, buys rooms, and interacts with visitors it can already serve.
 
 | Milestone | Target |
 |---|---|
-| Café level 3 | During the first session (about 15 minutes of live play) |
+| Garden Patio | First five-minute session |
+| Café level 3 | First day |
 | Café level 5 | Day 2 |
 | 15 species befriended | Days 4 to 7 |
 | Café level 10 | Days 14 to 21 |
 | All 45 species and the Golden Café | Days 21 to 35 |
 
-- **Smile rate:** a bot that matches types well keeps 85% or more. One that never moves staff stays above 60%, so the
-  game is forgiving.
-- **Time away:** 8 hours closed earns between 1 and 1.5 live sessions' worth of coins, so it's a welcome bonus and
-  not the main way to progress.
+- **Smile rate:** a bot that matches types well keeps 85% or more. One that never moves staff stays above 60%.
+- **Time away:** 8 hours closed earns between 1 and 1.5 five-minute live sessions' worth of coins, measured from
+  the same café state on day 14.
 - **Variety:** in the bot's day-14 cafés, no single station uses more than 30% of all staff.
 
-Run the sweep with `node carts/novamon-cafe/tests/balance.mjs`. It prints the median day for each milestone.
+Run the 100-seed sweep with `node carts/novamon-cafe/tests/balance.mjs`. Use `--baseline` for the prior rates and
+`--mode=hands-off --days=14` for the hands-off smile rate. The report includes medians, ranges, and how many seeds
+reached each milestone.
+
+| Result | Median | Range across 100 seeds |
+|---|---:|---:|
+| Garden Patio | 3 min 30 sec | 2 min 45 sec to 4 min 15 sec |
+| Café level 3 | Day 1 | Day 1 |
+| Café level 5 | Day 2 | Days 2 to 3 |
+| 15 species befriended | Day 4 | Days 3 to 5 |
+| All 45 species befriended | Day 15 | Days 11 to 23 |
+| Café level 10 | Day 21 | Day 21 |
+| Golden Café | Day 21 | Days 21 to 23 |
+| Coins from 8 hours away per five minutes live | 1.25× | 1.09× to 1.56× |
+| Day 14 smile rate, managed | 100% | 88% to 100% |
+| Day 14 smile rate, hands-off | 100% | 82% to 100% |

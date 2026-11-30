@@ -1,4 +1,4 @@
-import { CONFIG as C, STARTERS, STATIONS, ROOMS, DISHES, DECOR, DAILY_DECOR, GOLDEN_SIGN, SPECIES, TYPES, TOWNSFOLK } from './assets/data.mjs?v=3';
+import { CONFIG as C, STARTERS, STATIONS, ROOMS, DISHES, DECOR, DAILY_DECOR, GOLDEN_SIGN, SPECIES, TYPES, TOWNSFOLK } from './assets/data.mjs?v=4';
 
 const copy = state => structuredClone(state);
 const maximumEnergy = 100;

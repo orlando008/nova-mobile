@@ -211,7 +211,7 @@ test('time away is deterministic, scaled, capped, and pays once', () => {
   const start = placeDecor(setup(), 'ground', 2, C.starterDecor);
   const later = 12 * 60 * 60 * 1000;
   const weekend = catchUp(start, later);
-  const capped = C.awayAfter + (C.awayCap - C.awayAfter) * C.awayPace;
+  const capped = Math.floor(C.awayAfter + (C.awayCap - C.awayAfter) * C.awayPace);
   assert.equal(weekend.cafe.elapsed, capped);
   assert.equal(weekend.cafe.clock, later);
   assert.equal(weekend.summary.seconds, C.awayCap);
@@ -297,8 +297,8 @@ test('away service rolls over local midnight and awards each completed special e
   const date = '2026-11-30';
   const next = '2026-12-01';
   const cafe = newCafe({ starter: 'embercub', seed: 74, date });
-  const dates = [{ at: 0, date }, { at: 650000, date: next }];
-  const { cafe: returned, summary } = catchUp(cafe, 1300000, dates);
+  const dates = [{ at: 0, date }, { at: 4 * 3600000, date: next }];
+  const { cafe: returned, summary } = catchUp(cafe, 8 * 3600000, dates);
   assert.equal(returned.daily.date, next);
   assert.equal(returned.records.dailies, 2);
   assert.equal(returned.records.lastDailyDate, next);

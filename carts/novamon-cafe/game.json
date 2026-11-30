@@ -14,8 +14,8 @@
   "assets": [
     {
       "path": "assets/data.mjs",
-      "bytes": 13873,
-      "sha256": "61f7936e66db674c871639fc1cee4d9cbe924e993097e859066653ae646c00cb"
+      "bytes": 13876,
+      "sha256": "c20e7c0abe1176dc1e0bb159b2294541f7ee117c308447ab86dff6ded2c93d91"
     },
     {
       "path": "assets/decor/daily-bird.webp",
@@ -600,5 +600,5 @@
       "sha256": "eab1c81c2a2d99a325fa30cd8c374df17499fda13777c2c0de1b786516e67848"
     }
   ],
-  "contentVersion": "2878590d45f3a5bab699a8c9b0a8a6c55ad3266d38c7677950622a75f793a757"
+  "contentVersion": "3d34d274ea702cf12b0b1be16486876c6ab7c30717c9acc2b41f3bb408236328"
 }

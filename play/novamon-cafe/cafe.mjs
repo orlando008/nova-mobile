@@ -1,12 +1,12 @@
-import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs?v=3';
+import { CONFIG as C, SPECIES, STATIONS, ROOMS, DECOR } from '../../carts/novamon-cafe/assets/data.mjs?v=4';
 import {
   newCafe, advance, catchUp, resumeClock, isNight, untilLightChange, menuDishes, treat, assign, rest, rename, rush, buyRoom, upgradeStation,
   buyDecor, placeDecor, setMenu, befriend,
-} from '../../carts/novamon-cafe/code.js?v=3';
+} from '../../carts/novamon-cafe/code.js?v=4';
 import { cue, setAudio, unlock } from './audio.mjs?v=3';
 import { defaultSave, load, store, combineSummaries } from './save.mjs?v=3';
 import { bindStaffDrag } from './staff-drag.mjs';
-import * as view from './views.mjs?v=4';
+import * as view from './views.mjs?v=5';
 
 const main = document.querySelector('#main');
 const sheet = document.querySelector('#sheet');

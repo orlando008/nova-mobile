@@ -1,5 +1,5 @@
 export const CONFIG = {
-  levelXp: [0, 24, 100, 240, 900, 1800, 3200, 5200, 8000, 12000],
+  levelXp: [0, 24, 100, 240, 700, 1800, 3200, 5200, 8000, 12600],
   starterCoins: 35, starterDecor: 'meadow-cups',
   fitBest: 1.5, fitOther: 0.75,
   styles: { Quick: { speed: 1.3, drain: 1.25 }, Hearty: { double: 0.2 }, Steady: { drain: 0.6 } },
@@ -12,11 +12,11 @@ export const CONFIG = {
   patience: 120, loungePatience: 1.5, tipBase: 0.10, tipPer10Appeal: 0.01, tipMax: 0.30, smilesMax: 50,
   pantryMax: 20, berrySeconds: 20, herbSeconds: 30, rushSpeed: 2,
   tierCost: [1, 4, 10], tierSpeed: 0.2, baseRoomValue: 100,
-  visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 45, visitChance: 0.50,
+  visitAt: { Bruiser: 6, Striker: 15, Tank: 28 }, visitCheck: 120, visitChance: 0.34,
   maxVisitors: 2, visitStay: 300, tutorialVisitorAt: 22,
   dayLength: 600, nightLength: 300, nightFrom: 7,
   dailyCount: 15, dailyFallbackCoins: 500, goldenFriends: 15,
-  awayAfter: 30, awayPace: 0.5, awayCap: 28800, awayPatience: 2,
+  awayAfter: 30, awayPace: 0.012, awayCap: 28800, awayPatience: 2,
 };
 
 export const STARTERS = ['embercub', 'tidal', 'mosshell'];
