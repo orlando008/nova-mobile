@@ -109,13 +109,15 @@ function instrumentBuffer(context, instrument, root) {
 }
 
 function impulseResponse(context, space) {
+  // ConvolverNode requires its impulse buffer to use the audio context’s sample rate.
+  const rate = context.sampleRate;
   const duration = space === 'hall' ? 1.9 : .83;
   const decay = space === 'hall' ? 3.1 : 5.2;
-  const impulse = context.createBuffer(2, Math.ceil(sampleRate * duration), sampleRate);
+  const impulse = context.createBuffer(2, Math.ceil(rate * duration), rate);
   for (let channel = 0; channel < 2; channel++) {
     const samples = impulse.getChannelData(channel);
     const random = noise(3727 + channel * 97);
-    const preDelay = (.017 + channel * .006) * sampleRate;
+    const preDelay = (.017 + channel * .006) * rate;
     let low = 0;
     for (let i = Math.ceil(preDelay); i < samples.length; i++) {
       const n = random();
@@ -124,7 +126,7 @@ function impulseResponse(context, space) {
       samples[i] = (low * .84 + n * .16) * Math.min(1, position * 95) * (1 - position) ** decay;
     }
     for (const [delay, level] of [[.033, .19], [.058, -.12], [.081, .09], [.129, .063]]) {
-      const sample = Math.round((delay + channel * .007) * sampleRate);
+      const sample = Math.round((delay + channel * .007) * rate);
       samples[sample] += level;
     }
   }
@@ -166,8 +168,9 @@ function makePlaylist(name, scores) {
   return { notes, length };
 }
 
-export function createAudio(scores) {
+export function createAudio() {
   let context;
+  let scores;
   let music;
   let effects;
   let requested = null;
@@ -255,7 +258,7 @@ export function createAudio(scores) {
       setTimeout(() => { bus.disconnect(); send.disconnect(); voices.forEach(voice => voice.disconnect()); }, 800);
       playing = null;
     }
-    if (!Object.hasOwn(tracks, name)) return;
+    if (!scores || !Object.hasOwn(tracks, name)) return;
 
     const mix = arrangements[name];
     const bus = context.createGain();
@@ -282,6 +285,10 @@ export function createAudio(scores) {
   }
 
   return {
+    setScores(data) {
+      scores = data;
+      if (context) beginTrack(requested);
+    },
     unlock() {
       if (!context) {
         const Audio = window.AudioContext ?? window.webkitAudioContext;

@@ -1,5 +1,5 @@
 import { createDominion } from '../../carts/clockwork-dominion/code.js';
-import { createAudio } from './audio.mjs?v=2';
+import { createAudio } from './audio.mjs?v=3';
 
 const assets = new URL('../../carts/clockwork-dominion/assets/', import.meta.url);
 const saveKey = 'nova-mobile.clockwork-dominion.v1';
@@ -71,7 +71,8 @@ async function main() {
     effects: saved?.settings?.effects !== false,
     autoScenes: saved?.settings?.autoScenes !== false,
   };
-  let audio = null;
+  const audio = createAudio();
+  let scoreRequest;
   let mode = '';
   let onTitle = true;
   let tab = '';
@@ -111,14 +112,14 @@ async function main() {
       : mode === 'ending' ? (state.ending === 1 ? 'dominion' : 'rest')
       : mode === 'choice' ? 'lullaby'
       : ['shop', 'world', state.rust ? 'rust' : 'stars'][state.act - 1];
-    audio?.track(track);
+    audio.track(track);
   }
 
   function effects() {
     const signals = game.feedback();
     const cue = ['act', 'invent', 'solve', 'wrong', 'rust', 'place', 'mile', 'cog', 'wind', 'moth', 'buy', 'no']
       .find(name => signals.includes(name));
-    if (cue) audio?.cue(cue);
+    if (cue) audio.cue(cue);
     if (signals.includes('mile')) {
       const latest = game.gains().at(-1);
       if (latest) notify(latest.name);
@@ -454,18 +455,29 @@ async function main() {
   document.addEventListener('pointercancel', stopHolding);
   window.addEventListener('blur', () => stopHolding());
 
+  function loadScores() {
+    scoreRequest ??= readAsset('scores.json').then(scores => audio.setScores(scores)).catch(error => {
+      console.warn('Could not load the Clockwork Dominion score.', error);
+      // A transient failure can be retried by the next interaction.
+      scoreRequest = null;
+    });
+  }
+
   document.addEventListener('click', event => {
+    if (event.isTrusted) {
+      audio.unlock();
+      loadScores();
+    }
     const control = event.target.closest('button[data-do]');
     if (!control) return;
     if (event.detail && repeated === control) { repeated = null; return; }
-    audio?.unlock();
     actions[control.dataset.do]?.(control.dataset);
   });
   sheet.addEventListener('change', event => {
     const key = event.target.dataset.setting;
     if (!Object.hasOwn(settings, key)) return;
     settings[key] = event.target.checked;
-    audio?.configure(settings);
+    audio.configure(settings);
     save();
   });
   sheet.addEventListener('close', () => {
@@ -481,13 +493,8 @@ async function main() {
   });
   window.addEventListener('pagehide', save);
 
-  readAsset('scores.json').then(scores => {
-    audio = createAudio(scores);
-    audio.configure(settings);
-    syncAudio();
-  }).catch(() => {
-    // The story and simulation can still play if music fails to load.
-  });
+  audio.configure(settings);
+  loadScores();
 
   get('loading').hidden = true;
   render();
