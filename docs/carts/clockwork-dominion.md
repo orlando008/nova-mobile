@@ -23,8 +23,9 @@ the workshop. The mobile save is independent of the NOVA-16 cart's save.
 
 The three illustrated scenes reinterpret the original workshop, globe, and orrery. The music uses the
 [original NOVA-16 scores and public-domain arrangements](https://github.com/orlando008/fanstasy-console/blob/main/carts/src/clockwork-dominion/scores/SOURCES.md),
-including Marco's theme, with a mobile Web Audio mix. Music, effects, and automatic scene advancement can each be
-turned off in Settings.
+including Marco's theme. The Workshop uses a music box and plucked strings, the World uses plucked strings and
+cello, and the Orrery uses glass chimes, soft piano, and strings. The room and hall reverbs are synthesized in
+Web Audio. Music, effects, and automatic scene advancement have independent settings.
 
 The cart carries the original story, inventions, milestone names, shot order, and dialogue in `assets/book.json`.
 Its runtime is independent of the NOVA-16 console. The browser hosts the touch ledger and uses the cart's fixed-step
