@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ecdbb1">
+  <meta name="description" content="Build a cozy meadow café. Give your Novamon jobs, decorate each room, and cook for wild visitors.">
+  <meta property="og:title" content="Novamon Café">
+  <meta property="og:description" content="Build a cozy meadow café. Give your Novamon jobs, decorate each room, and cook for wild visitors.">
+  <meta property="og:image" content="../../carts/novamon-cafe/assets/poster.png">
+  <title>Novamon Café</title>
+  <link rel="icon" href="../../carts/novamon-cafe/assets/icon.png" sizes="512x512" type="image/png">
+  <link rel="stylesheet" href="./cafe.css?v=5">
+</head>
+<body>
+  <div class="game">
+    <header class="status">
+      <a class="small-button" href="../../">‹ Library</a>
+      <div id="account" class="account" hidden>
+        <div><strong id="level"><span class="level-prefix">Café </span><span id="level-value"></span></strong><progress id="xp" aria-label="Café experience"></progress><small id="phase" hidden><span id="phase-icon" aria-hidden="true"></span><span id="phase-value"></span></small></div>
+        <strong id="coins"></strong>
+      </div>
+      <button class="small-button gear" type="button" aria-label="Settings" data-action="settings">⚙</button>
+    </header>
+    <p id="storage-note" class="notice" hidden>Progress isn’t being saved in this browser.</p>
+    <main id="main"></main>
+    <nav id="nav" aria-label="Café screens" hidden>
+      <button type="button" data-action="cafe"><span aria-hidden="true">⌂</span>Café</button>
+      <button type="button" data-action="staff"><span aria-hidden="true">♙</span>Staff</button>
+      <button type="button" data-action="build"><span aria-hidden="true">▧</span>Build</button>
+      <button type="button" data-action="menu"><span aria-hidden="true">☕</span>Menu</button>
+      <button type="button" data-action="book"><span aria-hidden="true">▤</span>Book</button>
+    </nav>
+    <div id="announcement" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  </div>
+  <script type="module" src="./cafe.mjs?v=5"></script>
+</body>
+</html>
