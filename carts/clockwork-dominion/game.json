@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "name": "clockwork-dominion",
+  "title": "Clockwork Dominion",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Make cogs, build a clockwork empire, and wind the stars in a three-act story about a little automaton named Marco.",
+  "shelf": "Build",
+  "orientations": [
+    "portrait",
+    "landscape"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/book.json",
+      "bytes": 31022,
+      "sha256": "7b271c6c028f200793ac21aaed2d2c811db30e0c038ced170122c35af0832a64"
+    },
+    {
+      "path": "assets/icon.png",
+      "bytes": 169145,
+      "sha256": "0ec8aa64ee9aca6cd1174b9dc9169b99ca4cdc5a92f4aae56b01036043defce1"
+    },
+    {
+      "path": "assets/orrery.webp",
+      "bytes": 144756,
+      "sha256": "11beed6f34e73a1d76f83f8281572c8b4d839a9a319ecffd9d1384211c771cff"
+    },
+    {
+      "path": "assets/poster.png",
+      "bytes": 468883,
+      "sha256": "27a8fcb765037d5970bbf000b2f6459c65a62639404e7f58ddf3f49bcbfb254b"
+    },
+    {
+      "path": "assets/scores.json",
+      "bytes": 44306,
+      "sha256": "df590b9252ced7982586f4ce85f41253936208a469652ba1ee1d4aa456b8af0f"
+    },
+    {
+      "path": "assets/workshop.webp",
+      "bytes": 123912,
+      "sha256": "3dede128ea285541ca487299811ced8d28d2fad0c90f5af8435d7e9d6658d982"
+    },
+    {
+      "path": "assets/world.webp",
+      "bytes": 165328,
+      "sha256": "a5cd36c45aacee436b3c3e4b1c0cb4667c324558ac61c007b66438c07c590f29"
+    }
+  ],
+  "contentVersion": "2aa320b57f8286e856ba57f5dc8c819b9c195320d6615b16286d2dd03a4450e3"
+}
