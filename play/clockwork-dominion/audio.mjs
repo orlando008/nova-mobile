@@ -24,6 +24,7 @@ const arrangements = {
 const pan = [-.08, .07, -.36, .33];
 const sampleRate = 22050;
 const floorGain = .0001;
+const backgroundMusicGain = .16;
 const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
 
 // Each resonant mode has a frequency ratio, strike level, and decay time in seconds.
@@ -309,7 +310,7 @@ export function createAudio() {
 
         music = context.createGain();
         effects = context.createGain();
-        music.gain.value = Number(musicOn);
+        music.gain.value = musicOn ? backgroundMusicGain : 0;
         effects.gain.value = Number(effectsOn);
         music.connect(warmth);
         effects.connect(limiter);
@@ -336,7 +337,7 @@ export function createAudio() {
       musicOn = settings.music;
       effectsOn = settings.effects;
       if (context) {
-        music.gain.setTargetAtTime(Number(musicOn), context.currentTime, .035);
+        music.gain.setTargetAtTime(musicOn ? backgroundMusicGain : 0, context.currentTime, .035);
         effects.gain.setTargetAtTime(Number(effectsOn), context.currentTime, .035);
         if (musicOn) playNotes();
       }
