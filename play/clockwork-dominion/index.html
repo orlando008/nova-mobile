@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1515">
+  <meta name="description" content="Make cogs, build a clockwork empire, and wind the stars in a three-act story about a little automaton named Marco.">
+  <meta property="og:title" content="Clockwork Dominion">
+  <meta property="og:description" content="Make cogs, build a clockwork empire, and wind the stars in a three-act story about a little automaton named Marco.">
+  <meta property="og:image" content="../../carts/clockwork-dominion/assets/poster.png">
+  <title>Clockwork Dominion</title>
+  <link rel="icon" href="../../carts/clockwork-dominion/assets/icon.png" sizes="512x512" type="image/png">
+  <link rel="stylesheet" href="./dominion.css">
+</head>
+<body data-cart="clockwork-dominion">
+  <header class="masthead">
+    <a href="../../" class="library">← Library</a>
+    <button type="button" class="quiet" data-do="menu">Menu</button>
+  </header>
+  <main>
+    <p id="loading" role="status">Opening the workshop…</p>
+    <section id="title" class="title-screen" hidden>
+      <div class="cover">
+        <img src="../../carts/clockwork-dominion/assets/poster.png" width="1200" height="630" alt="">
+        <div class="cover-copy">
+          <h1>Clockwork<br>Dominion</h1>
+          <p>A story in three acts</p>
+        </div>
+      </div>
+      <div class="title-actions">
+        <button type="button" class="primary" data-do="resume" id="resume" hidden>Continue story</button>
+        <button type="button" class="primary" data-do="new" id="start">New story</button>
+        <button type="button" class="quiet" data-do="gifts" id="cycles" hidden>Start next cycle</button>
+        <div class="split">
+          <button type="button" data-do="instructions">How to play</button>
+          <button type="button" data-do="milestones">Milestones</button>
+        </div>
+      </div>
+    </section>
+    <section id="play" hidden aria-label="Clockwork Dominion workshop">
+      <div class="scene hero" id="hero" data-view="night">
+        <div class="scene-caption"><span id="act"></span><h1 id="act-name"></h1></div>
+      </div>
+      <dl id="overview" class="overview">
+        <div><dt>Cogs made</dt><dd id="made">0</dd></div>
+        <div><dt id="resource-label">Lire</dt><dd id="resource">L 0.00</dd></div>
+      </dl>
+      <nav id="tabs" aria-label="Clockwork panels"></nav>
+      <section class="ledger" id="ledger" aria-labelledby="tab-name">
+        <div class="ledger-heading"><h2 id="tab-name"></h2><ul id="metrics"></ul></div>
+        <div id="rows"></div>
+      </section>
+      <section class="story-note" aria-label="Latest story entry">
+        <div><h2>Marco’s journal</h2><button type="button" class="quiet" data-do="journal">Read journal</button></div>
+        <p id="latest"></p>
+      </section>
+    </section>
+    <section id="cinematic" class="frame" hidden aria-label="Story scene">
+      <div class="scene cinematic-scene" id="shot-art" data-view="night">
+        <span class="scene-chapter" id="chapter"></span>
+      </div>
+      <div class="frame-copy">
+        <p id="caption" aria-live="polite"></p>
+        <div class="split">
+          <button type="button" class="quiet" data-do="skip">Skip scene</button>
+          <button type="button" class="primary" data-do="next" id="next-shot">Next</button>
+        </div>
+      </div>
+    </section>
+    <section id="choice" class="frame ending-frame" hidden>
+      <div class="scene cinematic-scene" data-view="orrery"></div>
+      <div class="frame-copy">
+        <h1>Paulo’s pocket watch</h1>
+        <p>The universe is wound. Only the watch is left.</p>
+        <div class="split">
+          <button type="button" class="primary" data-do="end-dominion">Wind it</button>
+          <button type="button" data-do="end-rest">Let it stop</button>
+        </div>
+      </div>
+    </section>
+    <section id="ending" class="frame ending-frame" hidden>
+      <div class="scene cinematic-scene" data-view="orrery"></div>
+      <div class="frame-copy">
+        <h1 id="ending-name"></h1>
+        <p id="ending-line"></p>
+        <div class="split">
+          <button type="button" class="primary" data-do="gifts" id="ending-next">Start next cycle</button>
+          <button type="button" data-do="title">Title screen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="dock" hidden>
+    <div class="dock-inner">
+      <div>
+        <output id="hint" role="status"></output>
+        <p id="hand-detail"></p>
+      </div>
+      <button type="button" id="hand" class="primary" data-do="hand" data-hold>
+        <span class="hand-mark" aria-hidden="true">⚙</span><span id="hand-label">Make a cog</span>
+      </button>
+    </div>
+  </footer>
+  <p id="storage-notice" role="status" hidden>Progress can’t be saved in this browser.</p>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title"></h2>
+      <button type="button" data-do="close" class="quiet" aria-label="Close">✕</button>
+    </div>
+    <div id="sheet-body"></div>
+  </dialog>
+  <script type="module" src="./dominion.mjs?v=5"></script>
+</body>
+</html>

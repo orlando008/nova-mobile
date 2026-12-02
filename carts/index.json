@@ -1,6 +1,7 @@
 {
   "format": 1,
   "carts": [
+    { "name": "clockwork-dominion", "path": "carts/clockwork-dominion/" },
     { "name": "novamon-cafe", "path": "carts/novamon-cafe/" },
     { "name": "novamon", "path": "carts/novamon/" },
     { "name": "italian-detective", "path": "carts/italian-detective/" },
