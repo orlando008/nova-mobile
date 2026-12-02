@@ -24,7 +24,7 @@ const arrangements = {
 const pan = [-.08, .07, -.36, .33];
 const sampleRate = 22050;
 const floorGain = .0001;
-const backgroundMusicGain = .16;
+const backgroundMusicGain = .08;
 const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
 
 // Each resonant mode has a frequency ratio, strike level, and decay time in seconds.
