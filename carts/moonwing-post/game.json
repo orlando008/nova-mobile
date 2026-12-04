@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "name": "moonwing-post",
+  "title": "Moonwing Post",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Ride a luna moth on the night mail. Follow golden sparks, thread lantern rings, and carry fifteen letters from Foxglove Vale to a mountaintop observatory.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/falls.webp",
+      "lazy": true,
+      "bytes": 200056,
+      "sha256": "cfee1477883dfd164a6f0c0f6a3d1bfcb92ed9774e42f1251558085d6ed68b7d"
+    },
+    {
+      "path": "assets/flight.webp",
+      "lazy": true,
+      "bytes": 254088,
+      "sha256": "410ac6d62d2277b2eaf23b390f2c7c6ee4b7701894c04ab8d53acd3efcdaeec3"
+    },
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 170728,
+      "sha256": "62fcaaf390de08392523b3730cc628c261e1eb15d95adf81cc69356295a85a56"
+    },
+    {
+      "path": "assets/meadow.webp",
+      "lazy": true,
+      "bytes": 203568,
+      "sha256": "b11a3c14b0e615a4596a55cedfca35075ba7e4c235ebf15f4bbd7c255aaaa124"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 443024,
+      "sha256": "815ae6aac74cf7a6b7021132c874477720dcfe1d6c8b069d163bfec6a0eb6fe1"
+    },
+    {
+      "path": "assets/summit.webp",
+      "lazy": true,
+      "bytes": 187976,
+      "sha256": "c03cd495002cc23d0e0affd8ccbc180f449a1d95883a229e853c72640040844b"
+    },
+    {
+      "path": "assets/wing-down.webp",
+      "lazy": true,
+      "bytes": 34078,
+      "sha256": "bf7cf9ea06905189a6d9c7038461bdf30bdf5bd2139e18af1e04a8c1024c5370"
+    },
+    {
+      "path": "assets/wing-up.webp",
+      "lazy": true,
+      "bytes": 32038,
+      "sha256": "65257e7080e598838396be8d0e27ff77cf810638bbc8f2287f4c100cde83fc24"
+    },
+    {
+      "path": "assets/postmarks.webp",
+      "lazy": true,
+      "bytes": 460326,
+      "sha256": "367760a5788c17317910384c5990a5de85725d72766f43c7773e08a529d035e2"
+    }
+  ],
+  "contentVersion": "d6d8794f1003cd5558bf3038423cb12b4784dd0c9037bb66e30328ef9b43cc6a"
+}

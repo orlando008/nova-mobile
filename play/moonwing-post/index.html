@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263440">
+<meta name="description" content="Ride a luna moth on the night mail. Follow golden sparks, thread lantern rings, and carry fifteen letters from Foxglove Vale to a mountaintop observatory.">
+<meta property="og:title" content="Moonwing Post">
+<meta property="og:description" content="Ride a luna moth on the night mail. Follow golden sparks, thread lantern rings, and carry fifteen letters from Foxglove Vale to a mountaintop observatory.">
+<meta property="og:image" content="../../carts/moonwing-post/assets/poster.png">
+<title>Moonwing Post</title>
+<link rel="icon" href="../../carts/moonwing-post/assets/icon.png">
+<link rel="stylesheet" href="./post.css">
+</head>
+<body>
+<main>
+<nav class="mast"><a href="../../">← Library</a><span class="service"><i aria-hidden="true">✧</i> Night Air Mail</span><button id="sound" aria-pressed="true">Sound on</button></nav>
+<section id="desk">
+ <header class="cover"><div class="hero-copy"><p class="caps">Woodland postal service</p><h1>Moonwing Post</h1><p>The last mail before the comet.</p></div></header>
+ <div class="airmail"></div>
+ <nav class="tabs" aria-label="Post office"><button id="routes-tab" aria-pressed="true">Departures</button><button id="book-tab" aria-pressed="false">Return mail <b id="count">0/15</b></button></nav>
+ <section id="routes">
+  <div class="heading"><span class="label">Flight schedule</span><h2>Tonight’s routes</h2></div>
+  <div id="route-picks" aria-label="Routes"></div>
+  <article class="ticket">
+   <div class="ticket-head"><span class="caps" id="route-no"></span><span class="caps" id="route-time"></span></div>
+   <div class="ticket-body"><div class="stamp-art" id="route-art"></div><div><h3 id="route-name"></h3><p id="route-story"></p></div></div>
+   <div class="ticket-foot"><span id="route-goal"></span><span id="route-best"></span></div>
+   <button id="start" class="primary" disabled>Loading flight…</button>
+  </article>
+ </section>
+ <section id="book" hidden><div class="heading"><span class="label">At the sorting desk</span><h2>Return mail</h2></div><p class="note">Each delivery brings a reply from someone along the route. Open a postmarked letter to read it.</p><div id="letters"></div></section>
+</section>
+<section id="flight" hidden aria-label="Mail flight">
+ <header class="flight-head"><div><p class="caps" id="flight-id"></p><h2 id="flight-name"></h2></div><button id="pause">Pause</button></header>
+ <div class="window"><canvas id="sky" width="800" height="672" aria-label="Mouse courier flying toward envelope rings. Hold the flight button to climb and release to glide."></canvas>
+ <div id="ready"><strong>Ready for takeoff?</strong><span>Hold the wing button to fly.</span></div>
+ <div id="arrival-stamp" hidden aria-hidden="true"></div><div id="feedback" role="status"></div></div>
+ <div class="manifest"><div><span class="caps">Route stops</span><div id="stops" aria-label="Delivery record"></div></div><div class="score"><span class="caps">Flight score</span><strong id="points">0</strong></div></div>
+ <div class="progress" aria-hidden="true"><i id="distance"></i></div>
+ <button id="wing"><span class="wing-mark" aria-hidden="true">➶</span><span><strong>Hold to climb</strong><small>Release to glide</small></span></button>
+ <div class="charge"><span id="charge-lights" aria-hidden="true"></span><span id="charge-name">Express sparks · 0 of 3</span></div>
+ <p id="advice" class="hint"></p>
+</section>
+<section id="result" hidden>
+ <div class="airmail"></div><div class="result-art" id="arrival-art"><div><span class="caps" id="arrival-time"></span><h2 id="arrival-name"></h2></div></div>
+ <div class="receipt"><p class="label" id="rank"></p><h3 id="result-heading"></h3><p id="result-text"></p><div id="result-stats"></div>
+ <div id="reply"></div><button class="primary" id="continue"></button><div class="row"><button id="again">Fly again</button><button id="to-book">Return mail</button><button id="to-desk">Departures</button></div></div>
+</section>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="pause-sheet"><p class="label">Night air mail</p><h2>Wings at rest</h2><p id="pause-help"></p><button id="resume" class="primary">Resume flight</button><button id="leave" class="plain">Return to departures</button></dialog>
+<dialog id="letter-sheet"><button id="close" aria-label="Close letter">×</button><div id="mail-picture"><span id="mail-portrait"></span></div><p class="label" id="mail-stamp"></p><h2 id="mail-title"></h2><blockquote id="mail-message"></blockquote><p id="sender"></p></dialog>
+<script type="module" src="./post.mjs"></script>
+</body></html>
