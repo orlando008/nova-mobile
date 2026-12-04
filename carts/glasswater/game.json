@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "name": "glasswater",
+  "title": "Glasswater",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Pilot a bathysphere camera through three painted seas. Call to the deep, photograph six elusive creatures, and bind your best plates into a field journal.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/angler.webp",
+      "lazy": true,
+      "bytes": 97956,
+      "sha256": "57fe8760caaa0591d9781cea7142304775d5095d00c35189e13f8db09bf4ed7d"
+    },
+    {
+      "path": "assets/cloister.webp",
+      "lazy": true,
+      "bytes": 127240,
+      "sha256": "283f0ec9c28b20954b592c5a122885630ea905ace63647f943e59395e00aea32"
+    },
+    {
+      "path": "assets/cover.webp",
+      "lazy": true,
+      "bytes": 244950,
+      "sha256": "248f4597b1cc5f3ddfc2c1c6523278cbd4950abe3156cd6372d9880d636c2aa3"
+    },
+    {
+      "path": "assets/dragon.webp",
+      "lazy": true,
+      "bytes": 108966,
+      "sha256": "86040323b38d9399bae1368bf67c97a14ab21e6dad29d7d1cfc5cd3340710ceb"
+    },
+    {
+      "path": "assets/dumbo.webp",
+      "lazy": true,
+      "bytes": 95260,
+      "sha256": "0f5ff4f386b66435d7531fe3d565411488062bfd0ed785a39c817274817dbadc"
+    },
+    {
+      "path": "assets/garden.webp",
+      "lazy": true,
+      "bytes": 132756,
+      "sha256": "5d6eeb99d13691d71291c0cf68583288857f64843322de760e8ec3bba7e05ae9"
+    },
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 190171,
+      "sha256": "564de7b256ac70a0a3d916801c7777a356af005e795188e459b0d67668cc120e"
+    },
+    {
+      "path": "assets/jelly.webp",
+      "lazy": true,
+      "bytes": 107458,
+      "sha256": "393c9d63e76f638939f1d46366c18b3b1ddb2f273a2e287f9fc481e3b4ca6b11"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 491826,
+      "sha256": "de91d079b3efa7318eb694274f8019dc6c02050841bd418f93f3c1ff67389084"
+    },
+    {
+      "path": "assets/ray.webp",
+      "lazy": true,
+      "bytes": 70442,
+      "sha256": "47f43945b19783c49c57f3e2635d698c2bab9b823974a55c643a58059d2921ae"
+    },
+    {
+      "path": "assets/trench.webp",
+      "lazy": true,
+      "bytes": 79852,
+      "sha256": "ebb816c4a380e8528406442b547a0bd94cbd24f8327eb8f230f7dfd499658537"
+    },
+    {
+      "path": "assets/whale.webp",
+      "lazy": true,
+      "bytes": 73390,
+      "sha256": "dec3b577151e2441f451f03c4607d0c2865977d9bc51db28c9262e2474883a11"
+    }
+  ],
+  "contentVersion": "897392d003999424ca0b485cd64f5288d8db4f7ac9c1710c7079fe809e91760b"
+}
