@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102f32">
+  <meta name="description" content="Pilot a bathysphere camera through three painted seas. Call to the deep, photograph six elusive creatures, and bind your best plates into a field journal.">
+  <meta property="og:title" content="Glasswater">
+  <meta property="og:description" content="Pilot a bathysphere camera through three painted seas. Call to the deep, photograph six elusive creatures, and bind your best plates into a field journal.">
+  <meta property="og:image" content="../../carts/glasswater/assets/poster.png">
+  <title>Glasswater</title>
+  <link rel="icon" href="../../carts/glasswater/assets/icon.png">
+  <link rel="stylesheet" href="./glasswater.css">
+</head>
+<body>
+  <main>
+    <nav class="top"><a href="../../">← Library</a><span class="wordmark"><i></i> Pelagic Survey</span><button id="sound" aria-pressed="true">Sound on</button></nav>
+    <section id="harbor">
+      <header class="cover">
+        <div class="cover-frame"></div>
+        <div class="cover-copy"><p class="eyebrow"><b></b> A bathysphere field study</p><h1>Glasswater</h1><p>Listen to the deep. Bring back a photograph.</p></div>
+      </header>
+      <nav class="tabs" aria-label="Survey desk"><button id="chart-tab" aria-pressed="true">Dive chart</button><button id="album-tab" aria-pressed="false">Field journal <span id="count"></span></button></nav>
+      <div id="chart">
+        <div class="page-title"><div><p class="rubric">Expedition log</p><h2>Choose a descent</h2></div><i class="compass" aria-hidden="true">✧</i></div>
+        <div id="sites"></div>
+      </div>
+      <div id="album" hidden>
+        <div class="page-title"><div><p class="rubric">Photographic archive</p><h2>Field journal</h2></div><span id="folio-count"></span></div>
+        <p id="album-note"></p><div id="plates"></div>
+      </div>
+    </section>
+    <section id="dive" hidden aria-label="Bathysphere camera">
+      <div class="instrument-head"><div><p class="eyebrow" id="dive-zone"></p><h2 id="dive-title"></h2></div><button id="pause">Pause</button></div>
+      <div class="porthole">
+        <canvas id="water" aria-label="Camera view. Hold and drag to focus on a creature, then lift to photograph."></canvas>
+        <div class="glass-label"><span id="depth"></span><span id="time"></span></div>
+        <div id="proof" hidden aria-hidden="true"><canvas width="160" height="112"></canvas><span></span></div>
+        <div id="readout" aria-hidden="true"></div><div id="flash"></div>
+      </div>
+      <div class="film-bar"><span id="exposures"></span><span id="finds"></span></div>
+      <button id="pad" aria-label="Focus pad. Hold and drag to aim. Lift to shoot. With a keyboard, aim with arrow keys and hold then release Space to shoot.">
+        <span class="track"></span><span class="pad-text">Focus pad<small>Hold · drag · lift to shoot</small></span><span id="cursor"></span>
+      </button>
+      <div class="instrument-actions"><button id="sonar">◎ &nbsp; Sonar call</button><button id="surface">Surface ↑</button></div>
+      <p id="log" role="status">Hold on a creature until the focus ring fills.</p>
+    </section>
+    <section id="report" hidden>
+      <p class="rubric">Return to surface</p><h2 id="report-title"></h2><p id="report-note"></p>
+      <p id="seal-result" class="assignment"></p><div id="contact-sheet"></div><div class="end-actions"><button class="primary" id="next-dive"></button><button class="secondary" id="journal-end">Field journal</button><button class="secondary" id="home-end">Dive chart</button></div>
+    </section>
+    <p id="notice" role="status"></p>
+  </main>
+  <dialog id="pause-dialog"><p class="rubric">Camera on standby</p><h2>Dive paused</h2><p>Your film and dive clock are on hold.</p><p id="assignment-detail" class="assignment"></p><button class="primary" id="resume">Resume dive</button><button class="secondary" id="end-now">Return to surface</button></dialog>
+  <dialog id="plate-dialog"><button class="close" id="close-plate" aria-label="Close photograph">×</button><p class="rubric" id="plate-number"></p><h2 id="plate-title"></h2><canvas id="enlargement" width="600" height="420"></canvas><p class="plate-data" id="plate-data"></p><p id="plate-note"></p></dialog>
+  <script type="module" src="./desk.mjs"></script>
+</body>
+</html>
