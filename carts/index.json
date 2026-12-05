@@ -1,6 +1,7 @@
 {
   "format": 1,
   "carts": [
+    { "name": "beat-maker", "path": "carts/beat-maker/" },
     { "name": "tinsel-tenpin", "path": "carts/tinsel-tenpin/" },
     { "name": "moonwing-post", "path": "carts/moonwing-post/" },
     { "name": "glasswater", "path": "carts/glasswater/" },

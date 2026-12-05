@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "name": "beat-maker",
+  "title": "Beat Maker",
+  "version": "0.1.0",
+  "console": "0.1",
+  "description": "Tap out a beat, pick a sound, add bass and chords, and download your track as a WAV file.",
+  "shelf": "Build",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 186311,
+      "sha256": "86c796cace6f2f99a713ae345810026ba69d79a804009d1fb2e01503ee910a01"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 531813,
+      "sha256": "beaee18a9c88db96a00d3baadd2968eac1e2a43693cecee3c0cb74e02dbfa13a"
+    }
+  ],
+  "contentVersion": "aaba6517493d22e425b0f1206f7de656d21c9f70f30fe7c541edba5ca30e084f"
+}
