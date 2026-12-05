@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#193e35"><meta property="og:title" content="Tinsel Tenpin">
+<meta property="og:description" content="Bowl with Christmas elves in a lantern-lit lodge. Curl a holiday ball into the pocket, take on three North Pole rivals, or chase a perfect ten-frame game.">
+<meta property="og:image" content="../../carts/tinsel-tenpin/assets/poster.png"><title>Tinsel Tenpin</title>
+<link rel="icon" href="../../carts/tinsel-tenpin/assets/icon.png"><link rel="stylesheet" href="./club.css"></head>
+<body><main>
+<nav class="mast"><a href="../../">← Library</a><span>✦ North Pole Bowling Club</span><button id="sound" aria-pressed="true">Sound on</button></nav>
+<section id="club">
+<header class="cover"><div><p class="caps">Christmas bowling</p><h1>Tinsel Tenpin</h1></div></header>
+<div class="stripe"></div>
+<button class="gold" id="continue" hidden>Continue game →</button>
+<nav class="tabs" aria-label="Game mode"><button id="cup-tab" aria-pressed="true">Christmas Cup</button><button id="solo-tab" aria-pressed="false">Ten-frame solo</button></nav>
+<section id="cup">
+ <div class="heading"><p class="caps red">Elf league</p><h2>Pick your opponent</h2></div>
+ <div id="opponents"></div>
+ <article class="match"><div class="portrait"><img id="rival-art" alt=""></div><div><p class="caps red" id="rival-rank"></p><h3 id="rival-name"></h3><p id="rival-style"></p></div></article>
+ <p class="detail" id="challenge"></p>
+</section>
+<section id="solo" hidden><div class="heading"><p class="caps red">Open lane</p><h2>Go for 300</h2></div>
+ <article class="match"><div class="portrait"><img src="../../carts/tinsel-tenpin/assets/holly.webp" alt=""></div><div><p class="caps red">Your bowler</p><h3>Holly Evergreen</h3><p>Ten frames, ten pins and a fresh sheet. Strikes and spares earn bonus rolls in the tenth.</p></div></article><p class="detail" id="personal"></p></section>
+<button id="start" class="primary" disabled>Opening the lodge…</button>
+</section>
+<section id="play" hidden>
+<header class="gamehead"><div><p class="caps" id="mode-name"></p><h2 id="frame-title"></h2></div><button id="pause">Pause</button></header>
+<div class="board"><canvas id="lane" width="800" height="776" aria-label="Bowling lane, with the remaining pins and the path of your shot"></canvas>
+ <div class="lanetag" id="bowler"></div><div class="callout" id="callout" hidden><strong id="call-title"></strong><span id="call-detail"></span></div></div>
+<div class="ticker"><div><span class="caps" id="roll-label">Ball 1</span><strong id="pin-status"></strong></div><button id="sheet-button">Scorecard <b id="subtotal"></b> ↗</button></div>
+<div class="controls" id="controls">
+ <div class="aim"><label class="caps" for="aim">Aim</label><input type="range" id="aim" min="-65" max="65" value="0" step="1"><output id="aim-read">Center</output></div>
+ <div class="hooks" aria-label="Ball curve"><span class="caps">Curve</span><button data-hook="-1">↶ Left</button><button data-hook="0" aria-pressed="true">Straight</button><button data-hook="1">Right ↷</button></div>
+ <button id="pad"><strong>Swipe up to bowl</strong><small>Slide sideways to aim · tap for a medium roll</small></button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<section id="result" hidden><div class="result-hero"><div><p class="caps">Final score</p><h2 id="result-title"></h2></div></div><div class="stripe"></div>
+<div class="result-copy"><p class="caps red" id="result-mode"></p><h3 id="result-score"></h3><p id="result-line"></p><div id="final-sheet"></div><button id="next" class="primary"></button><button id="home" class="secondary">Back to clubhouse</button></div></section>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="menu"><p class="caps red">Lane on hold</p><h2>Game paused</h2><p>Your completed rolls are saved on this device.</p>
+<button id="resume" class="primary">Resume bowling</button><button id="return" class="secondary">Return to clubhouse</button></dialog>
+<dialog id="sheet"><button id="close-sheet" class="close" aria-label="Close scorecard">×</button><p class="caps red">North Pole Bowling Club</p><h2>Scorecard</h2><div id="scores"></div><p class="footnote">X = strike · / = spare · – = zero. Bonuses are added when the following rolls are known.</p></dialog>
+<dialog id="replace"><h2>Start a new game?</h2><p>This will replace your unfinished game.</p><button id="new-game" class="primary">Start new game</button><button id="keep" class="secondary">Keep current game</button></dialog>
+<script type="module" src="./club.mjs"></script></body></html>
