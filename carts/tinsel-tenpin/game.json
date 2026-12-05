@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "name": "tinsel-tenpin",
+  "title": "Tinsel Tenpin",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Bowl with Christmas elves in a lantern-lit lodge. Curl a holiday ball into the pocket, take on three North Pole rivals, or chase a perfect ten-frame game.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/clove.webp",
+      "lazy": true,
+      "bytes": 58890,
+      "sha256": "79f5452e5c0465eeb9693d9acf1136f1ce41e37c3098a2dfe363c29f3f5b40ea"
+    },
+    {
+      "path": "assets/club.webp",
+      "lazy": true,
+      "bytes": 231748,
+      "sha256": "5f3751fd267215fe4c2fd5133d0c1e47bd2c54deedb5e93cb25d5e8eec969247"
+    },
+    {
+      "path": "assets/holly.webp",
+      "lazy": true,
+      "bytes": 48502,
+      "sha256": "b6bf9a12a27730429e00a64730bf0e94179094e8378af08c2f1ef2bd9e748373"
+    },
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 181984,
+      "sha256": "c394d71cb164c117d0931f2e11d24735438845c4342468c37d20e6165529c236"
+    },
+    {
+      "path": "assets/lodge.webp",
+      "lazy": true,
+      "bytes": 289408,
+      "sha256": "a0ba62878769ef9843a856235ae094107845498cc89c86dc64661ef921f619d4"
+    },
+    {
+      "path": "assets/nicholas.webp",
+      "lazy": true,
+      "bytes": 63416,
+      "sha256": "4564666ee0443029f0fd123826ddf760b62b30d4283e1ecfbd9321ef5256ffd7"
+    },
+    {
+      "path": "assets/pip.webp",
+      "lazy": true,
+      "bytes": 69258,
+      "sha256": "6570690f2c7a80593df4e88a4be42d1dbfbceea13c9494b3f969d2263d025b5d"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 474809,
+      "sha256": "a3a4108c7ce7886c6f8bde16c035d790fd206e5860b075ccb5594dbdc6a7adfd"
+    }
+  ],
+  "contentVersion": "8a7dedd1ef231fac9f2b410aeed78e579a72cacd5863fd6091f6fa75d7969e79"
+}

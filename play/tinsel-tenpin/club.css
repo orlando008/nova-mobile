@@ -1,0 +1,544 @@
+@font-face {
+  font-family: Inter;
+  src: url('../../site-assets/fonts/inter-latin.woff') format('woff');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #193e35;
+  --paper: #f7f0db;
+  --red: #a82f28;
+  --line: #ccbea0;
+  --gold: #e5c178;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, Consolas, monospace;
+  font:
+    15px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #e2dcc7;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+main {
+  margin: auto;
+  max-width: 720px;
+  min-height: 100svh;
+  padding: 0 clamp(12px, 3vw, 26px) max(22px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  box-shadow: 0 0 60px #27342c15;
+}
+button,
+a,
+input {
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #d8914d;
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.mast,
+.tabs,
+.gamehead,
+.ticker,
+.aim,
+.hooks,
+.match {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mast,
+.gamehead,
+.ticker {
+  justify-content: space-between;
+}
+.mast {
+  min-height: 46px;
+  font:
+    600 12px Inter,
+    sans-serif;
+}
+.mast span {
+  font: italic bold clamp(13px, 3.4vw, 19px) var(--serif);
+}
+.mast a {
+  text-decoration: none;
+  padding: 10px 0;
+}
+.mast button {
+  padding: 10px 0;
+}
+.cover {
+  height: clamp(248px, 42vw, 326px);
+  border-radius: 5px 5px 0 0;
+  position: relative;
+  color: #fff2c7;
+  background:
+    linear-gradient(0deg, #102f2bf0, transparent 63%),
+    url('../../carts/tinsel-tenpin/assets/club.webp') 55% 34% / cover;
+}
+.cover:after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #f7d69588;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.cover > div,
+.result-hero > div {
+  position: absolute;
+  bottom: 18px;
+  left: 24px;
+}
+.caps,
+.detail,
+.lanetag,
+.aim output,
+.score-grid small {
+  font: 650 10px/1.4 var(--mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.red {
+  color: var(--red);
+}
+h1 {
+  font: italic bold clamp(46px, 9.7vw, 77px) / 1 var(--serif);
+  letter-spacing: -0.075em;
+}
+.cover h1 {
+  margin-top: 4px;
+}
+.stripe {
+  height: 5px;
+  background: repeating-linear-gradient(
+    120deg,
+    #af473a 0 12px,
+    #fae9bd 12px 23px,
+    #447060 23px 35px,
+    #fae9bd 35px 46px
+  );
+}
+.tabs {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  min-height: 47px;
+  font-size: 13px;
+  font-weight: 650;
+  border-bottom: 3px solid transparent;
+  padding: 0 2px;
+}
+.tabs [aria-pressed='true'] {
+  border-color: var(--red);
+}
+.heading {
+  margin: 16px 0 12px;
+}
+h2,
+h3 {
+  font: normal 30px/1.08 var(--serif);
+  letter-spacing: -0.045em;
+}
+h3 {
+  font-size: 24px;
+}
+#opponents {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pick {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 3px;
+  background: #fdf7e5;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 42px;
+}
+.pick span {
+  display: block;
+  font: 9px var(--mono);
+  margin-top: 2px;
+}
+.pick[aria-pressed='true'] {
+  color: #fff0c6;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.match {
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff9e9;
+  gap: 13px;
+  padding-right: 12px;
+}
+.portrait {
+  width: clamp(76px, 16vw, 106px);
+  height: 96px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(at 50% 80%, #fae0a0, #c88a50);
+}
+.portrait img {
+  width: 100%;
+  height: 145%;
+  object-fit: contain;
+  object-position: center top;
+  display: block;
+  margin-top: 2px;
+}
+.match p:not(.caps),
+dialog p:not(.caps),
+.result-copy > p:not(.caps) {
+  font: 15px/1.4 var(--serif);
+  color: #526052;
+  margin: 5px 0;
+}
+.detail {
+  margin: 10px 0;
+  font-size: 10px;
+  letter-spacing: 0.045em;
+}
+.primary,
+.secondary,
+.gold,
+.gamehead button,
+.ticker button {
+  min-height: 42px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+.primary,
+.gold,
+.secondary {
+  width: 100%;
+}
+.primary {
+  background: var(--red);
+  color: #fff7dc;
+}
+.primary:disabled {
+  background: #ded6bf;
+  color: #635f4f;
+}
+.secondary {
+  border: 1px solid var(--line);
+  margin-top: 7px;
+}
+.gold {
+  background: #e6c787;
+  margin-top: 9px;
+}
+body.bowling {
+  background: #112922;
+}
+body.bowling main {
+  max-width: 510px;
+  background: radial-gradient(at 25% 0, #345445, #183a31 68%);
+  color: #fff2d4;
+}
+body.bowling .mast {
+  color: #e4dfc8;
+  border-bottom: 1px solid #79958166;
+}
+#play {
+  max-width: min(100%, max(258px, calc((100svh - 306px) * 1.03)));
+  margin: auto;
+}
+.gamehead {
+  padding: 8px 0;
+}
+.gamehead .caps {
+  color: #f0d49b;
+  font-size: 9px;
+}
+.gamehead h2 {
+  font-size: 25px;
+}
+.gamehead button,
+.ticker button {
+  border: 1px solid #8fa08a;
+}
+.board {
+  position: relative;
+  border: 2px solid #cbb083;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #596146;
+}
+.board canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 400/388;
+}
+.lanetag {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  padding: 4px 7px;
+  border: 1px solid #b8ae80aa;
+  border-radius: 2px;
+  color: #ffefc5;
+  background: #1a342ee6;
+  font-size: 9px;
+}
+.callout {
+  position: absolute;
+  top: 63%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  background: #9c2d25ed;
+  color: #fff1c4;
+  box-shadow: 0 3px 8px #261b1490;
+  border: 2px solid #e3c17b;
+  padding: 5px 15px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.callout strong,
+.callout span {
+  display: block;
+}
+.callout strong {
+  font: italic bold 29px/1.1 var(--serif);
+}
+.callout span {
+  font: 10px var(--mono);
+  margin: 2px;
+}
+.ticker {
+  padding: 7px 0;
+  border-bottom: 1px solid #87977766;
+}
+.ticker > div > * {
+  display: block;
+}
+.ticker .caps {
+  font-size: 9px;
+  color: #d9cda8;
+}
+.ticker strong {
+  font: 18px var(--serif);
+}
+.ticker button {
+  font-size: 12px;
+  min-height: 38px;
+}
+.ticker b {
+  margin-left: 3px;
+}
+.aim,
+.hooks {
+  margin: 7px 0;
+  gap: 7px;
+}
+.aim label,
+.hooks > .caps {
+  width: 40px;
+  flex: none;
+  font-size: 9px;
+  color: #dfd3af;
+}
+.aim input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ddbd7e;
+  height: 28px;
+}
+.aim output {
+  min-width: 43px;
+  text-align: right;
+  font-size: 9px;
+}
+.hooks button {
+  flex: 1;
+  background: #264b3e;
+  color: #efebd1;
+  border: 1px solid #7f957f;
+  border-radius: 3px;
+  min-height: 33px;
+  font-size: 12px;
+}
+.hooks [aria-pressed='true'] {
+  background: #e7d2a2;
+  color: #254333;
+}
+#pad {
+  touch-action: none;
+  user-select: none;
+  display: block;
+  width: 100%;
+  min-height: 57px;
+  border-radius: 5px;
+  background: #ead9af;
+  color: #254636;
+  outline: 1px dashed #a69773;
+  outline-offset: -5px;
+}
+#pad strong,
+#pad small {
+  display: block;
+}
+#pad strong {
+  font: italic bold 23px var(--serif);
+}
+#pad small {
+  font: 10px var(--mono);
+  margin: 3px 6px;
+}
+#pad.pressed {
+  background: #c1dfb4;
+}
+#controls.busy {
+  opacity: 0.55;
+}
+#status {
+  font: italic 14px/1.32 var(--serif);
+  text-align: center;
+  margin: 8px 0;
+  min-height: 1.3em;
+}
+dialog {
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  background: var(--paper);
+  max-width: min(450px, 93vw);
+  width: 390px;
+}
+dialog::backdrop {
+  background: #102922c9;
+}
+dialog h2 {
+  margin: 4px 0 10px;
+}
+dialog .primary {
+  margin-top: 10px;
+}
+.close {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+}
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin: 6px 0 12px;
+}
+.cell {
+  display: grid;
+  text-align: center;
+  border: 1px solid #bfb59c;
+  background: #fff9e9;
+}
+.cell small {
+  font-size: 8px;
+  color: #776c58;
+  padding: 2px;
+}
+.cell b {
+  font: 600 13px var(--mono);
+  min-height: 20px;
+  padding: 2px 0;
+  border-block: 1px solid #dfd3b9;
+}
+.cell strong {
+  font: 18px var(--serif);
+  min-height: 22px;
+}
+.scores-name {
+  font: italic bold 18px var(--serif);
+  margin-top: 10px;
+}
+.footnote {
+  font-size: 13px !important;
+}
+.result-hero {
+  height: clamp(170px, 34vw, 255px);
+  background:
+    linear-gradient(0deg, #14362cee, transparent 70%),
+    url('../../carts/tinsel-tenpin/assets/club.webp') 60% 31% / cover;
+  position: relative;
+  color: #fff1d2;
+}
+.result-hero h2 {
+  font-style: italic;
+  font-size: 39px;
+}
+.result-copy {
+  padding: 17px 2px;
+}
+.result-copy h3 {
+  margin: 5px 0;
+}
+.result-copy .primary {
+  margin-top: 10px;
+}
+#notice:not(:empty) {
+  font-size: 12px;
+  margin: 8px 0;
+}
+@media (max-height: 675px) {
+  body.bowling .mast {
+    min-height: 34px;
+  }
+  .gamehead {
+    padding: 4px 0;
+  }
+  .gamehead h2 {
+    font-size: 21px;
+  }
+  .ticker {
+    padding: 4px 0;
+  }
+  .aim,
+  .hooks {
+    margin: 4px 0;
+  }
+  #play {
+    max-width: min(100%, max(236px, calc((100svh - 275px) * 1.03)));
+  }
+}
