@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120f1d">
+  <meta name="description" content="Tap out a beat, pick a sound, add bass and chords, and download your track as a WAV file.">
+  <meta property="og:title" content="Beat Maker">
+  <meta property="og:description" content="Tap out a beat, pick a sound, add bass and chords, and download your track as a WAV file.">
+  <meta property="og:image" content="../../carts/beat-maker/assets/poster.png">
+  <title>Beat Maker</title>
+  <link rel="icon" href="../../carts/beat-maker/assets/icon.png" sizes="512x512" type="image/png">
+  <link rel="stylesheet" href="./beat-maker.css?v=1">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="back" href="../../" aria-label="Back to the Library">‹</a>
+      <h1>Beat Maker</h1>
+      <button class="switch" type="button" role="switch" aria-checked="false" data-action="advanced">
+        <span>Advanced</span><i aria-hidden="true"></i>
+      </button>
+    </header>
+    <p class="storage" id="storage" role="status" hidden>Beats aren’t being saved in this browser.</p>
+    <main id="studio" aria-label="Beat Maker studio"></main>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+  <script type="module" src="./beat-maker.mjs?v=1"></script>
+</body>
+</html>
