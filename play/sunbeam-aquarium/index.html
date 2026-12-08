@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunbeam Aquarium</title>
+<meta property="og:title" content="Sunbeam Aquarium">
+<meta property="og:description" content="Dive for reef fish, stock glass exhibits, and turn a little seaside pier into a thriving aquarium.">
+<meta property="og:image" content="../../carts/sunbeam-aquarium/assets/poster.png">
+<meta name="theme-color" content="#0e514e"><link rel="icon" href="../../carts/sunbeam-aquarium/assets/icon.png"><link rel="stylesheet" href="./style.css"></head>
+<body><main>
+<section id="cover" aria-label="Sunbeam Aquarium clubhouse">
+ <div class="art"><a href="../../" class="back">‹ &nbsp; NOVA Mobile</a></div>
+ <div class="cover-copy"><div class="rule"><span class="sun">☀</span></div>
+ <h1>Sunbeam<br><i>Aquarium</i></h1><p>Dive the reef, fill your tanks, and welcome the first visitors to your little pier.</p>
+ <button id="start" class="primary">Open the aquarium <span>→</span></button></div>
+</section>
+<section id="game" hidden>
+ <header><div class="round sun" aria-hidden="true">☀</div><div class="place"><small>Sunbeam Aquarium</small><h2 id="place">The pier</h2></div><button id="book" aria-label="Aquarium log and pause">Logbook <b>☰</b></button></header>
+ <div id="view"><canvas id="scene" aria-label="Interactive 3D aquarium. Tap a station to move there."></canvas><div id="markers"></div>
+ <div class="meters"><span><i class="coin">✦</i><b id="cash">0</b></span><span><i class="bag">▤</i><b id="bag">0 / 4</b></span></div>
+ <div id="toast" role="status"></div></div>
+ <div class="deck"><button id="goal"><span><small>Next stop</small><strong id="task"></strong></span><b aria-hidden="true">→</b></button>
+ <div class="controls"><div id="stick" aria-label="Movement joystick"><div class="axes">✣</div><div id="nub"></div></div>
+ <div class="actions"><button class="primary" id="act">Dive in ↓</button><small id="steer">Drag to move · tap a destination</small></div></div></div>
+</section>
+<dialog id="log"><div class="logtop"><small>Keeper’s logbook</small><button id="close" aria-label="Close logbook">×</button></div><h2>Your aquarium</h2>
+ <div id="exhibits"></div><div id="star"></div><button id="upgrade" class="primary"></button>
+ <div class="minor"><button id="sound"></button><button id="home">Title screen</button></div></dialog>
+</main><script type="module" src="./app.mjs"></script></body></html>

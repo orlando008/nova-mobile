@@ -1,0 +1,9 @@
+# Sunbeam Aquarium
+
+A portrait aquarium management game on a tropical pier. Walk to the striped dive dock to enter Coral Shallows. Swim close to a fish to catch it, then return to the surface buoy. Carry the catch to its matching exhibit. Visitors walk up to stocked tanks, buy one fish at its species price, and leave the proceeds at the till. Visit the till before spending coins.
+
+Anemone Cove opens with clownfish worth 8 coins. Open Citrus Shoal for 28 coins to find lemon tangs worth 14, and Moonray Lagoon for 68 coins to find spotted rays worth 22. The logbook sells basket upgrades from four to ten slots. Sell three of each species to earn the Sunbeam Star and keep running the pier afterward.
+
+Drag the joystick below the world, tap a destination, or use WASD or arrow keys. The Next stop button walks to the suggested activity. The buoy is always available, including for a partially filled basket. The logbook pauses the game. Progress saves locally after each transaction and on leaving the page.
+
+The fixed 30 Hz simulation advances the shoals and visitors in both locations. The diorama uses original instanced 3D meshes with a Canvas fallback. Key art and water and coin sounds are bundled or synthesized locally.
