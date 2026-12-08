@@ -267,7 +267,33 @@ function fallback(canvas) {
         .map((v) => Math.round(v * 255 * f))
         .join(',') +
       ')';
-    for (const o of [...items].sort((a, b) => (a.water ? -100 : depth(a)) - (b.water ? -100 : depth(b)))) {
+    const order = (o) => (o.water ? -1000 : o.floor ? -900 + o.y : depth(o));
+    for (const o of [...items].sort((a, b) => order(a) - order(b))) {
+      if (o.water) {
+        const bg = ctx.createLinearGradient(0, 0, c.w * 0.45, c.h);
+        bg.addColorStop(0, reef ? '#519e9d' : '#329fae');
+        bg.addColorStop(1, reef ? '#9ac7a5' : '#76d6c2');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, c.w, c.h);
+        ctx.strokeStyle = reef ? '#e5eabe48' : '#d0f4d77a';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let i = -14; i <= 14; i++)
+          for (let j = -18; j <= 18; j++) {
+            const p = project(
+              c,
+              i * 1.7 + Math.sin(j * 1.9 + i * 0.61 + t * 0.24) * 0.5,
+              -0.4,
+              j * 1.6 + 0.4 * Math.cos(i + j * 0.82),
+            );
+            if (p.x < 0 || p.x > c.w || p.y < 0 || p.y > c.h) continue;
+            const w = (0.1 + 0.14 * (1 + Math.sin(i * j + t * 0.31))) * c.scale;
+            ctx.moveTo(p.x - w, p.y);
+            ctx.quadraticCurveTo(p.x, p.y + 2, p.x + w, p.y - 0.5);
+          }
+        ctx.stroke();
+        continue;
+      }
       const p = project(c, o.x, o.y, o.z);
       ctx.globalAlpha = o.alpha;
       if (o.kind === 'box') {

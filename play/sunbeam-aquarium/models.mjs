@@ -252,6 +252,8 @@ function pier(m, g, t) {
   m.box(0, -0.2, 0.1, 15.9, 0.38, 10.7, '#b37b59');
   for (let i = 0; i < 24; i++)
     m.box(0, 0.005, -4.98 + i * 0.442, 15.9, 0.09, 0.431, ['#f1cca0', '#edc594', '#f4cf9d'][i % 3]);
+  // The software painter draws the entire pier foundation before the exhibits standing on it.
+  for (const part of m.items) part.floor = true;
   for (let x = -7.5; x <= 7.6; x += 2.5) {
     m.tube(x, -0.27, 5.28, 0.24, 1.6, 0.24, wood);
     m.tube(x, 0.47, -5.05, 0.14, 0.9, 0.14, teal);
