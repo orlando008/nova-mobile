@@ -7,3 +7,11 @@ Anemone Cove opens with clownfish worth 8 coins. Open Citrus Shoal for 28 coins 
 Drag the joystick below the world, tap a destination, or use WASD or arrow keys. The Next stop button walks to the suggested activity. The buoy is always available, including for a partially filled basket. The logbook pauses the game. Progress saves locally after each transaction and on leaving the page.
 
 The fixed 30 Hz simulation advances the shoals and visitors in both locations. The diorama uses original instanced 3D meshes with a Canvas fallback. Key art and water and coin sounds are bundled or synthesized locally.
+
+## East Pier and Kelp Forest
+
+The original Sunbeam Star opens the east boardwalk. Claim Holdfast Garden for free, then use the green dive dock to swim through the kelp. Approach a golden seahorse and hold still until it enters the net. Open Leopard Channel for 120 coins to find leopard sharks circling the old brass diving bell. Seahorses sell for 30 coins and sharks for 42. The buoy returns the keeper to the dock where the dive began. Both docks remain accessible from the logbook while on the pier.
+
+With both kelp exhibits open, the field station offers three rotating research requests. Track one in the logbook to reserve its fish in the basket and get directions between habitats. Extra catches can still stock exhibits. Bring the requested fish to the field station for its posted payment. The first delivery awards the Kelp Crest. Tracking is optional and can be canceled in the logbook.
+
+First-release saves retain their inventory, upgrades, customers, earnings and Sunbeam Star. The new inventory slots begin empty.

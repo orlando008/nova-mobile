@@ -1,5 +1,10 @@
 import {
   SPECIES,
+  KELP_DOCK,
+  BOARD,
+  pierLimit,
+  request,
+  ready,
   TANKS,
   DOCK,
   TILL,
@@ -131,16 +136,40 @@ function fillLog() {
       desc.append(title, detail);
       const info = document.createElement('b');
       info.textContent =
-        i < g.exhibits ? g.stock[i] + ' stocked · ' + g.sold[i] + ' sold' : s.cost + ' to open';
+        i < g.exhibits
+          ? g.stock[i] + ' stocked · ' + g.sold[i] + ' sold'
+          : i >= 3 && !star(g)
+            ? 'Sunbeam Star'
+            : s.cost
+              ? s.cost + ' to open'
+              : 'Claim for free';
       row.append(dot, desc, info);
       return row;
     }),
   );
+  const order = request(g);
+  $('sail').hidden = g.zone !== 'pier' || g.exhibits < 4;
+  $('field').hidden = g.exhibits < 5;
+  setText('request-name', order.title);
+  setText(
+    'request-list',
+    order.counts
+      .flatMap((n, i) => (n ? [SPECIES[i].name + ' ' + Math.min(n, g.bag[i]) + '/' + n] : []))
+      .join(' · '),
+  );
+  setText('reward', order.pay + ' coins · ' + g.orders + ' delivered');
+  setText('track', g.tracking ? 'Stop tracking' : 'Track this request');
   setText(
     'star',
     star(g)
-      ? '★ Sunbeam Star earned. All three exhibits are thriving!'
-      : 'Earn the Sunbeam Star by selling three fish from each exhibit.',
+      ? g.orders
+        ? '★ Sunbeam Star · Kelp Crest earned'
+        : g.exhibits === 3
+          ? '★ Sunbeam Star earned! Claim Holdfast Garden on East Pier for free.'
+          : g.exhibits === 4
+            ? '★ Sunbeam Star · Open Leopard Channel for 120 coins to unlock field requests.'
+            : '★ Sunbeam Star · Deliver a field request to earn the Kelp Crest.'
+      : 'Sell three of each Coral Shallows species to earn the Sunbeam Star and open East Pier.',
   );
   const cost = basketCost(g);
   $('upgrade').disabled = g.cash < cost;
@@ -161,6 +190,20 @@ $('close').onclick = resume;
 $('log').oncancel = (e) => {
   e.preventDefault();
   resume();
+};
+$('track').onclick = () => {
+  g.tracking = !g.tracking;
+  save();
+  resume();
+  if (g.tracking) go(guide(g));
+};
+$('west-dock').onclick = () => {
+  resume();
+  go({ ...DOCK, action: 'dive' });
+};
+$('east-dock').onclick = () => {
+  resume();
+  go({ ...KELP_DOCK, action: 'kelpDive' });
 };
 $('upgrade').onclick = () => {
   message(upgrade(g));
@@ -199,12 +242,13 @@ if (previous?.game) setText('start', 'Return to your aquarium →');
 $('goal').onclick = () => go(guide(g));
 $('act').onclick = () => {
   const a = action(g);
-  if (a) use(a);
-  else if (g.zone === 'reef') go({ ...ROPE, action: 'surface' });
+  if (a === 'deliver' && !ready(g)) showLog();
+  else if (a) use(a);
+  else if (g.zone !== 'pier') go({ ...ROPE, action: 'surface' });
   else go(guide(g));
 };
 function labels() {
-  if (g.zone === 'reef') {
+  if (g.zone !== 'pier') {
     const result = [{ key: 'rope', label: '↑ Surface', ...ROPE, y: 2.67, action: 'surface' }];
     for (let i = 0; i < g.exhibits; i++) {
       const fish = fishList(g).filter((f) => f.type === i);
@@ -218,14 +262,28 @@ function labels() {
     { key: 'dock', ...DOCK, label: '↓ Dive', y: 0.22, action: 'dive' },
     { key: 'till', ...TILL, label: g.till ? '✦ ' + g.till : 'Till', y: 2.72, action: 'till' },
   ];
-  for (let i = 0; i < Math.min(3, g.exhibits + 1); i++) {
+  if (g.exhibits >= 4)
+    list.push({ key: 'kelp', ...KELP_DOCK, label: '↓ Kelp dive', y: 0.28, action: 'kelpDive' });
+  if (g.exhibits === 5)
+    list.push({
+      key: 'board',
+      ...BOARD,
+      label: ready(g) ? 'Deliver catch' : 'Field station',
+      y: 1.95,
+      action: 'deliver',
+    });
+  for (let i = 0; i < Math.min(star(g) ? 5 : 3, g.exhibits + 1); i++) {
     const open = i < g.exhibits;
     list.push({
       ...TANKS[i],
       key: 'tank' + i,
       displayZ: -3.34,
       y: open ? 2.64 : 0.64,
-      label: open ? SPECIES[i].name + ' · ' + g.stock[i] : '＋ ' + SPECIES[i].cost + ' coins',
+      label: open
+        ? SPECIES[i].name + ' · ' + g.stock[i]
+        : SPECIES[i].cost
+          ? '＋ ' + SPECIES[i].cost + ' coins'
+          : 'Claim free exhibit',
       action: open ? 'stock' : 'build',
     });
   }
@@ -234,7 +292,7 @@ function labels() {
 function draw() {
   const view = $('view');
   cam = camera(view.clientWidth, view.clientHeight, g);
-  render(cam, scene(g), g.tick * DT, g.zone === 'reef');
+  render(cam, scene(g), g.tick * DT, g.zone !== 'pier');
   const current = labels(),
     valid = new Set(current.map((m) => m.key));
   for (const [key, entry] of markers)
@@ -265,19 +323,46 @@ function draw() {
   const a = action(g);
   setText('cash', String(g.cash));
   setText('bag', sum(g.bag) + ' / ' + capacity(g));
-  setText('place', g.zone === 'pier' ? 'Sunbeam Pier' : 'Coral Shallows');
+  setText(
+    'place',
+    g.zone === 'kelp'
+      ? 'Kelp Forest'
+      : g.zone === 'reef'
+        ? 'Coral Shallows'
+        : g.x > 7.3
+          ? 'East Pier'
+          : 'Sunbeam Pier',
+  );
   setText('task', goal.label);
+  $('assignment').hidden = !g.tracking;
+  if (g.tracking) {
+    const order = request(g);
+    const reserved = sum(order.counts.map((n, i) => Math.min(n, g.bag[i])));
+    setText('assignment', order.title + ' · ' + reserved + '/' + sum(order.counts));
+  }
+  setText(
+    'steer',
+    g.zone === 'kelp' && g.focus >= 18 && g.focus < 24
+      ? 'Stay still to net the seahorse'
+      : 'Drag to move · tap a destination',
+  );
   setText(
     'act',
     a === 'surface'
       ? 'Surface ↑'
-      : a === 'dive'
-        ? 'Dive in ↓'
-        : a === 'build'
-          ? 'Open exhibit'
-          : g.zone === 'reef'
-            ? 'Find the buoy ↑'
-            : 'Go to next stop',
+      : a === 'deliver'
+        ? ready(g)
+          ? 'Deliver request'
+          : 'View request'
+        : a === 'kelpDive'
+          ? 'Dive into kelp ↓'
+          : a === 'dive'
+            ? 'Dive in ↓'
+            : a === 'build'
+              ? 'Open exhibit'
+              : g.zone !== 'pier'
+                ? 'Find the buoy ↑'
+                : 'Go to next stop',
   );
   if (g.tick >= toastUntil) setText('toast', '');
 }
@@ -303,7 +388,8 @@ function movement() {
   if (distance < (destination.action === 'fish' ? 0.68 : 0.14)) {
     const kind = destination.action;
     if (kind !== 'fish') destination = null;
-    if (['surface', 'dive', 'build'].includes(kind)) use(kind);
+    if (kind === 'deliver' && !ready(g)) showLog();
+    else if (['surface', 'dive', 'kelpDive', 'build', 'deliver'].includes(kind)) use(kind);
     return {};
   }
   return { x: dx / distance, z: dy / distance };
@@ -331,7 +417,7 @@ $('scene').onpointerup = (e) => {
   const rect = $('scene').getBoundingClientRect();
   const x = e.clientX - rect.left,
     y = e.clientY - rect.top;
-  const targets = g.zone === 'reef' ? fishList(g).map((f) => ({ ...f, action: 'fish', radius: 0.72 })) : [];
+  const targets = g.zone !== 'pier' ? fishList(g).map((f) => ({ ...f, action: 'fish', radius: 0.72 })) : [];
   for (const m of labels()) {
     if (m.action !== 'fish')
       targets.push({ ...m, radius: m.action === 'stock' ? 1.45 : 1.0, y: m.y * 0.52 });
@@ -352,9 +438,9 @@ $('scene').onpointerup = (e) => {
   }
   const pos = ground(cam, x, y);
   // A tap beyond the edge should still end at the nearest walkable point.
-  const reef = g.zone === 'reef';
+  const reef = g.zone !== 'pier';
   go({
-    x: Math.max(reef ? -7.3 : -7, Math.min(reef ? 7.3 : 7, pos.x)),
+    x: Math.max(reef ? -7.3 : -7, Math.min(reef ? 7.3 : pierLimit(g), pos.x)),
     z: Math.max(reef ? -7.7 : -1.45, Math.min(reef ? 4.5 : 3.2, pos.z)),
   });
 };

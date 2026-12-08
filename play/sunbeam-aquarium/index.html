@@ -16,12 +16,15 @@
  <header><div class="round sun" aria-hidden="true">☀</div><div class="place"><small>Sunbeam Aquarium</small><h2 id="place">The pier</h2></div><button id="book" aria-label="Aquarium log and pause">Logbook <b>☰</b></button></header>
  <div id="view"><canvas id="scene" aria-label="Interactive 3D aquarium. Tap a station to move there."></canvas><div id="markers"></div>
  <div class="meters"><span><i class="coin">✦</i><b id="cash">0</b></span><span><i class="bag">▤</i><b id="bag">0 / 4</b></span></div>
+ <div id="assignment" hidden></div>
  <div id="toast" role="status"></div></div>
  <div class="deck"><button id="goal"><span><small>Next stop</small><strong id="task"></strong></span><b aria-hidden="true">→</b></button>
  <div class="controls"><div id="stick" aria-label="Movement joystick"><div class="axes">✣</div><div id="nub"></div></div>
  <div class="actions"><button class="primary" id="act">Dive in ↓</button><small id="steer">Drag to move · tap a destination</small></div></div></div>
 </section>
 <dialog id="log"><div class="logtop"><small>Keeper’s logbook</small><button id="close" aria-label="Close logbook">×</button></div><h2>Your aquarium</h2>
- <div id="exhibits"></div><div id="star"></div><button id="upgrade" class="primary"></button>
+ <div id="exhibits"></div><div id="star"></div><div id="sail" class="minor" hidden><button id="west-dock">Coral Shallows ↓</button><button id="east-dock">Kelp Forest ↓</button></div>
+ <section id="field" hidden><small>Field station request</small><h3 id="request-name"></h3><p id="request-list"></p><p id="reward"></p><button id="track">Track this request</button></section>
+ <button id="upgrade" class="primary"></button>
  <div class="minor"><button id="sound"></button><button id="home">Title screen</button></div></dialog>
 </main><script type="module" src="./app.mjs"></script></body></html>

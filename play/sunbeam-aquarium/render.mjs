@@ -13,11 +13,11 @@ function rgb(hex) {
   return colors.get(hex);
 }
 export function camera(w, h, g) {
-  const reef = g.zone === 'reef';
+  const reef = g.zone !== 'pier';
   return {
     w,
     h,
-    x: g.x * (reef ? 0.76 : 0.66),
+    x: reef ? g.x * 0.76 : g.x - Math.max(-2.1, Math.min(2.1, g.x * 0.34)),
     z: reef ? g.z * 0.7 - 0.6 : -0.6 + g.z * 0.2,
     scale: Math.min(w / (reef ? 9.4 : 11.1), h / (reef ? 9.8 : 9.5)),
     cy: h * (reef ? 0.53 : 0.56),
@@ -157,7 +157,10 @@ void main(){
  float w=sin(q.x*2.72+sin(q.y*1.62+time*.32))+sin(q.y*3.05+q.x*.48-time*.43);
  float caustic=1.-smoothstep(.015,.14,abs(w));
  float warm=.5+.5*sin(p.x*.24+sin(p.y*.42)) * cos(p.y*.23);
- if(liquid>1.5){
+ if(liquid>2.5){
+   col=mix(vec3(.086,.32,.33),vec3(.47,.67,.42),warm);
+   col+=vec3(.12,.13,.055)*caustic+.033*sin(p.y*1.6+p.x*2.9+sin(p.y*.9+time*.27));
+ }else if(liquid>1.5){
    col=mix(vec3(.14,.53,.56),vec3(.72,.79,.58),smoothstep(.17,.94,warm));
    float grain=fract(sin(dot(floor(p*67.),vec2(127.1,311.7)))*43758.5);
    col+=(grain-.5)*.025+caustic*.045;
@@ -271,8 +274,8 @@ function fallback(canvas) {
     for (const o of [...items].sort((a, b) => order(a) - order(b))) {
       if (o.water) {
         const bg = ctx.createLinearGradient(0, 0, c.w * 0.45, c.h);
-        bg.addColorStop(0, reef ? '#519e9d' : '#329fae');
-        bg.addColorStop(1, reef ? '#9ac7a5' : '#76d6c2');
+        bg.addColorStop(0, o.water === 3 ? '#205953' : reef ? '#519e9d' : '#329fae');
+        bg.addColorStop(1, o.water === 3 ? '#97ad70' : reef ? '#9ac7a5' : '#76d6c2');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, c.w, c.h);
         ctx.strokeStyle = reef ? '#e5eabe48' : '#d0f4d77a';

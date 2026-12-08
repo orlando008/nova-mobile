@@ -11,6 +11,10 @@ import {
   upgrade,
   capacity,
   star,
+  KELP_DOCK,
+  BOARD,
+  request,
+  ready,
   DOCK,
   TILL,
   TANKS,
@@ -28,13 +32,13 @@ test('a basket of reef fish funds a new exhibit through actual visitor sales', (
       step(g);
     }
   }
-  assert.deepEqual(g.bag, [4, 0, 0]);
+  assert.deepEqual(g.bag, [4, 0, 0, 0, 0]);
   assert.equal(guide(g).action, 'surface');
   Object.assign(g, ROPE);
   interact(g);
   Object.assign(g, TANKS[0]);
   step(g);
-  assert.deepEqual(g.stock, [4, 0, 0]);
+  assert.deepEqual(g.stock, [4, 0, 0, 0, 0]);
   for (let i = 0; i < 550; i++) step(g);
   assert.equal(g.till, 32);
   assert.equal(g.cash, 0);
@@ -77,9 +81,104 @@ test('expansions and basket upgrades charge once and unlock the ray shoal and st
   upgrade(g);
   assert.equal(capacity(g), 8);
   assert.equal(g.cash, 0);
-  g.stock = [3, 3, 3];
+  g.stock = [3, 3, 3, 0, 0];
   let awards = 0;
   for (let i = 0; i < 1250; i++) awards += step(g).filter((e) => e.kind === 'star').length;
   assert.equal(awards, 1);
   assert.equal(star(g), true);
+});
+
+test('a first-release save keeps its active customer, catch, cash, and earned star', () => {
+  const save = {
+    ...createGame(),
+    version: 1,
+    bag: [0, 1, 0],
+    stock: [1, 0, 2],
+    sold: [3, 3, 3],
+    fishReady: Array(18).fill(60),
+    tick: 40,
+    till: 22,
+    cash: 128,
+    exhibits: 3,
+    basket: 1,
+    visitor: { type: 0, look: 0, paid: false, start: 20 },
+  };
+  delete save.orders;
+  delete save.tracking;
+  const g = loadGame(save);
+  assert.equal(g.version, 2);
+  assert.equal(star(g), true);
+  assert.deepEqual(g.bag, [0, 1, 0, 0, 0]);
+  assert.deepEqual(g.visitor, save.visitor);
+  assert.deepEqual(g.fishReady, [...save.fishReady, ...Array(12).fill(0)]);
+  assert.equal(g.cash, 128);
+  assert.equal(g.till, 22);
+  assert.equal(g.stock[2], 2);
+  assert.equal(g.basket, 1);
+});
+
+test('star unlocks east pier and seahorses wait for a still net', () => {
+  const g = createGame();
+  g.exhibits = 3;
+  Object.assign(g, TANKS[3]);
+  assert.equal(interact(g), null);
+  g.sold = [3, 3, 3, 0, 0];
+  assert.equal(interact(g).kind, 'open');
+  assert.equal(g.cash, 0);
+  Object.assign(g, KELP_DOCK);
+  interact(g);
+  assert.equal(g.zone, 'kelp');
+  assert.deepEqual([...new Set(fishList(g).map((f) => f.type))], [3]);
+  for (let i = 0; i < 40; i++) {
+    const f = fishAt(g, 18);
+    g.x = f.x;
+    g.z = f.z;
+    step(g, { x: 0.2 });
+  }
+  assert.equal(g.bag[3], 0);
+  for (let i = 0; i < 25; i++) step(g);
+  assert.equal(g.bag[3], 1);
+  Object.assign(g, ROPE);
+  interact(g);
+  assert.equal(g.x, KELP_DOCK.x);
+  Object.assign(g, TANKS[4]);
+  assert.equal(interact(g).kind, 'hint');
+  g.cash = 120;
+  interact(g);
+  assert.equal(g.cash, 0);
+  Object.assign(g, KELP_DOCK);
+  interact(g);
+  assert.deepEqual([...new Set(fishList(g).map((f) => f.type))], [3, 4]);
+  Object.assign(g, ROPE);
+  interact(g);
+  Object.assign(g, DOCK);
+  interact(g);
+  assert.deepEqual([...new Set(fishList(g).map((f) => f.type))], [0, 1, 2]);
+});
+
+test('field orders reserve only the requested catch and pay once across a reload', () => {
+  let g = createGame();
+  Object.assign(g, { sold: [3, 3, 3, 1, 1], exhibits: 5, tracking: true, bag: [0, 0, 0, 2, 0] });
+  Object.assign(g, TANKS[3]);
+  step(g);
+  assert.equal(g.bag[3], 1);
+  assert.equal(g.stock[3], 1);
+  Object.assign(g, BOARD);
+  assert.equal(interact(g).kind, 'hint');
+  assert.equal(g.orders, 0);
+  g.bag[4] = 1;
+  g = loadGame(JSON.parse(JSON.stringify(g)));
+  assert.equal(ready(g), true);
+  assert.equal(guide(g).action, 'deliver');
+  assert.equal(interact(g).kind, 'star');
+  assert.equal(g.cash, 100);
+  assert.equal(g.orders, 1);
+  assert.deepEqual(g.bag, [0, 0, 0, 0, 0]);
+  assert.equal(g.tracking, false);
+  assert.equal(interact(g).kind, 'hint');
+  g.tracking = true;
+  assert.equal(guide(g).action, 'dive');
+  g.bag[2] = 1;
+  assert.equal(guide(g).action, 'kelpDive');
+  assert.equal(request(g).title, 'Camouflage survey');
 });
