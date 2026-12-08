@@ -15,3 +15,11 @@ The original Sunbeam Star opens the east boardwalk. Claim Holdfast Garden for fr
 With both kelp exhibits open, the field station offers three rotating research requests. Track one in the logbook to reserve its fish in the basket and get directions between habitats. Extra catches can still stock exhibits. Bring the requested fish to the field station for its posted payment. The first delivery awards the Kelp Crest. Tracking is optional and can be canceled in the logbook.
 
 First-release saves retain their inventory, upgrades, customers, earnings and Sunbeam Star. The new inventory slots begin empty.
+
+## Pier crew
+
+Open **Logbook → Pier crew** to hire Cora for 32 coins or Jules for 64. Each hire is permanent. Cora banks the full till every eight seconds of play. A keeper standing at the till can still collect it first.
+
+On surfacing at either dock, Jules accepts fish outside the keeper's tracked research request. Jules wheels up to three of one species at a time from that dock to its tank. Visitors can buy the fish after the cart arrives. The crew page shows coins banked, fish queued and fish stocked. Turn off dock handoffs to carry the next catch yourself. Jules completes deliveries already accepted.
+
+Crew shifts advance on the simulation clock, including while the keeper dives. The logbook pauses that clock. Hiring, queued catches and carts in transit survive a reload.

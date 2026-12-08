@@ -1,5 +1,7 @@
 import {
   SPECIES,
+  CREW,
+  hire,
   KELP_DOCK,
   BOARD,
   pierLimit,
@@ -88,7 +90,7 @@ function unlockSound() {
 }
 function message(e) {
   if (!e) return;
-  if (e.kind !== 'sale' || (g.zone === 'pier' && g.tick >= toastUntil)) {
+  if (!['sale', 'crew'].includes(e.kind) || (g.zone === 'pier' && g.tick >= toastUntil)) {
     setText('toast', e.text);
     toastUntil = g.tick + 52;
   }
@@ -118,9 +120,60 @@ function showLog() {
   resetControls();
   save();
   fillLog();
+  showPage(false);
   $('log').showModal();
 }
+function showPage(crew) {
+  $('overview').hidden = crew;
+  $('crew-page').hidden = !crew;
+  $('overview-tab').setAttribute('aria-pressed', String(!crew));
+  $('crew-tab').setAttribute('aria-pressed', String(crew));
+  setText('log-title', crew ? 'Meet the pier crew' : 'Your aquarium');
+  $('log').scrollTop = 0;
+}
+function fillCrew() {
+  const c = g.crew;
+  setText('funds', g.cash + ' coins');
+  for (const [role, profile] of Object.entries(CREW)) {
+    const button = $('hire-' + role);
+    button.hidden = c[role];
+    button.disabled = g.cash < profile.cost;
+    setText(button.id, 'Hire ' + profile.name + ' · ' + profile.cost + ' coins');
+    if (!c[role])
+      setText(
+        role + '-line',
+        g.cash < profile.cost ? profile.cost - g.cash + ' more coins to hire' : 'Ready to join',
+      );
+  }
+  if (c.cashier) setText('cashier-line', 'On shift · ' + c.banked + ' coins banked');
+  if (c.porter) {
+    const waiting = c.crates.reduce((n, crate) => n + sum(crate), 0),
+      j = c.trip;
+    const work = j
+      ? (g.tick < j.pickup ? 'Picking up' : 'Delivering') +
+        ' ' +
+        j.count +
+        ' ' +
+        SPECIES[j.type].name.toLowerCase()
+      : 'Waiting at the pier';
+    setText('porter-line', work + ' · ' + waiting + ' queued · ' + c.stocked + ' stocked');
+  }
+  $('handoff-row').hidden = !c.porter;
+  $('handoff').checked = c.autoUnload;
+}
+$('overview-tab').onclick = () => showPage(false);
+$('crew-tab').onclick = () => showPage(true);
+for (const role of Object.keys(CREW))
+  $('hire-' + role).onclick = () => {
+    message(hire(g, role));
+    fillLog();
+  };
+$('handoff').onchange = () => {
+  g.crew.autoUnload = $('handoff').checked;
+  save();
+};
 function fillLog() {
+  fillCrew();
   $('exhibits').replaceChildren(
     ...SPECIES.map((s, i) => {
       const row = document.createElement('div');

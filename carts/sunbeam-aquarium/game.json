@@ -2,7 +2,7 @@
   "format": 1,
   "name": "sunbeam-aquarium",
   "title": "Sunbeam Aquarium",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "console": "0.1",
   "description": "Dive for reef fish, stock glass exhibits, and turn a little seaside pier into a thriving aquarium.",
   "shelf": "Build",
@@ -29,7 +29,19 @@
       "lazy": true,
       "bytes": 340871,
       "sha256": "908c77b714cfa230f1473c3bc63320084d264b64e509115751455e7a5d23c53e"
+    },
+    {
+      "path": "assets/cora.webp",
+      "lazy": true,
+      "bytes": 14790,
+      "sha256": "ac34e97ee9e069a31ce3f054035dc4a5fb0055c9cd13e4270bf6a536b38d9596"
+    },
+    {
+      "path": "assets/jules.webp",
+      "lazy": true,
+      "bytes": 13158,
+      "sha256": "d4cb6ced487cee334c5442f99f466d9632e986da3f77808032350bcf7702cfdd"
     }
   ],
-  "contentVersion": "c39606dc9bf6e9495a833f9c6c500627389429c7cd7ba22f54495bbf736dd112"
+  "contentVersion": "1a1aec1c5af88654c9e7d66b09be4b3718adee97eeda013a05c2317c38e7e9f1"
 }

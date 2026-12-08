@@ -8,6 +8,7 @@ import {
   BOARD,
   star,
   fishList,
+  porterPosition,
   sum,
 } from '../../carts/sunbeam-aquarium/code.js';
 import { modelList } from './render.mjs';
@@ -132,11 +133,15 @@ function fish(m, x, y, z, type, a, k, t) {
     p.ball(-0.02, -0.08, side * 0.22, 0.29, 0.19, 0.13, col, side * 0.42, -0.3);
   }
 }
-function person(m, x, y, z, a, t, look, swim = false, bag = 0, move = true) {
+function person(m, x, y, z, a, t, look, swim = false, bag = 0, move = true, staff = null) {
   const p = parts(m, x, y, z, a, look === -1 ? 1 : 0.86);
   const hero = look === -1,
     skin = ['#bb7954', '#e1a478', '#885b47', '#f0bc8b', '#ba8761'][(look + 5) % 5];
-  const shirt = hero ? teal : ['#ed8a76', '#81abbf', '#bd9ec7', '#e9b851', '#79b399'][look % 5];
+  const shirt = staff
+    ? ivory
+    : hero
+      ? teal
+      : ['#ed8a76', '#81abbf', '#bd9ec7', '#e9b851', '#79b399'][look % 5];
   const stride = move ? sin(t * 8) * 0.18 : 0;
   p.ball(0, 0.79, 0, 0.62, 0.77, 0.58, shirt);
   for (const s of [-1, 1]) {
@@ -183,6 +188,24 @@ function person(m, x, y, z, a, t, look, swim = false, bag = 0, move = true) {
       0.6,
       ['#715141', '#483e36', '#885a41', '#61504b', '#875640'][look % 5],
     );
+  }
+  if (staff) {
+    const cashier = staff === 'cashier',
+      apron = cashier ? teal : '#5f83a2';
+    p.box(0.23, 0.76, 0, 0.13, 0.55, 0.44, apron);
+    for (const side of [-1, 1]) p.box(0.2, 1.03, side * 0.15, 0.12, 0.23, 0.085, apron);
+    if (cashier) {
+      p.ball(-0.22, 1.74, 0, 0.35, 0.36, 0.36, '#513829');
+      p.tube(0, 1.6, 0, 0.65, 0.1, 0.64, orange);
+      p.ball(0.2, 1.59, 0, 0.56, 0.068, 0.59, orange);
+      for (const side of [-1, 1]) {
+        p.ball(0.25, 1.45, side * 0.16, 0.092, 0.16, 0.15, gold);
+        p.ball(0.28, 1.45, side * 0.161, 0.088, 0.108, 0.108, '#70594b');
+      }
+    } else {
+      p.ball(-0.02, 1.67, 0, 0.65, 0.37, 0.63, teal);
+      p.tube(0, 1.59, 0, 0.65, 0.14, 0.64, '#438b7e');
+    }
   }
   if (!swim) for (const s of [-1, 1]) p.ball(0.235, 1.45, s * 0.158, 0.061, 0.08, 0.058, ink);
   if (!hero && bag) p.ball(0.13, 0.54, 0.46, 0.34, 0.4, 0.3, '#9ce1d2');
@@ -314,6 +337,43 @@ function booth(m) {
   }
   m.box(x + 0.39, 1.18, z, 0.5, 0.32, 0.37, teal);
 }
+function pierCrew(m, g, t) {
+  const c = g.crew;
+  if (c.cashier) {
+    shadow(m, -4.52, 0.071, 3.44, 0.72, 0.44);
+    person(m, -4.52, 0.075, 3.44, 1.87, t, 2, false, 0, false, 'cashier');
+  }
+  if (!c.porter) return;
+  for (const [d, dock] of [DOCK, KELP_DOCK].entries()) {
+    if (d === 1 && g.exhibits < 4) continue;
+    const volume = sum(c.crates[d]) + (c.trip?.dock === d && g.tick < c.trip.pickup ? c.trip.count : 0);
+    const x = dock.x - 0.85,
+      z = dock.z + 1.1;
+    for (let i = 0; i < Math.min(3, Math.ceil(volume / 3)); i++) {
+      const y = 0.29 + i * 0.34;
+      m.box(x, y, z, 0.74, 0.35, 0.53, wood);
+      m.box(x - 0.24, y, z, 0.08, 0.37, 0.55, ivory);
+      m.box(x + 0.24, y, z, 0.08, 0.37, 0.55, ivory);
+      m.box(x, y + 0.18, z, 0.57, 0.04, 0.4, '#7ecdb9');
+    }
+  }
+  const { x, z, angle, load } = porterPosition(g);
+  const laneZ = z + 0.56;
+  shadow(m, x, 0.073, laneZ, 0.85, 0.53);
+  person(m, x, 0.08, laneZ, angle, t, 0, false, 0, !!c.trip, 'porter');
+  const cart = parts(m, x, 0.08, laneZ, angle);
+  for (const side of [-1, 1]) {
+    for (const u of [0.55, 1.1]) cart.ball(u, 0.14, 0.27 * side, 0.25, 0.25, 0.11, ink);
+    cart.box(0.45, 0.6, 0.24 * side, 0.63, 0.059, 0.06, teal, 0, -0.26);
+  }
+  cart.box(0.83, 0.33, 0, 0.9, 0.15, 0.68, teal);
+  cart.box(0.83, 0.5, 0, 0.8, 0.24, 0.58, wood);
+  cart.box(0.83, 0.63, 0, 0.72, 0.045, 0.5, load ? '#83c9be' : '#907151');
+  for (let i = 0; i < load; i++) {
+    const u = 0.59 + i * 0.21;
+    fish(m, x + u * cos(angle), 0.77, laneZ + u * sin(angle), c.trip.type, angle + 1.4, 0.25, t + i);
+  }
+}
 function pier(m, g, t) {
   m.box(0, -0.62, 0, 90, 0.16, 90, '#59c9c4', 0, 0, 1, 1);
   m.box(0, -0.2, 0.1, 15.9, 0.38, 10.7, '#b37b59');
@@ -358,6 +418,7 @@ function pier(m, g, t) {
   }
   for (let i = 0; i < (east ? 5 : 3); i++) tank(m, i, g, t);
   booth(m);
+  pierCrew(m, g, t);
   for (let i = 0; i < Math.min(12, Math.ceil(g.till / 4)); i++)
     m.tube(-6.1 + (i % 3) * 0.18, 1.12 + Math.floor(i / 3) * 0.07, 3.98, 0.23, 0.075, 0.23, gold);
   for (const x of [-2.6, 1.7]) {

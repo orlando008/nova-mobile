@@ -9,6 +9,8 @@ import {
   fishList,
   fishAt,
   upgrade,
+  hire,
+  porterPosition,
   capacity,
   star,
   KELP_DOCK,
@@ -181,4 +183,109 @@ test('field orders reserve only the requested catch and pay once across a reload
   g.bag[2] = 1;
   assert.equal(guide(g).action, 'kelpDive');
   assert.equal(request(g).title, 'Camouflage survey');
+});
+
+test('a pre-crew aquarium retains its funds and each hire can be paid for only once', () => {
+  const old = createGame();
+  delete old.crew;
+  old.cash = 32;
+  old.till = 19;
+  const g = loadGame(old);
+  assert.equal(hire(g, 'porter'), null);
+  assert.equal(g.cash, 32);
+  assert.equal(hire(g, 'cashier').kind, 'open');
+  assert.equal(g.cash, 0);
+  assert.equal(g.till, 19);
+  g.cash = 96;
+  assert.equal(hire(g, 'cashier'), null);
+  assert.equal(g.cash, 96);
+  assert.equal(hire(g, 'porter').kind, 'open');
+  assert.equal(g.cash, 32);
+  assert.deepEqual(loadGame(JSON.parse(JSON.stringify(g))).crew, g.crew);
+});
+
+test('the cashier and keeper cannot bank the same coins even on a shared collection tick', () => {
+  const g = createGame();
+  g.cash = 32;
+  hire(g, 'cashier');
+  g.till = 40;
+  g.zone = 'reef';
+  g.x = 7;
+  for (let i = 0; i < 239; i++) step(g);
+  assert.equal(g.cash, 0);
+  assert.equal(g.till, 40);
+  step(g);
+  assert.equal(g.cash, 40);
+  assert.equal(g.till, 0);
+  assert.equal(g.crew.banked, 40);
+  g.zone = 'pier';
+  Object.assign(g, TILL);
+  g.tick = 479;
+  g.till = 16;
+  step(g);
+  assert.equal(g.cash, 56);
+  assert.equal(g.crew.banked, 40);
+  assert.equal(g.till, 0);
+});
+
+test('deckhand reserves tracked fish and resumes the exact delivery from a saved cart', () => {
+  const g = createGame();
+  Object.assign(g, {
+    zone: 'kelp',
+    exhibits: 5,
+    basket: 3,
+    bag: [0, 0, 0, 5, 2],
+    tracking: true,
+    cash: 64,
+    sold: [3, 3, 3, 0, 0],
+    ...ROPE,
+  });
+  hire(g, 'porter');
+  interact(g);
+  assert.deepEqual(g.bag, [0, 0, 0, 1, 1]);
+  assert.equal(ready(g), true);
+  assert.deepEqual(g.crew.crates[1], [0, 0, 0, 4, 1]);
+  step(g);
+  assert.equal(g.crew.trip.dock, 1);
+  assert.equal(g.crew.trip.count, 3);
+  g.crew.autoUnload = false;
+  while (g.tick <= g.crew.trip.pickup) step(g);
+  assert.equal(porterPosition(g).load, 3);
+  const restored = loadGame(JSON.parse(JSON.stringify(g)));
+  assert.deepEqual(porterPosition(restored), porterPosition(g));
+  for (let i = 0; i < 950; i++) {
+    step(g);
+    step(restored);
+  }
+  assert.deepEqual(g, restored);
+  assert.equal(g.crew.stocked, 5);
+  assert.equal(g.crew.trip, null);
+  assert.equal(g.stock[3] + g.sold[3], 4);
+  assert.equal(g.stock[4] + g.sold[4], 1);
+  g.zone = 'reef';
+  Object.assign(g, ROPE);
+  g.bag[0] = 2;
+  interact(g);
+  assert.equal(g.bag[0], 2);
+  assert.equal(g.crew.crates[0][0], 0);
+});
+
+test('a west dock catch makes its way to visitors and the wallet during the next dive', () => {
+  const g = createGame();
+  g.cash = 96;
+  hire(g, 'cashier');
+  hire(g, 'porter');
+  Object.assign(g, { zone: 'reef', ...ROPE });
+  g.bag[0] = 4;
+  interact(g);
+  assert.equal(g.bag[0], 0);
+  assert.equal(g.crew.crates[0][0], 4);
+  interact(g);
+  assert.equal(g.zone, 'reef');
+  for (let i = 0; i < 1300; i++) step(g);
+  assert.equal(g.crew.stocked, 4);
+  assert.equal(g.sold[0], 4);
+  assert.equal(g.cash, 32);
+  assert.equal(g.till, 0);
+  assert.equal(g.crew.banked, 32);
 });

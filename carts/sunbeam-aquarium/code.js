@@ -31,6 +31,140 @@ export const ready = (g) => request(g).counts.every((n, i) => g.bag[i] >= n);
 function spareCatch(g, i) {
   return Math.max(0, g.bag[i] - (g.tracking ? request(g).counts[i] : 0));
 }
+export const CREW = {
+  cashier: { name: 'Cora', role: 'Cashier', cost: 32 },
+  porter: { name: 'Jules', role: 'Deckhand', cost: 64 },
+};
+const docks = [DOCK, KELP_DOCK];
+const handcartSpeed = 2.75;
+function emptyCrew() {
+  return {
+    cashier: false,
+    porter: false,
+    autoUnload: true,
+    banked: 0,
+    stocked: 0,
+    nextBank: 0,
+    crates: docks.map(() => SPECIES.map(() => 0)),
+    rest: { ...DOCK },
+    trip: null,
+    nextCrate: 0,
+  };
+}
+export function hire(g, role) {
+  const worker = CREW[role];
+  if (!worker || !Object.hasOwn(CREW, role) || g.crew[role] || g.cash < worker.cost) return null;
+  g.cash -= worker.cost;
+  g.crew[role] = true;
+  if (role === 'cashier') g.crew.nextBank = g.tick + 240;
+  return { kind: 'open', text: worker.name + ' joined the crew!' };
+}
+function restoreCrew(saved, g) {
+  const c = emptyCrew();
+  if (!saved) return c;
+  const whole = (n, max = 1e12) => Number.isSafeInteger(n) && n >= 0 && n <= max;
+  const point = (p) =>
+    p && Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) <= 17 && Math.abs(p.z) <= 5;
+  c.cashier = saved.cashier === true;
+  c.porter = saved.porter === true;
+  c.autoUnload = saved.autoUnload !== false;
+  for (const key of ['banked', 'stocked', 'nextBank', 'nextCrate'])
+    if (whole(saved[key])) c[key] = saved[key];
+  if (!c.porter) return c;
+  if (Array.isArray(saved.crates) && saved.crates.length === 2) {
+    for (let d = 0; d < 2; d++)
+      if (Array.isArray(saved.crates[d]))
+        c.crates[d] = SPECIES.map((_, i) =>
+          i < g.exhibits && whole(saved.crates[d][i]) ? saved.crates[d][i] : 0,
+        );
+  }
+  if (point(saved.rest)) c.rest = { ...saved.rest };
+  const j = saved.trip;
+  if (
+    j &&
+    whole(j.dock, 1) &&
+    whole(j.type, g.exhibits - 1) &&
+    whole(j.count, 3) &&
+    j.count > 0 &&
+    whole(j.start) &&
+    j.start <= g.tick &&
+    whole(j.pickup) &&
+    j.start < j.pickup &&
+    whole(j.end) &&
+    j.pickup < j.end &&
+    g.tick < j.end
+  )
+    c.trip = { ...j };
+  return c;
+}
+function queueCatch(g, dock) {
+  if (!g.crew.porter || !g.crew.autoUnload) return 0;
+  let total = 0;
+  for (let i = 0; i < g.exhibits; i++) {
+    const n = spareCatch(g, i);
+    g.crew.crates[dock][i] += n;
+    g.bag[i] -= n;
+    total += n;
+  }
+  return total;
+}
+function dispatch(g) {
+  const c = g.crew,
+    slots = SPECIES.length * 2;
+  for (let n = 0; n < slots; n++) {
+    const slot = (c.nextCrate + n) % slots,
+      dock = Math.floor(slot / SPECIES.length),
+      type = slot % SPECIES.length;
+    const count = Math.min(3, c.crates[dock][type]);
+    if (!count) continue;
+    const travel = (from, to) => Math.max(1, Math.ceil(dist(from, to) / (handcartSpeed * DT)));
+    const pickup = g.tick + travel(c.rest, docks[dock]);
+    c.trip = { dock, type, count, start: g.tick, pickup, end: pickup + travel(docks[dock], TANKS[type]) };
+    c.crates[dock][type] -= count;
+    c.nextCrate = (slot + 1) % slots;
+    break;
+  }
+}
+export function porterPosition(g) {
+  const c = g.crew,
+    j = c.trip;
+  if (!j) return { ...c.rest, angle: 0.55, load: 0 };
+  const carrying = g.tick >= j.pickup;
+  const from = carrying ? docks[j.dock] : c.rest,
+    to = carrying ? TANKS[j.type] : docks[j.dock];
+  const progress = carrying
+    ? (g.tick - j.pickup) / (j.end - j.pickup)
+    : (g.tick - j.start) / (j.pickup - j.start);
+  return {
+    x: from.x + (to.x - from.x) * progress,
+    z: from.z + (to.z - from.z) * progress,
+    angle: Math.atan2(to.z - from.z, to.x - from.x),
+    load: carrying ? j.count : 0,
+  };
+}
+function workShift(g, events) {
+  const c = g.crew;
+  if (c.cashier && g.tick >= c.nextBank) {
+    c.nextBank = g.tick + 240;
+    if (g.till) {
+      const amount = g.till;
+      g.cash += amount;
+      c.banked += amount;
+      g.till = 0;
+      events.push({ kind: 'crew', text: 'Cora banked ' + amount + ' coins' });
+    }
+  }
+  if (!c.porter) return;
+  const j = c.trip;
+  if (j && g.tick >= j.end) {
+    g.stock[j.type] += j.count;
+    c.stocked += j.count;
+    c.rest = { ...TANKS[j.type] };
+    c.trip = null;
+    events.push({ kind: 'crew', text: 'Jules stocked ' + j.count + ' · ' + SPECIES[j.type].name });
+  }
+  if (!c.trip) dispatch(g);
+}
 function diveTarget(kelp) {
   return kelp
     ? { label: 'Dive in Kelp Forest', ...KELP_DOCK, action: 'kelpDive' }
@@ -39,6 +173,7 @@ function diveTarget(kelp) {
 export function createGame() {
   return {
     version: 2,
+    crew: emptyCrew(),
     orders: 0,
     tracking: false,
     tick: 0,
@@ -114,6 +249,7 @@ export function loadGame(value) {
   return {
     ...createGame(),
     ...value,
+    crew: restoreCrew(value.crew, value),
     visitor: validVisitor ? { ...v } : null,
     angle: Number.isFinite(value.angle) ? value.angle : 0,
     nextGuest: num(value.nextGuest, 1e12) ? value.nextGuest : value.tick,
@@ -162,7 +298,15 @@ export function guide(g) {
     if ((g.tracking && !localNeeds) || sum(g.bag) >= capacity(g))
       return { label: 'Surface with your catch', ...ROPE, action: 'surface' };
     const school = fishList(g).filter((f) => !g.tracking || needs[f.type] > 0);
-    const totals = g.sold.map((n, i) => n + g.stock[i] + g.bag[i]);
+    const totals = g.sold.map(
+      (n, i) =>
+        n +
+        g.stock[i] +
+        g.bag[i] +
+        g.crew.crates[0][i] +
+        g.crew.crates[1][i] +
+        (g.crew.trip?.type === i ? g.crew.trip.count : 0),
+    );
     const least = Math.min(...school.map((f) => totals[f.type]));
     const f = closest(
       g,
@@ -175,7 +319,7 @@ export function guide(g) {
   const loaded = g.bag.findIndex((n, i) => spareCatch(g, i) > 0);
   if (loaded !== -1)
     return { label: 'Stock ' + SPECIES[loaded].exhibit, ...TANKS[loaded], action: 'stock' };
-  if (g.till) return { label: 'Collect ' + g.till + ' coins', ...TILL, action: 'till' };
+  if (g.till && !g.crew.cashier) return { label: 'Collect ' + g.till + ' coins', ...TILL, action: 'till' };
   if (canBuild(g) && g.cash >= SPECIES[g.exhibits].cost)
     return { label: 'Open ' + SPECIES[g.exhibits].exhibit, ...TANKS[g.exhibits], action: 'build' };
   return diveTarget(g.tracking ? needs.findIndex((n) => n > 0) >= 3 : g.exhibits >= 4);
@@ -211,11 +355,20 @@ export function interact(g, kind = action(g)) {
   }
   const down = kind !== 'surface',
     kelp = kind === 'kelpDive' || g.zone === 'kelp';
+  const unloaded = down ? 0 : queueCatch(g, kelp ? 1 : 0);
   g.zone = down ? (kelp ? 'kelp' : 'reef') : 'pier';
   Object.assign(g, down ? ROPE : kelp ? KELP_DOCK : DOCK, { focus: -1, hold: 0, moving: false });
   return {
     kind: 'travel',
-    text: down ? (kelp ? 'Kelp Forest' : 'Coral shallows') : kelp ? 'East Pier' : 'Back on the pier',
+    text: unloaded
+      ? 'Left ' + unloaded + ' fish with Jules'
+      : down
+        ? kelp
+          ? 'Kelp Forest'
+          : 'Coral shallows'
+        : kelp
+          ? 'East Pier'
+          : 'Back on the pier',
   };
 }
 export function upgrade(g) {
@@ -299,5 +452,6 @@ export function step(g, input = {}) {
       g.nextGuest = g.tick + 8;
     }
   }
+  workShift(g, events);
   return events;
 }

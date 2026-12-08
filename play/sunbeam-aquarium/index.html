@@ -22,9 +22,22 @@
  <div class="controls"><div id="stick" aria-label="Movement joystick"><div class="axes">✣</div><div id="nub"></div></div>
  <div class="actions"><button class="primary" id="act">Dive in ↓</button><small id="steer">Drag to move · tap a destination</small></div></div></div>
 </section>
-<dialog id="log"><div class="logtop"><small>Keeper’s logbook</small><button id="close" aria-label="Close logbook">×</button></div><h2>Your aquarium</h2>
+<dialog id="log"><div class="logtop"><small>Keeper’s logbook</small><button id="close" aria-label="Close logbook">×</button></div><h2 id="log-title">Your aquarium</h2>
+ <nav class="log-tabs" aria-label="Logbook pages"><button id="overview-tab" aria-pressed="true">Aquarium</button><button id="crew-tab" aria-pressed="false">Pier crew</button></nav>
+ <div id="overview">
  <div id="exhibits"></div><div id="star"></div><div id="sail" class="minor" hidden><button id="west-dock">Coral Shallows ↓</button><button id="east-dock">Kelp Forest ↓</button></div>
  <section id="field" hidden><small>Field station request</small><h3 id="request-name"></h3><p id="request-list"></p><p id="reward"></p><button id="track">Track this request</button></section>
  <button id="upgrade" class="primary"></button>
+ </div>
+ <section id="crew-page" aria-label="Pier crew" hidden>
+ <div class="crew-balance">Hiring funds <b id="funds"></b></div>
+ <article class="crew-card"><img src="../../carts/sunbeam-aquarium/assets/cora.webp" alt="" width="96" height="96">
+ <div><small>Cashier</small><h3>Cora</h3><p>Banks the till every eight seconds while the aquarium is running.</p></div>
+ <p class="crew-line" id="cashier-line"></p><button id="hire-cashier" class="primary"></button></article>
+ <article class="crew-card"><img src="../../carts/sunbeam-aquarium/assets/jules.webp" alt="" width="96" height="96">
+ <div><small>Deckhand</small><h3>Jules</h3><p>Meets your catch at either dock and wheels it to the right exhibits.</p></div>
+ <p class="crew-line" id="porter-line"></p><button id="hire-porter" class="primary"></button>
+ <label id="handoff-row" hidden><input type="checkbox" id="handoff"> Hand off fish when I surface</label></article>
+ </section>
  <div class="minor"><button id="sound"></button><button id="home">Title screen</button></div></dialog>
 </main><script type="module" src="./app.mjs"></script></body></html>
