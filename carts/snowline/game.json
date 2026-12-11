@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "name": "snowline",
+  "title": "Snowline",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Carve through alpine gates, launch off kickers, and race your best run from first light to the northern lights.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 137552,
+      "sha256": "e65fdb8b2cd8e0611c440fab6031ca6bbe50f739a837459eb6c96c8f33bd17f2"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 338525,
+      "sha256": "b7445bdb800c065a5903c3e339ae4c347ada3ff2fd6c3edba03b9615311bb2f3"
+    },
+    {
+      "path": "assets/ranges.webp",
+      "lazy": true,
+      "bytes": 432648,
+      "sha256": "f1ffb39be180d87feba31d00d75be48007f1e6abed2207d2d39ab5a14e4f89cc"
+    },
+    {
+      "path": "assets/start.webp",
+      "lazy": true,
+      "bytes": 245652,
+      "sha256": "906aecb00cd8814ee2aeebc942e20a6d98c9fb310b06c2699445416183263264"
+    }
+  ],
+  "contentVersion": "6ff192de35dcf852a2679342fe0bd5b8939a8baa03cdfcb7f4a36c68da5a0000"
+}
