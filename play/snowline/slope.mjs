@@ -108,82 +108,99 @@ function gate(c, width, index, lit) {
     c.restore();
   }
 }
-function rider(c, t, lean, air, spin, fall, ghost) {
+// The deck, bindings and joints share a local frame. Forward points toward the nose.
+const depth = 0.66;
+function board(c, yaw) {
+  c.save();
+  c.scale(1, depth);
+  c.rotate(yaw);
+  c.beginPath();
+  c.moveTo(-10, -40);
+  c.bezierCurveTo(-10, -56, 10, -56, 10, -40);
+  c.quadraticCurveTo(7, 0, 10, 40);
+  c.bezierCurveTo(10, 55, -10, 55, -10, 40);
+  c.quadraticCurveTo(-7, 0, -10, -40);
+  c.fillStyle = '#2b6896';
+  c.fill();
+  c.strokeStyle = navy;
+  c.lineWidth = 3;
+  c.stroke();
+  c.clip();
+  c.fillStyle = '#72c6df';
+  c.fillRect(-10, -52, 4, 104);
+  for (const s of [-1, 1]) {
+    polygon(c, orange, -10, s * 32, 10, s * 39, 10, s * 52, -10, s * 52);
+    polygon(c, cream, -10, s * 27, 10, s * 34, 10, s * 38, -10, s * 31);
+  }
+  c.restore();
+}
+function rider(c, t, yaw, lean, air, spin, fall, ghost) {
   c.save();
   if (ghost) c.globalAlpha = 0.35;
-  const turn = spin ? 1 - spin / spinTicks : 0;
-  const face = Math.cos(turn * 2 * pi);
-  c.rotate(fall ? Math.sin((fall * pi) / 43) * 1.39 : lean * 0.085 + air * 0.08);
-  c.scale(0.54 + 0.46 * Math.abs(face), 1);
-  c.save();
-  c.rotate(-0.1 + lean * 0.24 + air * 0.18);
-  c.lineCap = 'round';
-  stroke(c, navy, 12, -40, -4, -29, 0, 33, 0, 44, -6);
-  stroke(c, '#29618b', 5, -41, -6, -28, -2, 31, -2, 44, -8);
-  stroke(c, orange, 7, 31, -2, 44, -8);
-  c.restore();
-  const bend = air * 12 + Math.abs(lean) * 6 + Math.sin(t * 12) * 0.7;
-  const hip = lean * 12,
-    shoulder = lean * 20;
-  const waist = -35 + bend;
+  if (fall) c.rotate(Math.sin((fall * pi) / 43) * 1.39);
+  const rotation = yaw + (spin ? (1 - spin / spinTicks) * 2 * pi : 0);
+  const sin = Math.sin(rotation), cos = Math.cos(rotation);
+  const joint = (across, forward, up) => [
+    across * cos + forward * sin + lean * up * 0.32,
+    depth * (across * sin - forward * cos) - up,
+  ];
+  const crouch = air * 10 + Math.abs(lean) * 5 + Math.sin(t * 12) * 0.7;
+  const waist = 32 - crouch;
+  const [hx, hy] = joint(-7, 0, waist);
+  const [sx, sy] = joint(0, 5, waist + 26 - air * 4);
   c.lineJoin = 'round';
   c.lineCap = 'round';
-  for (const s of [-1, 1]) {
-    const boot = s * 19,
-      knee = hip * 0.35 + s * 19 + 4;
-    stroke(c, navy, 14, hip + s * 6, waist, knee, waist * 0.6, boot, -7 + lean * s * 4);
-    stroke(c, '#214b71', 6, hip + s * 6 - 2, waist, knee - 2, waist * 0.6, boot - 2, -10 + lean * s * 4);
-    stroke(c, cream, 4, boot - 4, -8 + lean * s * 4, boot + 4, -8 + lean * s * 4);
+  board(c, rotation);
+  // Far leg first. Boots stay across the board while the knees flex toward the toes.
+  const far = cos >= 0 ? 1 : -1;
+  for (const s of [far, -far]) {
+    const hip = joint(-7, s * 6, waist);
+    const knee = joint(8 + s * 3 + crouch * 0.45, s * 16, waist * 0.61);
+    const ankle = joint(-2, s * 18, 6);
+    stroke(c, navy, 14, ...hip, ...knee, ...ankle);
+    stroke(c, s === far ? '#1c4162' : '#2a5478', 7, ...hip, ...knee, ...ankle);
+    stroke(c, navy, 9, ...joint(-6, s * 17, 4), ...joint(8, s * 21, 4));
+    stroke(c, cream, 3.5, ...joint(-5, s * 17, 7), ...joint(3, s * 19, 7));
   }
-  const y = waist - 31;
-  for (const s of [-1, 1]) {
-    const end = shoulder + s * (37 - air * 12),
-      ey = y + 13 - lean * s * 15 + Math.sin(t * 5 + s) * 1.6 + air * 9;
-    stroke(c, '#bd301d', 13, shoulder + s * 11, y + 4, shoulder + s * 24, y + 7 - lean * s * 7, end, ey);
-    stroke(c, orange, 9, shoulder + s * 11, y + 2, shoulder + s * 24, y + 5 - lean * s * 7, end, ey - 2);
-    stroke(c, navy, 10, end, ey, end + s * 5, ey + 3);
+  // Open the shoulders toward the descent, trailing one arm behind the hips.
+  function arm(s) {
+    const reach = 1 - air * 0.38;
+    const h = waist + 25 - air * 4;
+    const top = joint(-s * 9, 5 + s * 6, h);
+    const elbow = joint(-s * 24 * reach, 5 + s * 14 * reach, h - 11 - s * lean * 8);
+    const hand = joint(
+      (s > 0 ? -33 : 30) * reach,
+      4 + s * 27 * reach,
+      h - 19 - s * lean * 11 + Math.sin(t * 5 + s),
+    );
+    stroke(c, '#b82d1c', 13, ...top, ...elbow, ...hand);
+    stroke(c, orange, 9, top[0], top[1] - 2, elbow[0], elbow[1] - 2, hand[0], hand[1] - 2);
+    oval(c, navy, ...hand, 6, 6.5);
   }
-  polygon(
-    c,
-    '#c5331c',
-    hip - 17,
-    waist + 4,
-    shoulder - 17,
-    y + 5,
-    shoulder - 9,
-    y - 4,
-    shoulder + 13,
-    y - 3,
-    shoulder + 18,
-    y + 8,
-    hip + 16,
-    waist + 3,
-  );
-  polygon(
-    c,
-    orange,
-    hip - 13,
-    waist,
-    shoulder - 17,
-    y + 5,
-    shoulder - 9,
-    y - 4,
-    shoulder + 12,
-    y - 3,
-    shoulder + 15,
-    y + 6,
-    hip + 10,
-    waist - 2,
-  );
-  stroke(c, cream, 5, shoulder - 14, y + 9, (hip + shoulder) / 2, y + 18, shoulder + 14, y + 9);
-  oval(c, '#b42c18', shoulder, y, 14, 7);
-  oval(c, '#ff6b29', shoulder - 1, y - 3, 13, 6);
-  const head = shoulder + 3;
-  oval(c, navy, head, y - 14, 12.5, 12.5);
-  oval(c, '#285577', head - 3, y - 18, 8, 6, -0.28);
-  stroke(c, '#456b85', 2.5, head - 11, y - 13, head + 10, y - 16);
-  oval(c, gold, head + (face < 0 ? 0 : 8), y - 13, face < 0 ? 11 : 5, 5, -0.18);
-  stroke(c, cream, 1.6, head + 5, y - 14, head + 8, y - 17);
+  const back = Math.cos(rotation + 0.65);
+  const frontArm = Math.cos(rotation - 0.78) > 0 ? -1 : 1;
+  arm(-frontArm);
+  const width = 12 + 5 * Math.abs(back);
+  polygon(c, '#ba301d', hx - 14, hy + 5, sx - width, sy + 5, sx - 9, sy - 5,
+    sx + 10, sy - 4, sx + width, sy + 4, hx + 14, hy + 5);
+  polygon(c, orange, hx - 12, hy, sx - width, sy + 5, sx - 9, sy - 5,
+    sx + 10, sy - 4, sx + width - 2, sy + 5, hx + 9, hy);
+  if (back > 0) {
+    stroke(c, cream, 4.5, sx - width + 3, sy + 8, (hx + sx) / 2, sy + 16, sx + width - 3, sy + 8);
+  } else {
+    stroke(c, '#be331b', 3, sx, sy, hx, hy + 1);
+  }
+  arm(frontArm);
+  oval(c, '#b42c18', sx, sy, 13, 7);
+  oval(c, '#ff742d', sx - 1, sy - 3, 12, 6);
+  const [x, y] = joint(3, 8, waist + 39 - air * 4);
+  oval(c, navy, x, y, 12.5, 12.5);
+  oval(c, '#285577', x - 3, y - 4, 8, 6, -0.28);
+  stroke(c, '#527796', 2.5, x - 11, y + 1, x + 11, y + 1);
+  const look = rotation + 0.36;
+  const lens = x + 8.5 * Math.sin(look);
+  oval(c, gold, lens, y + 1, 4 + Math.max(0, -Math.cos(look)) ** 2 * 6, 5, -0.18);
+  stroke(c, cream, 1.6, lens - 2, y, lens + 1, y - 3);
   c.restore();
 }
 export function drawScene(canvas, atlas, g, ghost, clock) {
@@ -212,6 +229,11 @@ export function drawScene(canvas, atlas, g, ghost, clock) {
       y: horizon + (base - horizon) * q,
       k: scale * q,
     };
+  }
+  // Match the projected line of travel, including bends and camera perspective.
+  function heading(d, x, drift) {
+    const a = project(d, x), b = project(d + 1, x + drift);
+    return Math.atan2(depth * (b.x - a.x), a.y - b.y);
   }
   const sh = atlas.naturalHeight / 3,
     skyH = horizon + h * 0.054,
@@ -272,7 +294,9 @@ export function drawScene(canvas, atlas, g, ghost, clock) {
     c.save();
     c.translate(a.x, a.y - other.h * a.k);
     c.scale(a.k / 21, a.k / 21);
-    rider(c, clock, 0, other.h / 4, 0, 0, true);
+    const next = ghostAt(ghost, g.tick + 1);
+    const drift = next && next.d > other.d ? (next.x - other.x) / (next.d - other.d) : 0;
+    rider(c, clock, heading(other.d, other.x, drift), 0, other.h / 4, 0, 0, true);
     c.restore();
   }
   for (let i = g.objects.length - 1; i >= 0; i--) {
@@ -319,7 +343,7 @@ export function drawScene(canvas, atlas, g, ghost, clock) {
   if (!ghostDrawn) paintGhost();
   const player = project(g.d, g.x),
     alt = height(g);
-  // Two fading tracks follow the actual line of the board.
+  const yaw = heading(g.d, g.x, g.vx / g.speed);
   const recent = g.track.slice(-5);
   for (let j = 1; j < recent.length; j++) {
     const u = recent[j - 1],
@@ -329,11 +353,14 @@ export function drawScene(canvas, atlas, g, ghost, clock) {
       a = project(v[0] / 10, v[1] / 100);
     stroke(c, p[2] + 'b0', a.k * 0.28, a.x, a.y, b.x, b.y);
   }
-  oval(c, p[2] + 'bc', player.x + 4, base, scale * 2, scale * 0.38, 0.08);
+  const tailX = -Math.sin(yaw) * scale * 2;
+  const tailY = Math.cos(yaw) * depth * scale * 2;
+  oval(c, p[2] + 'bc', player.x + 3, base, Math.hypot(tailX, tailY) * 1.23,
+    scale * 0.59, Math.atan2(tailY, tailX));
   c.save();
   c.translate(player.x, base - alt * scale);
   c.scale(scale / 21, scale / 21);
-  rider(c, clock, lean, alt / 4, g.spin, g.stun, false);
+  rider(c, clock, yaw, lean, alt / 4, g.spin, g.stun, false);
   c.restore();
   if (!alt) {
     for (let j = 0; j < 28 + Math.abs(lean) * 35; j++) {
@@ -342,8 +369,8 @@ export function drawScene(canvas, atlas, g, ghost, clock) {
       oval(
         c,
         '#ffffffbe',
-        player.x + dx * scale,
-        base + (t * t * 2.6 - Math.sin(j * 2.3) * t) * scale,
+        player.x + tailX + dx * scale,
+        base + tailY + (t * t * 2.6 - Math.sin(j * 2.3) * t) * scale,
         0.45 + t * 2,
         0.6 + 1.6 * t,
       );
