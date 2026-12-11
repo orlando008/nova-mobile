@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snowline</title>
+<meta name="theme-color" content="#102b46">
+<meta property="og:title" content="Snowline">
+<meta property="og:description" content="Carve through alpine gates, launch off kickers, and race your best run from first light to the northern lights.">
+<meta property="og:image" content="../../carts/snowline/assets/poster.png">
+<link rel="icon" href="../../carts/snowline/assets/icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<section id="lodge">
+ <div class="art">
+ <nav><a href="../../">‹ &nbsp; Library</a><button id="sound">Sound on</button></nav>
+ <div class="logo"><div class="kicker">Alpine snowboard club</div><h1>Snowline</h1></div>
+ </div>
+ <div class="paper">
+ <div class="heading"><h2>Choose your run</h2><button id="help">How to ride</button></div>
+ <div id="courses"></div>
+ <button id="start" class="go">Ride Pine Basin <span>→</span></button>
+ <p id="notice" role="status"></p>
+ </div>
+</section>
+<section id="race" hidden>
+ <div class="view"><canvas id="view" aria-label="Snowboard course"></canvas>
+ <div class="hud">
+ <div><small id="name"></small><strong id="time">0:00.00</strong></div>
+ <div><small>Gates</small><strong id="gates"></strong></div>
+ <button aria-label="Pause" id="pause">Ⅱ</button>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ <div id="count" hidden></div>
+ <div id="call" hidden></div>
+ <div id="speed"></div><div id="left"></div>
+ <div id="air" hidden><span id="air-label"></span><div><i></i></div></div>
+ </div>
+ <footer><div id="pad"><div id="thumb"></div><span>‹</span><b>Drag to carve</b><span>›</span></div>
+ <button id="jump">Jump</button></footer>
+</section>
+<dialog id="panel">
+ <div class="stripe"></div>
+ <div class="inside">
+ <small id="eyebrow"></small><h2 id="title"></h2>
+ <div id="tips" hidden>
+ <p><b>Carve</b> by dragging left or right on the snow or steering pad. Release to ride straight.</p>
+ <p><b>Split the flags.</b> Each missed gate costs 1.50 seconds. Stay inside the blue edges to keep your speed.</p>
+ <p><b>Jump</b> over rocks and steer around trees. Striped ramps launch you automatically.</p>
+ <p><b>Tap Spin</b> in the air while the meter is green. Each full turn saves 0.55 seconds. Finish rotating before touchdown or you’ll wipe out.</p>
+ <p class="fine">Keyboard · ← → or A / D to carve, Space to jump or spin, Esc to pause.</p>
+ </div>
+ <div id="results" hidden>
+ <div id="score"></div><p id="record"></p>
+ <dl id="summary"></dl>
+ </div>
+ <div id="options" hidden><button id="audio"></button><button id="ghost"></button></div>
+ <button id="primary" class="go"></button>
+ <button class="secondary" id="retry">Restart run</button>
+ <button class="secondary" id="return">Choose a run</button>
+ </div>
+</dialog>
+</main><script type="module" src="./game.mjs"></script></body></html>
