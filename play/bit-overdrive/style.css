@@ -667,3 +667,39 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* Garage lighting and polished panels shared by the menu screens. */
+dialog {
+  background:
+    radial-gradient(ellipse at 85% -15%, #7841bd99, transparent 52%),
+    radial-gradient(ellipse at 0 0, #007ab855, transparent 46%),
+    linear-gradient(165deg, #19235a, #100e30 72%);
+  border: 1px solid #90caff99;
+  box-shadow: inset 0 2px #d9f9ff40, 0 6px #080727, 0 22px 60px #04061bbb;
+}
+dialog::backdrop {
+  background: #060625ac;
+  backdrop-filter: blur(6px);
+}
+#title {
+  color: #fff;
+  text-shadow: 0 3px #5732bd, 0 0 19px #56cdff70;
+}
+#details .upgrade {
+  border-radius: 16px;
+  box-shadow: inset 0 2px #ffffff24, 0 4px #090922;
+  background: linear-gradient(110deg, #254f8e, #282052);
+}
+#details .upgrade span {
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: linear-gradient(#fff797, #ffad23);
+  box-shadow: 0 3px #a94a12;
+  color: #361604;
+  text-shadow: none;
+}
+#details .upgrade:disabled span {
+  color: #ffde96;
+  background: #13152f;
+  box-shadow: inset 0 1px 3px #03061e;
+}
