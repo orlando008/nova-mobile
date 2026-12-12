@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Bit: Overdrive</title>
+    <meta property="og:title" content="Bit: Overdrive" />
+    <meta
+      property="og:description" content="Race five worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby."
+    />
+    <meta property="og:image" content="../../carts/bit-overdrive/assets/poster.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="../../carts/bit-overdrive/assets/icon.png" />
+  </head>
+  <body>
+    <main>
+      <section id="home">
+        <nav><a href="../../">‹ Library</a><button id="music">Music on</button><button id="sound">SFX on</button><b id="bank"></b></nav>
+        <h1>BIT<span>OVERDRIVE</span></h1>
+        <div id="stage">
+          <img id="hero" alt="" /><button id="prev" aria-label="Previous runner">‹</button
+          ><button id="next" aria-label="Next runner">›</button>
+        </div>
+        <footer>
+          <div id="modes"><button id="world"></button><button id="challenges">Challenges</button><button id="tour">★ World Tour</button></div><small id="best"></small>
+          <h2 id="name"></h2>
+          <div id="skill"></div>
+          <div id="crew"></div>
+          <div id="actions"><button class="go" id="trial" hidden>Free trial</button><button class="go" id="play"></button></div><button id="missions">Missions</button><button id="skins">✦ Skins</button><button id="shop">Upgrades</button><button id="help">Help</button>
+        </footer>
+      </section>
+      <section id="race" hidden>
+        <canvas></canvas>
+        <nav><b id="coins"></b><b id="meters"></b><button id="pause" aria-label="Pause">II</button></nav>
+        <progress aria-label="Course progress" id="course" hidden></progress><div id="status"></div><div id="hint"></div>
+        <div id="scoreboard"><span id="styleScore"></span><span id="combo"></span><div id="meter"></div></div><div id="feat"></div><button id="boost">Overdrive</button>
+      </section>
+      <div id="loading" role="status" hidden>Loading course…</div>
+      <dialog>
+        <h2 id="title"></h2>
+        <p id="info"></p><div id="details"></div>
+        <button class="go" id="ok"></button><button id="back">Runner select</button>
+      </dialog>
+    </main>
+    <script type="module" src="game.mjs"></script>
+  </body>
+</html>

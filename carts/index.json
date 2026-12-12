@@ -1,6 +1,7 @@
 {
   "format": 1,
   "carts": [
+    { "name": "bit-overdrive", "path": "carts/bit-overdrive/" },
     { "name": "sunbeam-aquarium", "path": "carts/sunbeam-aquarium/" },
     { "name": "snowline", "path": "carts/snowline/" },
     { "name": "beat-maker", "path": "carts/beat-maker/" },
