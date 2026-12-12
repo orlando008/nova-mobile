@@ -150,7 +150,7 @@ function select(i) {
   const [name, cost, ability, color] = crew[id],
     owned = save.owned.includes(id);
   $('name').textContent = wearing(id) ? legends[id][0] : name;
-  $('name').style.color = wearing(id) ? legends[id][2] : color;
+  $('home').style.setProperty('--runner', wearing(id) ? legends[id][2] : color);
   $('hero').src = (wearing(id) ? portraits : sprites)[id].src;
   $('skill').textContent = ability;
   if (!owned) $('skill').textContent = ability + ' · ◆ ' + cost.toLocaleString();
@@ -193,6 +193,7 @@ function goals() {
   for (const [i, [label, target, amount]] of missionSet(progress.round).entries()) {
     const val = progress.values[i];
     const row = document.createElement('div');
+    row.className = 'mission';
     row.textContent = label + '  ' + val + ' / ' + target;
     const chip = document.createElement('span');
     chip.textContent = val === target ? '✓ Paid' : '◆ ' + amount;
@@ -216,6 +217,8 @@ $('world').onclick = () => {
   panel('Start world', 'Choose where to begin. Worlds change every 360 m.', 'Back', menu);
   worlds.forEach((name, i) => {
     const b = document.createElement('button');
+    b.className = 'destination';
+    b.setAttribute('aria-pressed', i === save.home);
     b.textContent = (i === save.home ? '✓  ' : '') + name;
     b.style.backgroundImage = 'linear-gradient(#06081d55,#06081dbb),url("' + sky[i].src + '")';
     b.onclick = () => {
@@ -539,6 +542,7 @@ function menu() {
 function panel(title, info, ok, fn) {
   musicFor(null);
   $('details').replaceChildren();
+  dialog.scrollTop = 0;
   paused = true;
   gesture = null;
   $('title').textContent = title;
@@ -558,9 +562,36 @@ dialog.oncancel = (e) => {
   if (g && !g.dead && !g.finished) resume();
   else menu();
 };
-const tips =
-  'Swipe left or right to change lanes. Swipe up to jump orange barriers and down to slide under purple gates. Dodge red walls and drones. Gold ramps launch automatically.\n\nThe blue shield saves one crash. The pink magnet draws tokens for at least 7 seconds. » gives 4 seconds of protected speed.\n\nCollect 20 tokens, then double tap or press Overdrive to burst through obstacles.\n\nTap or swipe diagonally upward in the air to trick. Land cleanly for 2 tokens. Dodge at the last instant for a near miss and 1 token. Link moves within 3.5 seconds for up to 5× points. Shield saves break the chain.\n\nKeyboard · Arrows, T for tricks, Space and Esc';
-$('help').onclick = () => panel('How to play', tips, 'Got it', menu);
+$('help').onclick = () => {
+  panel('How to play', '', 'Got it', menu);
+  const tips = [
+    [
+      'Swipe to steer',
+      'Move left or right to dodge walls and drones. Swipe up over orange barriers and down under purple gates. Gold ramps launch you automatically.',
+    ],
+    [
+      'Collect power-ups',
+      'A shield saves one crash. Magnets draw in tokens for at least 7 seconds. Speed boosts protect you for 4 seconds.',
+    ],
+    [
+      'Fire up Overdrive',
+      'Collect 20 tokens, then double tap or press Overdrive to burst through obstacles.',
+    ],
+    [
+      'Chain tricks',
+      'Tap or swipe diagonally up in midair. Land for 2 tokens or dodge at the last instant for 1. Link moves within 3.5 seconds for up to 5× points. Shield saves break the chain.',
+    ],
+    ['Keyboard', 'Arrows to move, T to trick, Space for Overdrive and Esc to pause.'],
+  ];
+  for (const [name, text] of tips) {
+    const tip = document.createElement('div'),
+      heading = document.createElement('strong');
+    tip.className = 'tip';
+    heading.textContent = name;
+    tip.append(heading, text);
+    $('details').append(tip);
+  }
+};
 function wardrobe() {
   const [name, trail, color] = legends[id];
   const owned = save.skins.includes(id),

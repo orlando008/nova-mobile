@@ -81,7 +81,7 @@ h1 span {
 }
 #stage {
   position: absolute;
-  inset: 24% 3% 37%;
+  inset: 22% 3% 43%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -155,7 +155,6 @@ h2 {
   color: white;
   box-shadow: none;
 }
-#help,
 #back {
   margin-top: 1cqh;
   background: none;
@@ -237,16 +236,7 @@ p {
   padding: 0.85cqh 5cqw;
   font-size: 1.9cqh;
 }
-#stage {
-  bottom: 41%;
-}
-#missions,
-#help {
-  padding: 1.1cqh 3.2cqw;
-  background: none;
-  border: none;
-  color: #bdf5ff;
-}
+
 #status {
   position: absolute;
   top: 10%;
@@ -419,23 +409,6 @@ dialog {
 }
 #details .stop em {
   font-size: 11px;
-}
-#shop {
-  color: #ffdf68;
-  padding: 1.1cqh 2cqw;
-  background: none;
-  border: 0;
-}
-#skins {
-  color: #ffed99;
-  padding: 0.85cqh 2cqw;
-  background: #39276d;
-  border-color: #ad70ff;
-}
-#missions,
-#shop,
-#help {
-  padding-inline: 2cqw;
 }
 .legend {
   display: grid;
@@ -836,4 +809,262 @@ dialog:has(.upgrade) #ok {
     margin: 1px 0;
     font-size: 11px;
   }
+}
+/* Runner select */
+#home nav > * {
+  background: linear-gradient(#24357b, #10133b);
+  box-shadow:
+    inset 0 1px #ffffff40,
+    0 3px #10103988;
+}
+#home #bank {
+  border-color: #ffcf4a;
+}
+h1 {
+  top: 9%;
+  font-size: 7.6cqh;
+  transform: rotate(-4deg);
+  -webkit-text-stroke: 5px #171044;
+}
+h1 span {
+  color: #4cffff;
+  text-shadow: 0 4px #1277cc;
+}
+#stage:before {
+  content: '';
+  position: absolute;
+  inset: auto 22% 1%;
+  height: 12%;
+  border-radius: 50%;
+  border: 2px solid var(--runner);
+  background: radial-gradient(ellipse, #081c56ad 42%, var(--runner) 66%, #130f55 68%);
+  box-shadow:
+    0 0 16px var(--runner),
+    0 5px #151450;
+}
+#stage button {
+  background: linear-gradient(#304191, #15143e);
+  border: 2px solid #ffffffba;
+  box-shadow: 0 4px #070f41;
+  padding: 0;
+  height: clamp(42px, 6cqh, 58px);
+  aspect-ratio: 1;
+  border-radius: 35%;
+}
+footer {
+  padding: 3cqh 4% max(1cqh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #141747fa 12%, #0c0f33 96%);
+}
+#modes button {
+  border-radius: 12px;
+  padding: 1.15cqh 1.8cqw;
+  box-shadow:
+    inset 0 1px #ffffff55,
+    0 3px #050420;
+}
+#modes {
+  margin-bottom: 1.2cqh;
+}
+#name {
+  color: var(--runner);
+  margin: 0.65cqh 0;
+  text-shadow:
+    0 3px #04042e,
+    0 0 16px color-mix(in srgb, var(--runner) 50%, transparent);
+}
+#crew {
+  margin: 1.3cqh auto;
+  gap: 3%;
+}
+#crew button,
+#details .swatches button {
+  overflow: hidden;
+  height: 8.3cqh;
+  background: linear-gradient(125deg, #394689, #1b1b48 70%);
+  box-shadow:
+    inset 0 2px #ffffff26,
+    0 4px #06041f;
+}
+#crew img,
+#details .swatches img {
+  transform: scale(1.38) translateY(10%);
+}
+#crew button[aria-pressed='true'] {
+  background: radial-gradient(ellipse at bottom, var(--runner), #171945);
+  border-color: var(--runner);
+  box-shadow: 0 0 11px color-mix(in srgb, var(--runner) 60%, transparent);
+}
+.go:not(:disabled) {
+  border-radius: 16px;
+  border: 1px solid #eaffff;
+  background:
+    linear-gradient(
+      110deg,
+      transparent 64%,
+      #ffffff42 64% 68%,
+      transparent 68% 70%,
+      #ffffff42 70% 72%,
+      transparent 72%
+    ),
+    linear-gradient(#a5ffff, #23ebfc 55%, #07c5f4);
+  box-shadow:
+    0 5px #08589d,
+    inset 0 2px #ffffff70,
+    0 8px 16px #05042166;
+}
+#dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.8cqw;
+  margin-top: 2cqh;
+}
+#dock button {
+  height: clamp(42px, 7.1cqh, 76px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  gap: 0.4cqh;
+  font-size: min(3.25cqw, 1.65cqh);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 2px #ffffff29,
+    0 3px #060522;
+  background: linear-gradient(#303f85, #1b2156);
+}
+#dock svg {
+  width: min(3cqh, 7cqw);
+  stroke: #70faff;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#dock #skins {
+  background: linear-gradient(#753fbd, #451c86);
+}
+#skins svg {
+  stroke: #ffcef9;
+}
+#dock #shop {
+  background: linear-gradient(#fff290, #ffac2b);
+  border-color: #fff3ac;
+  color: #36153e;
+  box-shadow: 0 3px #ab4810;
+}
+#shop svg {
+  stroke: currentColor;
+}
+#home button:enabled:active,
+dialog button:enabled:active {
+  transform: translateY(2px);
+  filter: brightness(1.2);
+}
+
+/* Pit boards and route cards */
+dialog {
+  width: min(94vw, 400px);
+  padding: clamp(15px, 2.4dvh, 24px) 4cqw;
+}
+dialog:not(:has(.upgrade)) #title {
+  background: linear-gradient(100deg, transparent, #4537ab99 30%, #4537ab99 70%, transparent);
+  padding: 9px 0;
+  margin: 0;
+  line-height: 1.05;
+}
+dialog:not(:has(.upgrade)) #title:before,
+dialog:not(:has(.upgrade)) #title:after {
+  content: '';
+  display: inline-block;
+  width: 0.16em;
+  height: 0.68em;
+  background: #54faff;
+  box-shadow: 0.25em 0 #3c9bfc;
+  transform: skew(-17deg);
+  margin: 0 0.5em 0 0.25em;
+}
+#info {
+  color: #e0ecff;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#details .mission,
+.tip {
+  border-radius: 14px;
+  border: 1px solid #6482ca77;
+  background: #0c1238bd;
+  padding: 12px;
+  margin: 8px 0;
+}
+.mission progress {
+  appearance: none;
+  border: 0;
+  background: #252d59;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 9px;
+  margin: 9px 0 0;
+}
+.mission progress::-webkit-progress-bar {
+  background: #252d59;
+}
+.mission progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #458aff, #44fff0);
+}
+.tip {
+  font-weight: 500;
+  line-height: 1.4;
+  font-size: clamp(12px, 1.68dvh, 15px);
+}
+.tip strong {
+  display: block;
+  color: #67ffff;
+  font-size: 1.1em;
+  margin-bottom: 3px;
+}
+.tip:nth-child(even) strong {
+  color: #ffde7a;
+}
+#details .destination {
+  text-align: left;
+  font-size: min(4.4cqw, 20px);
+  font-weight: 900;
+  font-style: italic;
+  border-radius: 16px;
+  padding: 3dvh 5%;
+}
+#details .destination[aria-pressed='true'] {
+  color: #fff787;
+  border: 2px solid #ffdc50;
+}
+#details .rival,
+#details > button[aria-pressed]:not(.destination),
+#details .route {
+  background: linear-gradient(115deg, #352a76, #152856);
+}
+#details > button[aria-pressed='true']:not(.destination) {
+  color: #76ffff;
+  border-color: currentColor;
+}
+#details .rival,
+#details .challenge,
+#details .destination,
+#details .stop {
+  box-shadow:
+    inset 0 2px #ffffff24,
+    0 3px #090626;
+}
+#details .stop:not(:disabled) {
+  border-color: #55edff;
+}
+.legend {
+  border-radius: 18px;
+  padding: 8px;
+  background:
+    radial-gradient(ellipse, color-mix(in srgb, var(--glow) 38%, transparent), transparent 70%),
+    repeating-conic-gradient(from -10deg, #ffffff08 0 10deg, transparent 10deg 22deg);
+}
+#back {
+  color: #bbddff;
+  margin-top: 12px;
 }
