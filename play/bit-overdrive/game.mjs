@@ -628,28 +628,66 @@ function wardrobe() {
   $('back').hidden = false;
 }
 $('skins').onclick = wardrobe;
+const partColors = ['#ff9957', '#ff6687', '#47dfff', '#ffda52', '#9ef95b'];
 function workshop() {
-  panel('Upgrades', '◆ ' + save.bank.toLocaleString() + ' available · All owned runners', 'Done', menu);
-  upgrades.forEach(([name, describe], i) => {
-    const level = save.levels[i],
-      price = prices[level];
+  panel('Upgrade shop', '', 'Done', menu);
+  const balance = document.createElement('strong');
+  balance.className = 'balance';
+  balance.setAttribute('role', 'status');
+  $('info').append('For all owned runners', balance);
+  function updateBalance() {
+    balance.textContent = '◆ ' + save.bank.toLocaleString();
+    $('bank').textContent = balance.textContent;
+  }
+  updateBalance();
+  const cards = upgrades.map(([name, describe], i) => {
     const button = document.createElement('button');
     button.className = 'upgrade';
-    const cost = document.createElement('span'),
-      detail = document.createElement('div');
-    cost.textContent = price ? '◆ ' + price : 'MAX';
-    detail.textContent = (price ? 'Next · ' : '') + describe(price ? level + 1 : level);
-    button.append(cost, name + '  ' + level + '/5', detail);
-    button.disabled = !price || save.bank < price;
+    button.style.setProperty('--part', partColors[i]);
+    button.style.setProperty('--slot', i * 25 + '%');
+    button.innerHTML =
+      '<i aria-hidden="true"></i><strong></strong><small></small><div class="levels" aria-hidden="true"></div><span></span>';
+    const [icon, label, effect, meter, cost] = button.children;
+    label.textContent = name;
+    for (let n = 0; n < prices.length; n++) meter.append(document.createElement('i'));
+    function render() {
+      const level = save.levels[i],
+        price = prices[level];
+      const benefit = describe(price ? level + 1 : level);
+      effect.textContent = (price ? 'Next · ' : '') + benefit;
+      cost.textContent = price ? '◆ ' + price : 'MAX';
+      meter.dataset.level = level + '/' + prices.length;
+      Array.from(meter.children).forEach((pip, j) => pip.classList.toggle('filled', j < level));
+      button.disabled = !price || save.bank < price;
+      button.classList.toggle('maxed', !price);
+      button.setAttribute(
+        'aria-label',
+        name +
+          ', level ' +
+          level +
+          ', ' +
+          effect.textContent +
+          ', ' +
+          (price ? price + ' tokens' : 'maximum level'),
+      );
+    }
     button.onclick = () => {
-      if (buyUpgrade(save, i)) {
-        persist();
-        tone(580, 0.21, 1120);
-        $('bank').textContent = '◆ ' + save.bank.toLocaleString();
+      if (!buyUpgrade(save, i)) return;
+      persist();
+      tone(580, 0.21, 1120);
+      updateBalance();
+      cards.forEach((refresh) => refresh());
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        icon.animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(1.17) rotate(-10deg)' }, { transform: 'scale(1)' }],
+          { duration: 390 },
+        );
+        meter.animate([{ filter: 'brightness(3)' }, { filter: 'brightness(1)' }], { duration: 650 });
       }
-      workshop();
     };
     $('details').append(button);
+    render();
+    return render;
   });
 }
 $('shop').onclick = workshop;

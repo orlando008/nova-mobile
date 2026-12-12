@@ -426,22 +426,6 @@ dialog {
   background: none;
   border: 0;
 }
-#details .upgrade {
-  text-align: left;
-  background: linear-gradient(120deg, #393d82, #1e2152);
-  padding: min(1.4cqh, 12px);
-  font-size: min(4cqw, 16px);
-}
-#details .upgrade div {
-  color: #a7f6ff;
-  font-size: min(3.35cqw, 14px);
-  margin-top: 5px;
-}
-#details .upgrade:disabled {
-  border-color: #53567e;
-  background: #212341;
-  color: #c8cee9;
-}
 #skins {
   color: #ffed99;
   padding: 0.85cqh 2cqw;
@@ -672,10 +656,12 @@ a:focus-visible {
 dialog {
   background:
     radial-gradient(ellipse at 85% -15%, #7841bd99, transparent 52%),
-    radial-gradient(ellipse at 0 0, #007ab855, transparent 46%),
-    linear-gradient(165deg, #19235a, #100e30 72%);
+    radial-gradient(ellipse at 0 0, #007ab855, transparent 46%), linear-gradient(165deg, #19235a, #100e30 72%);
   border: 1px solid #90caff99;
-  box-shadow: inset 0 2px #d9f9ff40, 0 6px #080727, 0 22px 60px #04061bbb;
+  box-shadow:
+    inset 0 2px #d9f9ff40,
+    0 6px #080727,
+    0 22px 60px #04061bbb;
 }
 dialog::backdrop {
   background: #060625ac;
@@ -683,23 +669,171 @@ dialog::backdrop {
 }
 #title {
   color: #fff;
-  text-shadow: 0 3px #5732bd, 0 0 19px #56cdff70;
+  text-shadow:
+    0 3px #5732bd,
+    0 0 19px #56cdff70;
+}
+/* One sheet holds the garage scene above five evenly spaced parts. */
+dialog:has(.upgrade) {
+  --garage: url(../../carts/bit-overdrive/assets/garage.webp);
+  width: min(95vw, 420px);
+  padding: 0 0 16px;
+  max-height: 95dvh;
+}
+dialog:has(.upgrade) #title {
+  background:
+    linear-gradient(90deg, #090a3588, transparent 68%),
+    var(--garage) top center/100% auto;
+  aspect-ratio: 3.02;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding-left: 6%;
+  font-size: min(8.6vw, 38px);
+  line-height: 0.98;
+  text-wrap: balance;
+  padding-right: 48%;
+  border-bottom: 3px solid #49eeff;
+  text-shadow:
+    0 3px #3731b5,
+    0 5px #090829;
+}
+dialog:has(.upgrade) #info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 5%;
+  font-size: clamp(12px, 3.5vw, 15px);
+  color: #d6e5ff;
+}
+.balance {
+  padding: 4px 14px;
+  border-radius: 25px;
+  box-shadow: inset 0 2px 4px #020322;
+  background: #0e1036;
+  color: #ffdf51;
+  font-size: 16px;
+}
+dialog:has(.upgrade) #details {
+  display: grid;
+  gap: clamp(7px, 1.25dvh, 12px);
+  margin: 0 3% 16px;
 }
 #details .upgrade {
+  display: grid;
+  grid-template-columns: 19% 1fr auto;
+  grid-template-rows: auto auto auto;
+  column-gap: 3%;
+  align-items: center;
+  padding: clamp(6px, 1.25dvh, 12px) 3% clamp(6px, 1.25dvh, 12px) 2%;
+  margin: 0;
+  text-align: left;
   border-radius: 16px;
-  box-shadow: inset 0 2px #ffffff24, 0 4px #090922;
-  background: linear-gradient(110deg, #254f8e, #282052);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--part) 23%, #22235a), #202452 60%, #181940);
+  border: 1px solid color-mix(in srgb, var(--part) 60%, #181940);
+  box-shadow:
+    inset 0 2px #ffffff22,
+    0 4px #070625;
+  font-size: clamp(15px, 4.5vw, 19px);
+}
+.upgrade > i {
+  grid-row: 1/4;
+  aspect-ratio: 1;
+  background: var(--garage) var(--slot) 83% / 500% auto;
+  mix-blend-mode: screen;
+}
+.upgrade small {
+  color: #e0edff;
+  letter-spacing: 0;
+  font-size: clamp(11px, 3.1vw, 13px);
+  line-height: 1.2;
+  margin: 3px 0;
+}
+.levels {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--part);
+  font-size: 11px;
+}
+.levels:after {
+  content: attr(data-level);
+  margin-left: 3px;
+}
+.levels i {
+  height: 7px;
+  flex: 1;
+  transform: skew(-16deg);
+  background: #0b0b2c;
+  border-radius: 2px;
+}
+.levels .filled {
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
 }
 #details .upgrade span {
+  grid-area: 1/3/4;
+  text-align: center;
+  min-width: clamp(56px, 17vw, 76px);
+  font-size: clamp(13px, 3.8vw, 16px);
   border-radius: 12px;
-  padding: 6px 10px;
+  padding: 10px 3px;
   background: linear-gradient(#fff797, #ffad23);
-  box-shadow: 0 3px #a94a12;
+  box-shadow:
+    0 3px #a94a12,
+    inset 0 2px #fffab0;
   color: #361604;
   text-shadow: none;
 }
 #details .upgrade:disabled span {
   color: #ffde96;
-  background: #13152f;
-  box-shadow: inset 0 1px 3px #03061e;
+  background: #101231;
+  box-shadow: inset 0 2px 4px #03061e;
+}
+#details .upgrade.maxed span {
+  color: #73ffd8;
+}
+dialog:has(.upgrade) #ok {
+  width: 92%;
+}
+.upgrade > i {
+  filter: contrast(1.3);
+  border-radius: 50%;
+}
+dialog[open]:has(.upgrade) {
+  display: flex;
+  flex-direction: column;
+}
+dialog:has(.upgrade) #title,
+dialog:has(.upgrade) #ok {
+  flex-shrink: 0;
+}
+dialog:has(.upgrade) #details {
+  overflow-y: auto;
+  padding-bottom: 5px;
+}
+dialog:has(.upgrade) #ok {
+  align-self: center;
+}
+@media (max-height: 700px) {
+  dialog:has(.upgrade) {
+    padding-bottom: 10px;
+  }
+  dialog:has(.upgrade) #info {
+    margin: 5px 4%;
+  }
+  dialog:has(.upgrade) #details {
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+  #details .upgrade {
+    padding-block: 4px;
+    font-size: 14px;
+    grid-template-columns: 16% 1fr auto;
+  }
+  .upgrade small {
+    margin: 1px 0;
+    font-size: 11px;
+  }
 }

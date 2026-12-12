@@ -13,6 +13,12 @@
   "icon": "assets/icon.png",
   "assets": [
     {
+      "path": "assets/garage.webp",
+      "lazy": true,
+      "bytes": 82290,
+      "sha256": "2c3f67fea2681177eafe89c4e1c690960d7b26e2fa7ca536be523c40b8205708"
+    },
+    {
       "path": "assets/icon.png",
       "lazy": true,
       "bytes": 82977,
@@ -199,5 +205,5 @@
       "sha256": "1ab3e3e207f1d8d689d496d8fe65d5d6ae1191f4841b03da66b81f8e28508180"
     }
   ],
-  "contentVersion": "7a7f73f2ff1f455cb8f9fbc0e8ec15a512a0539985842e5e7e5c7405a82f9415"
+  "contentVersion": "b841ffc9c79ae0565291ea93e39b531156e50d59e5d62b3d74acee707a75df98"
 }

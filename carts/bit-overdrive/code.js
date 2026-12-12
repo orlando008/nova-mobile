@@ -27,10 +27,10 @@ export function unlock(save, id) {
   return true;
 }
 export const upgrades = [
-  ['Overdrive', (level) => '+' + level * 0.5 + ' seconds per burst'],
-  ['Magnet', (level) => '+' + level + ' seconds per pickup'],
+  ['Overdrive', (level) => '+' + level * 0.5 + ' s per burst'],
+  ['Magnet', (level) => '+' + level + ' s per pickup'],
   ['Shield cell', (level) => 'Shield after ' + (70 - level * 10) + ' tokens without one'],
-  ['Token bonus', (level) => '+' + level * 20 + '% on collected tokens'],
+  ['Token bonus', (level) => '+' + level * 20 + '% token payout'],
   ['Head start', (level) => 'Start with ' + level * 2 + ' / 20 charge'],
 ];
 export const prices = [50, 125, 250, 450, 750];
