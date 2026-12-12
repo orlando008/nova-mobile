@@ -10,6 +10,16 @@ Beat Maker is a portrait step sequencer. Pick an instrument, tap the squares whe
 - **Dock.** **Beats** (save, open, starters, share link), **🎲 Surprise** (a random beat in a random kit, which starts playing), and **Download**.
 - If Advanced-only instruments are playing (from a starter or a shared link), a line under the instruments says so.
 
+## Live Pads
+
+Choose **Live Pads** or open the game with `#live`. The top two rows play chords and bass notes in the current key and scale. The bottom two rows play eight drum sounds from the selected kit. Tap with multiple fingers or use the corresponding keyboard rows (1234, QWER, ASDF, ZXCV). A spectrum shows the live mix. The strip below it shows the steps in the current loop.
+
+- **Play** loops the selected pattern, even if the song chain is selected in Steps. Practice over it without changing the beat. The mixer still applies. Muted pads are unavailable.
+- **Record** starts the loop if needed and adds hits to the nearest sixteenth, following swing. Replaying a drum on the same step keeps the hit. A new note on the same bass or chord step replaces that note. **Done** keeps the take and leaves the loop running.
+- **Roll** repeats held drum pads on sixteenths. **Click** plays a metronome for timing. The click stays out of the download.
+- **Undo** restores the pattern before the most recent take. Up to 16 takes can be undone during the current Live Pads session. Opening a sheet or stopping playback ends recording. Leaving Live Pads or replacing the beat clears undo history.
+- **Steps** returns to the sequencer with the recorded notes in place. Use Advanced to edit the extra instruments, change the scale or select another pattern. Recordings use the regular beat format for saves, share links, WAV and MIDI.
+
 ## Advanced mode
 
 - **Groove and sound** panel: swing (up to 50%), key, scale (minor, major, Dorian, pentatonic), 16 or 32 steps, room (reverb), lo-fi (lowpass and saturation), and volume.
@@ -47,5 +57,6 @@ The current beat, the My beats library, the mode, and the selected row and patte
 
 - `carts/beat-maker/code.js`: the beat model and its sanitizer (`readBeat`), editing helpers, timing and swing, starters, the seeded random beat, the synthesizers, the reverb impulse, and the WAV, MIDI, and share-link encoders. It is pure and runs in Node.
 - `play/beat-maker/audio.mjs`: the Web Audio graph (per-row gain, pan, and reverb send, then lo-fi filter, saturation, a glue compressor, and volume), a lookahead scheduler for live play, and the offline renderer for WAV export.
+- `play/beat-maker/live.mjs` handles pad mapping, timing and take history.
 - `play/beat-maker/beat-maker.mjs`: the interface, storage, sheets, and gestures.
 - `tests/beat-maker.test.mjs`: sanitizing, starters, timing and swing, note holds, WAV and MIDI headers, share-link round trips, seeded random beats, synth output levels, and loop-ready mixing.

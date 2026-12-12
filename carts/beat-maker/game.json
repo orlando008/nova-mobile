@@ -2,9 +2,9 @@
   "format": 1,
   "name": "beat-maker",
   "title": "Beat Maker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "console": "0.1",
-  "description": "Tap out a beat, pick a sound, add bass and chords, and download your track as a WAV file.",
+  "description": "Play drums, bass and chords on 16 live pads. Record a loop, edit the steps and download your track.",
   "shelf": "Build",
   "orientations": [
     "portrait"
