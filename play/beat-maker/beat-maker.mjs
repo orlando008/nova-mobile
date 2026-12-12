@@ -1,11 +1,12 @@
 import {
   ACCENT, KITS, LANES, LANE_IDS, NOTE_LANES, NOTE_NAMES, ON, OFF, PATTERN_KEYS, SCALES, SOFT, SONG_MAX, STARTERS,
-  SWING_MAX, TEMPO, beatEmpty, blankBeat, chordPitches, clearLane, clearPattern, copyPattern, decodeShare,
+  SWING_MAX, TEMPO, audibleLanes, beatEmpty, blankBeat, chordPitches, clearLane, clearPattern, copyPattern, decodeShare,
   degreeCount, degreeName, degreePitch, encodeMidi, encodeShare, exportSeconds, fileName, fillLane, kitOf,
   laneActive, laneLabel, laneOf, patternEmpty, randomBeat, readBeat, setMix, setStep, shiftLane, starterBeat,
   toggleStep, update,
 } from '../../carts/beat-maker/code.js?v=1';
-import { createEngine, renderWav } from './audio.mjs?v=1';
+import { createEngine, renderWav } from './audio.mjs?v=2';
+import { padLayout, recorder } from './live.mjs?v=1';
 
 const STORE_KEY = 'nova-mobile.beat-maker';
 const studio = document.querySelector('#studio');
@@ -14,11 +15,12 @@ const toast = document.querySelector('#toast');
 const notice = document.querySelector('#storage');
 const advancedSwitch = document.querySelector('[data-action="advanced"]');
 
-const engine = createEngine({ onStep: paintStep });
+const engine = createEngine({ onStep: paintStep, onGrid: liveGrid });
 let { store, available } = loadStore();
 let beat = store.current;
 const ui = {
   page: 0,
+  live: location.hash === '#live',
   step: null,
   lastNote: { bass: 0, chords: 0 },
   sheet: null,
@@ -84,7 +86,7 @@ function persist(now = false) {
 const escape = text => String(text).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
 const pattern = () => beat.patterns[store.pattern];
 const visibleLanes = () => LANES.filter(lane => store.advanced || lane.simple);
-const playMode = () => (store.advanced ? beat.play : 'pattern');
+const playMode = () => (store.advanced && !ui.live ? beat.play : 'pattern');
 const isNoteLane = id => NOTE_LANES.includes(id);
 
 function buzz() {
@@ -124,6 +126,7 @@ function replaceBeat(next, { id = null } = {}) {
     libraryEntry(beat, store.currentId);
     say('Saved “' + beat.name + '” to My beats');
   }
+  takes.reset();
   beat = next;
   store.currentId = id;
   store.dirty = false;
@@ -158,6 +161,173 @@ function audition(lane, degree) {
 
 // --- Rendering -------------------------------------------------------------------------------------------------
 
+// --- Live pads -------------------------------------------------------------------------------------------------
+
+const takes = recorder();
+const heldPads = new Map();
+const shortcuts = '1234QWERASDFZXCV';
+const drumArt = {
+  kick: '<circle cx="16" cy="13" r="10"/><circle cx="16" cy="13" r="6"/><path d="M9 20l-3 4m17-4 3 4"/>',
+  snare: '<path d="M4 11h24v10H4zM4 14h24M7 14l3 7 4-7 4 7 4-7 3 7M8 3l8 5 10-6"/>',
+  clap: '<path d="M5 16l6-6 5 6 6-6 5 6M8 21l4-4 4 4 5-4 4 4M16 2v6M6 4l4 3m16-3-4 3"/>',
+  hat: '<path d="M3 12Q16 5 29 12ZM3 16h26M16 4v5m0 7v8m-5 0h10"/>',
+  open: '<path d="M3 12Q14 2 28 6ZM3 17h26M16 2v4m0 11v7m-5 0h10"/>',
+  tom: '<ellipse cx="16" cy="8" rx="10" ry="4"/><path d="M6 8v10c0 6 20 6 20 0V8M10 12v8m12-8v8"/>',
+  crash: '<path d="M3 14q13-6 26-2L16 7ZM16 4v4m0 7v8M7 4l2 2m16-3-2 2"/>',
+  perc: '<path d="M5 10v6m5-10v14m6-17v20m6-16v12m5-9v6"/>',
+};
+let livePads = [];
+let roll = false;
+let metronome = false;
+let meterFrame = 0;
+const bins = new Uint8Array(512);
+
+function livePanel() {
+  livePads = padLayout(beat);
+  const audible = audibleLanes(beat);
+  return `<section class="live-deck" aria-label="Live pads">
+    <div class="scope">
+      <div><b>${escape(beat.name)}</b><small>${NOTE_NAMES[beat.key]} ${SCALES[beat.scale].name} · Loop ${store.pattern}</small></div>
+      <canvas width="880" height="108" aria-label="Live audio spectrum"></canvas>
+      <div class="loop-strip" aria-hidden="true">${Array.from({length:beat.length}, (_, i) => `<i data-tick="${i}"></i>`).join('')}</div>
+    </div>
+    <div class="live-tools">
+      <button data-action="record" aria-pressed="${takes.recording}"><i></i><span>${takes.recording ? 'Done' : 'Record'}</span></button>
+      <button data-action="undo" aria-label="Undo last take" ${takes.canUndo ? '' : 'disabled'}>Undo</button>
+      <button data-action="roll" aria-pressed="${roll}">Roll</button>
+      <button data-action="click" aria-label="Metronome" aria-pressed="${metronome}">Click</button>
+    </div>
+    <div class="live-grid">${livePads.map(({ lane, degree }, i) => {
+      const note = degree !== undefined;
+      const name = lane === 'chords' ? 'Chord' : laneLabel(beat, lane);
+      const label = note ? noteLabel(lane, degree) : '';
+      return `<button class="strike" data-strike="${i}" style="--tint:${laneOf(lane).color}"
+        aria-label="${name} ${label}" aria-keyshortcuts="${shortcuts[i]}" ${audible.has(lane) ? '' : 'disabled'}>
+        <small>${shortcuts[i]}</small>
+        ${note ? `<strong>${label}</strong>` : `<svg viewBox="0 0 32 26" aria-hidden="true">${drumArt[lane]}</svg>`}
+        <span>${audible.has(lane) ? name : 'Muted'}</span>
+      </button>`;
+    }).join('')}</div>
+    <p class="live-hint"></p>
+  </section>`;
+}
+
+function drawMeter() {
+  const canvas = studio.querySelector('.scope canvas');
+  if (!canvas) return;
+  const c = canvas.getContext('2d');
+  const gradient = c.createLinearGradient(0, 0, canvas.width, 0);
+  ['#ff647f', '#ffba5a', '#75efcc', '#43dbff', '#af93ff', '#ff75cc'].forEach((color, i) =>
+    gradient.addColorStop(i / 5, color));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = () => {
+    engine.spectrum(bins);
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = gradient;
+    let peak = 0;
+    for (let i = 0; i < 80; i++) {
+      const bin = Math.round(Math.pow(360, i / 80));
+      const level = bins[bin];
+      peak = Math.max(peak, level);
+      const h = 6 + 96 * (level / 255) ** 2;
+      c.fillRect(i * 11 + 1, (108 - h) / 2, 8, h);
+    }
+    meterFrame = !reduced && (engine.playing || peak > 1) ? requestAnimationFrame(frame) : 0;
+  };
+  frame();
+}
+
+function refreshLive() {
+  if (!ui.live) return;
+  const button = studio.querySelector('[data-action="record"]');
+  button.setAttribute('aria-pressed', String(takes.recording));
+  button.querySelector('span').textContent = takes.recording ? 'Done' : 'Record';
+  studio.querySelector('[data-action="undo"]').disabled = !takes.canUndo;
+  studio.querySelector('.live-hint').textContent = takes.recording
+    ? 'Recording to ' + store.pattern + ' · Hits snap to the beat. Tap Done to keep this take.'
+    : roll ? 'Hold drum pads for a roll. Turn on Record to keep it.'
+      : 'Play with both thumbs. Record adds your taps to the loop.';
+  const current = pattern();
+  for (const tick of studio.querySelectorAll('[data-tick]')) {
+    const hits = LANES.filter(l => current.steps[l.id][tick.dataset.tick]);
+    tick.style.setProperty('--hit', hits[0]?.color ?? '');
+    tick.style.setProperty('--size', Math.min(100, 30 + hits.length * 16) + '%');
+  }
+}
+
+function glow(index) {
+  const pad = studio.querySelector(`[data-strike="${index}"]`);
+  if (!pad || pad.disabled) return;
+  pad.classList.remove('lit');
+  void pad.offsetWidth;
+  pad.classList.add('lit');
+}
+
+function capture(step, pad) {
+  const next = takes.hit(beat, store.pattern, step, pad);
+  if (next !== beat) {
+    edit(next, { rerender: false });
+    refreshLive();
+  }
+}
+
+function strike(index, id) {
+  const pad = livePads[index];
+  if (!audibleLanes(beat).has(pad.lane)) return;
+  if (id !== undefined) heldPads.set(id, index);
+  // Timestamp the gesture before synthesizing an uncached voice.
+  const timed = takes.recording || (roll && !isNoteLane(pad.lane));
+  const step = timed ? engine.tapStep(pad.lane) : null;
+  engine.audition(pad.lane, isNoteLane(pad.lane) ? pitchesFor(pad.lane, pad.degree) : undefined);
+  glow(index);
+  if (step !== null) capture(step, pad);
+  if (!meterFrame) meterFrame = requestAnimationFrame(drawMeter);
+}
+
+// Rolls use the audio clock so a dropped animation frame won't change the groove.
+function liveGrid(key, step) {
+  if (!ui.live || key !== store.pattern || sheet.open) return;
+  const rolls = new Set();
+  if (roll) {
+    for (const index of heldPads.values()) {
+      const pad = livePads[index];
+      if (isNoteLane(pad.lane)) continue;
+      rolls.add(pad.lane);
+      capture(step, pad);
+    }
+  }
+  return { click: metronome, rolls };
+}
+
+function endTake() {
+  heldPads.clear();
+  takes.arm(false);
+  refreshLive();
+}
+
+studio.addEventListener('pointerdown', event => {
+  const pad = event.target.closest('[data-strike]');
+  if (!pad || pad.disabled || event.button !== 0) return;
+  event.preventDefault();
+  pad.setPointerCapture(event.pointerId);
+  strike(Number(pad.dataset.strike), event.pointerId);
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  studio.addEventListener(type, event => heldPads.delete(event.pointerId));
+}
+studio.addEventListener('click', event => {
+  const pad = event.target.closest('[data-strike]');
+  if (pad && !event.detail) strike(Number(pad.dataset.strike));
+});
+window.addEventListener('blur', () => heldPads.clear());
+document.addEventListener('keydown', event => {
+  if (!ui.live || sheet.open || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  if (event.key.length !== 1) return;
+  const i = shortcuts.indexOf(event.key.toUpperCase());
+  if (i >= 0) strike(i, event.code);
+});
+document.addEventListener('keyup', event => heldPads.delete(event.code));
+
 const ICONS = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>',
@@ -165,6 +335,9 @@ const ICONS = {
 const COUNTS = ['', 'e', '&', 'a'];
 
 function render() {
+  cancelAnimationFrame(meterFrame);
+  meterFrame = 0;
+  heldPads.clear();
   const adv = store.advanced;
   advancedSwitch.setAttribute('aria-checked', String(adv));
   document.body.classList.toggle('advanced', adv);
@@ -185,6 +358,11 @@ function render() {
       <button class="kit" data-action="kits" style="--tint:${kit.color}" aria-label="Sound: ${kit.name}">
         <small>Sound</small><strong>${kit.name}</strong></button>
     </section>
+    <nav class="studio-mode" aria-label="Instrument view">
+      <button data-action="steps" aria-pressed="${!ui.live}"><i></i>Steps</button>
+      <button data-action="live" aria-pressed="${ui.live}"><i></i>Live Pads</button>
+    </nav>
+    ${ui.live ? livePanel() : `
     ${adv ? advancedPanel() : ''}
     ${adv ? patternBar() : ''}
     <section class="tracks${adv ? '' : ' compact'}" aria-label="Instruments">${visibleLanes().map(trackRow).join('')}</section>
@@ -200,12 +378,13 @@ function render() {
       </div>
       <div class="pads">${pads()}</div>
       <p class="hint">${hint()}</p>
-    </section>
+    </section>`}
     <nav class="dock">
       <button data-action="beats">Beats</button>
       <button data-action="surprise" aria-label="Surprise me with a new beat">🎲 Surprise</button>
       <button class="primary" data-action="download">Download</button>
     </nav>`;
+  if (ui.live) { refreshLive(); drawMeter(); }
   paintStep(ui.step, false);
 }
 
@@ -321,6 +500,14 @@ function paintStep(info, flash = true) {
     }
   }
   if (info.key !== store.pattern) return;
+  if (ui.live) {
+    lastPainted = [...studio.querySelectorAll(`[data-tick="${info.step}"]`)];
+    lastPainted.forEach(tick => tick.classList.add('now'));
+    if (flash) livePads.forEach(({ lane, degree }, i) => {
+      if (info.lanes.includes(lane) && (degree === undefined || info.notes[lane] === degree)) glow(i);
+    });
+    return;
+  }
   const selector = `[data-step="${info.step}"]`;
   lastPainted = [...studio.querySelectorAll('.mini i' + selector + ', .pad' + selector)];
   for (const element of lastPainted) element.classList.add('now');
@@ -342,6 +529,7 @@ function paintStep(info, flash = true) {
 // --- Sheets ----------------------------------------------------------------------------------------------------
 
 function openSheet(name, data) {
+  if (ui.live) endTake();
   ui.sheet = name;
   ui.edit = data ?? null;
   ui.confirmDelete = null;
@@ -616,10 +804,39 @@ function tapTempo() {
   renderSheet();
 }
 
+function showLive(enabled) {
+  if (ui.live === enabled) return;
+  endTake();
+  takes.reset();
+  ui.live = enabled;
+  if (engine.playing) engine.follow({ mode: playMode(), pattern: store.pattern });
+  render();
+}
+
 const actions = {
+  live: () => showLive(true),
+  steps: () => showLive(false),
+  record() {
+    takes.arm(!takes.recording);
+    if (!engine.playing) actions.play();
+    else refreshLive();
+  },
+  undo() {
+    edit(takes.undo(beat));
+  },
+  roll() {
+    roll = !roll;
+    if (roll && !engine.playing) actions.play();
+    else render();
+  },
+  click() {
+    metronome = !metronome;
+    if (metronome && !engine.playing) actions.play();
+    else render();
+  },
   play() {
     engine.unlock();
-    if (engine.playing) engine.stop();
+    if (engine.playing) { endTake(); engine.stop(); }
     else {
       engine.setBeat(beat);
       engine.start({ mode: playMode(), pattern: store.pattern });
@@ -627,6 +844,7 @@ const actions = {
     render();
   },
   advanced() {
+    if (ui.live) showLive(false);
     store.advanced = !store.advanced;
     if (engine.playing) engine.follow({ mode: playMode(), pattern: store.pattern });
     persist(true);
@@ -842,7 +1060,7 @@ const endHold = () => {
 };
 for (const type of ['pointerup', 'pointercancel', 'pointerleave']) document.addEventListener(type, endHold);
 document.addEventListener('contextmenu', event => {
-  if (event.target.closest('.pad, .nudge')) event.preventDefault();
+  if (event.target.closest('.pad, .nudge, .strike')) event.preventDefault();
 });
 
 const fields = {
@@ -908,6 +1126,7 @@ sheet.addEventListener('click', event => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && engine.playing) {
+    endTake();
     engine.stop();
     render();
   }
@@ -915,7 +1134,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.code === 'Space' && !event.target.closest('input, select, textarea, button, dialog')) {
+  if (event.code === 'Space' && !event.repeat && !event.target.closest('input, select, textarea, button, dialog')) {
     event.preventDefault();
     actions.play();
   }

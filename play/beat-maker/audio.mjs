@@ -6,6 +6,8 @@ import {
   stepSeconds, swingDelay, synthesize, timeline,
 } from '../../carts/beat-maker/code.js?v=1';
 
+import { nearestTick } from './live.mjs?v=1';
+
 const LOOKAHEAD = 0.12;
 const TICK_MS = 25;
 const TAIL_SECONDS = 2.6;
@@ -76,7 +78,7 @@ function buildGraph(ctx) {
       grit.curve = lofi > 0 ? saturation(1 + lofi * 3) : null;
     }
   }
-  return { lanes, apply };
+  return { lanes, apply, volume };
 }
 
 function voice(ctx, cache, kit, lane, pitch) {
@@ -117,7 +119,20 @@ function sound(ctx, graph, cache, kit, event, when, chokes) {
   if (event.lane === 'open') chokes.open = { amps, when };
 }
 
-export function createEngine({ onStep } = {}) {
+// A short, quiet woodblock pulse. This monitor lives outside the lane mixer and file renderer.
+function click(ctx, output, when, downbeat) {
+  const osc = ctx.createOscillator();
+  const env = ctx.createGain();
+  osc.frequency.value = downbeat ? 1480 : 990;
+  env.gain.setValueAtTime(0.08, when);
+  env.gain.exponentialRampToValueAtTime(0.0001, when + 0.052);
+  osc.connect(env).connect(output);
+  osc.start(when);
+  osc.stop(when + 0.06);
+}
+
+export function createEngine({ onStep, onGrid } = {}) {
+  let analyser;
   let ctx = null;
   let graph = null;
   let beat = null;
@@ -144,9 +159,20 @@ export function createEngine({ onStep } = {}) {
     while (run.time < horizon) {
       const key = run.keys[run.index % run.keys.length];
       const when = Math.max(run.time + swingDelay(beat, run.step), ctx.currentTime);
+      const live = onGrid?.(key, run.step);
+      if (live?.click && run.step % 4 === 0) click(ctx, graph.volume, when, run.step % 16 === 0);
       const events = stepEvents(beat, key, run.step);
-      for (const event of events) sound(ctx, graph, cache, beat.kit, event, when, run.chokes);
-      queue.push({ time: when, key, step: run.step, lanes: events.map(event => event.lane) });
+      for (const lane of live?.rolls ?? []) {
+        if (!events.some(e => e.lane === lane)) events.push({ lane, gain: 0.8 });
+      }
+      for (const event of events) {
+        if (!run.monitored.has(event.lane)) sound(ctx, graph, cache, beat.kit, event, when, run.chokes);
+      }
+      run.monitored.clear();
+      const lanes = events.map(event => event.lane);
+      queue.push({ time: when, key, step: run.step, lanes, notes: {
+        bass: beat.patterns[key].notes.bass[run.step], chords: beat.patterns[key].notes.chords[run.step],
+      } });
       run.time += stepSeconds(beat.tempo);
       run.step++;
       if (run.step >= beat.length) {
@@ -203,7 +229,7 @@ export function createEngine({ onStep } = {}) {
       ready();
       if (run) this.stop();
       run = { mode, pattern, keys: arrangement(beat, mode, pattern), index: 0, step: 0, time: ctx.currentTime + 0.08,
-        chokes: {} };
+        chokes: {}, monitored: new Set() };
       schedule();
       timer = setInterval(schedule, TICK_MS);
       frame = requestAnimationFrame(draw);
@@ -220,6 +246,26 @@ export function createEngine({ onStep } = {}) {
       queue.length = 0;
       shown = null;
       onStep?.(null);
+    },
+    // A tap always sounds immediately. Don't retrigger a newly recorded hit if the nearest
+    // step is just beyond the scheduling horizon and still waiting to be played.
+    tapStep(lane) {
+      if (!run) return null;
+      const next = { step: run.step, time: run.time + swingDelay(beat, run.step) };
+      const target = nearestTick(queue, next, ctx.currentTime - (ctx.outputLatency || 0));
+      if (target === next) run.monitored.add(lane);
+      return target.step;
+    },
+    spectrum(bins) {
+      if (!ctx) return;
+      if (!analyser) {
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.74;
+        analyser.maxDecibels = -16;
+        graph.volume.connect(analyser);
+      }
+      analyser.getByteFrequencyData(bins);
     },
     audition(lane, pitches) {
       ready();

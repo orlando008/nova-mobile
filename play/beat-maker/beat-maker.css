@@ -457,3 +457,156 @@ dialog::backdrop { background: #07050dcc; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The two views share one transport and a single pattern. */
+.studio-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 16px;
+  background: #100d1c;
+  border: 1px solid var(--line);
+}
+.studio-mode button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: .92rem;
+  color: var(--muted);
+  background: transparent;
+}
+.studio-mode button[aria-pressed=true] {
+  color: white;
+  background: linear-gradient(125deg, #46396d, #352a56);
+  box-shadow: inset 0 1px #ffffff1a;
+}
+.studio-mode i {
+  width: 19px;
+  height: 15px;
+  background: repeating-linear-gradient(90deg, #c6b3ff 0 3px, transparent 3px 5px);
+  clip-path: polygon(0 25%,22% 25%,22% 0,48% 0,48% 40%,75% 40%,75% 15%,100% 15%,100% 85%,75% 85%,75% 60%,48% 60%,48% 100%,22% 100%,22% 75%,0 75%);
+}
+.studio-mode [data-action=live] i {
+  background: #ff7ad9;
+  clip-path: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin: -9px 9px 0 0;
+  box-shadow: 9px 0 #ffa856, 0 9px #65e3ce, 9px 9px #9a91ff;
+}
+.live-deck { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.scope {
+  padding: 12px 14px;
+  background: linear-gradient(160deg, #211838, #0e0e20 55%, #122034);
+  border: 1px solid #453960;
+  border-radius: 16px;
+}
+.scope > div:first-child { display:flex; align-items:center; gap: 6px; justify-content:space-between; }
+.scope b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size: .9rem; }
+.scope small { white-space:nowrap; font-size:.78rem; color:#c9bce9; }
+.scope canvas { display:block; width:100%; height:clamp(32px, 7dvh, 68px); }
+.loop-strip { display:flex; gap:3px; height:16px; align-items:end; }
+.loop-strip i {
+  height:var(--size);
+  flex:1;
+  background:var(--hit, #49415e);
+  border-radius:2px;
+  transition: height .07s;
+}
+.loop-strip i:nth-child(4n + 5) { margin-left:3px; }
+.loop-strip i.now { height:100%; background:white; box-shadow:0 0 10px #fff8; }
+.live-tools { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:6px; }
+.live-tools button { padding:.3rem; font-size:.875rem; border-radius:12px; }
+.live-tools button:disabled { opacity:.5; }
+.live-tools [aria-pressed=true] { background:#443577; border-color:#b49bff; }
+.live-tools [data-action=record] { display:flex; align-items:center; justify-content:center; gap:7px; color:#ffadbb; background:#361f34; border-color:#803851; }
+.live-tools [data-action=record] i { display:block; width:12px; height:12px; border-radius:50%; background:#ff5371; }
+.live-tools [data-action=record][aria-pressed=true] { background:#ec3e60; color:white; border-color:#ff7892; }
+.live-tools [aria-pressed=true] i { border-radius:2px; background:white; }
+.live-grid {
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  grid-template-rows:repeat(4, 1fr);
+  flex:1;
+  min-height:260px;
+  max-height:470px;
+  gap:8px;
+  touch-action:none;
+}
+.strike {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  padding:4px 0;
+  color:var(--tint);
+  background:linear-gradient(160deg, color-mix(in srgb,var(--tint) 27%, #181328), color-mix(in srgb,var(--tint) 6%, #181328));
+  border:1px solid color-mix(in srgb,var(--tint) 55%, #281c43);
+  border-radius:15px;
+  box-shadow:inset 0 -4px 0 #06051855, inset 0 1px #ffffff18;
+  touch-action:none;
+  -webkit-touch-callout:none;
+}
+.strike svg { width:32px; height:26px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.strike strong { font-size:clamp(1.25rem, 5.7vw, 1.7rem); line-height:1.1; }
+.strike small { display:none; position:absolute; top:5px; left:8px; font-size:.67rem; opacity:.6; }
+.strike span { font-size:clamp(.68rem, 3.3vw, .88rem); color:var(--ink); }
+.strike:active:not(:disabled) { background:var(--tint); color:#1b122a; }
+.strike:active:not(:disabled) span { color:inherit; }
+.strike.lit { animation:light-pad .24s ease-out; }
+@keyframes light-pad {
+  0%, 16% { color:white; background-color:var(--tint); box-shadow:inset 0 0 28px var(--tint), 0 0 16px color-mix(in srgb,var(--tint) 55%, transparent); border-color:white; }
+}
+.live-hint { font-size:.84rem; line-height:1.32; color:#c2b7dc; text-align:center; min-height:2.64em; }
+@media (hover:hover) and (pointer:fine) {
+  .strike small { display:block; }
+}
+@media (max-width:370px) {
+  .kit { width:78px; padding:.25rem; }
+  .kit strong { font-size:.88rem; }
+  .transport { gap:.32rem; }
+  .transport .play { width:52px; height:52px; }
+  .tempo .nudge { width:38px; }
+  .tempo .readout strong { font-size:1.17rem; }
+  .topbar { gap:.38rem; }
+  .topbar h1 { font-size:1.1rem; }
+  .switch { font-size:.8rem; padding:.3rem .45rem; }
+  .live-tools button { font-size:.78rem; }
+  .dock { gap:.32rem; }
+  .dock button { font-size:.85rem; padding:.4rem .2rem; }
+}
+@media (max-height:785px) {
+  .topbar { padding-block:max(.24rem,env(safe-area-inset-top)) .24rem; }
+  #studio, .live-deck, .live-grid { gap:6px; }
+  .scope { padding:6px 10px; }
+  .scope canvas { height:30px; }
+  .loop-strip { height:12px; }
+  .live-grid { min-height:230px; }
+  .live-hint { font-size:.75rem; }
+  .dock { padding-block:.3rem max(.3rem,env(safe-area-inset-bottom)); }
+  .dock button { min-height:44px; }
+}
+@media (max-height:650px) {
+  .scope { padding:4px 10px; }
+  .scope canvas { height:20px; }
+  .live-grid { min-height:202px; }
+  .strike { padding:2px 0; gap:1px; border-radius:11px; }
+  .strike svg { height:20px; }
+  .strike strong { font-size:1.05rem; }
+  .live-hint { font-size:.7rem; }
+  .kit { min-height:46px; padding:2px; }
+  .kit strong { white-space:nowrap; font-size:.83rem; }
+  .transport .play { width:46px; height:46px; }
+  .scope b, .scope small { font-size:.74rem; }
+  .topbar { padding-block:max(2px,env(safe-area-inset-top)) 2px; }
+  .studio-mode button { min-height:36px; }
+}
+.live-deck + .dock { position:static; }
