@@ -1,0 +1,203 @@
+{
+  "format": 1,
+  "name": "bit-overdrive",
+  "title": "Bit: Overdrive",
+  "version": "1.0.0",
+  "console": "0.1",
+  "description": "Race five worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 82977,
+      "sha256": "93ea44273f3cd29f33e4117f71e3738eb82a9675ac1a678b7ab53014122a20c8"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 251256,
+      "sha256": "9813c806be2a98430efeabd0ffca5c8a802d37989b29a798d93f239a8a1d865a"
+    },
+    {
+      "path": "assets/runner0.webp",
+      "lazy": true,
+      "bytes": 20342,
+      "sha256": "00b53e64b46dcb489cd8dd54fdcf314b9ad44c1cb12077f8dd3042b71521440f"
+    },
+    {
+      "path": "assets/runner1.webp",
+      "lazy": true,
+      "bytes": 23408,
+      "sha256": "6ddd11f1656b800b132dd8cd3a1fe7fbde9681ef13a8d7d32358040c3db0e1e6"
+    },
+    {
+      "path": "assets/runner2.webp",
+      "lazy": true,
+      "bytes": 24862,
+      "sha256": "b3d27dfe2f122c7ad40aa64262955595e696a00d5c2d35459310f0d4e2bb6af9"
+    },
+    {
+      "path": "assets/runner3.webp",
+      "lazy": true,
+      "bytes": 24536,
+      "sha256": "a0f5700ce53a02533a8a9b17ce5611b758eba371c7863168137a92532030165f"
+    },
+    {
+      "path": "assets/pose0.webp",
+      "lazy": true,
+      "bytes": 460384,
+      "sha256": "28a074ccbb5cb5832f8748f0eccbff8347f605aae081572e69568d7a1925814e"
+    },
+    {
+      "path": "assets/pose1.webp",
+      "lazy": true,
+      "bytes": 485130,
+      "sha256": "571ccd7fc88c59efafb2658b658e4b65f235accbe36068fa3bdb5e586debcae6"
+    },
+    {
+      "path": "assets/pose2.webp",
+      "lazy": true,
+      "bytes": 597244,
+      "sha256": "47ecafd30af85a72f4109877f25b22054d3d4021999347f07dc1d730d7015e39"
+    },
+    {
+      "path": "assets/pose3.webp",
+      "lazy": true,
+      "bytes": 505116,
+      "sha256": "0ecf97f13a525d82929663a17838d75deb1fad49e4493355f0d5990cc6576f26"
+    },
+    {
+      "path": "assets/sea.webp",
+      "lazy": true,
+      "bytes": 282446,
+      "sha256": "244f660f10ca7b28c0bdd2133d7d572aa03582ae3117edc487c0303c6e1fe261"
+    },
+    {
+      "path": "assets/world0.webp",
+      "lazy": true,
+      "bytes": 109926,
+      "sha256": "04f39647c9bf773e08e8d72489426201a380e85f4271cdf395ca7cc8ea943179"
+    },
+    {
+      "path": "assets/world1.webp",
+      "lazy": true,
+      "bytes": 110114,
+      "sha256": "fc59fafd05a70bfeceaf240d7519feccaa9b697dd79f47c1074e829845798a63"
+    },
+    {
+      "path": "assets/world2.webp",
+      "lazy": true,
+      "bytes": 102624,
+      "sha256": "17f8941d59b162a5750697e5eebe358a5ba53d322b6f1c94021c83e9de644c8f"
+    },
+    {
+      "path": "assets/world3.webp",
+      "lazy": true,
+      "bytes": 99834,
+      "sha256": "fd8d5bc524c4335b8238ad214700e9d8b7ae16a3bbb9684b6b11c0be4429b47e"
+    },
+    {
+      "path": "assets/boss0.webp",
+      "lazy": true,
+      "bytes": 43438,
+      "sha256": "8ad43c952f69571b7e2d313f2b2427023d2699c26cc3be1baf2a6386bd2582b9"
+    },
+    {
+      "path": "assets/boss1.webp",
+      "lazy": true,
+      "bytes": 21760,
+      "sha256": "f0fd1d2a430630b3d1aa2ffccec73ac51438a99d212546b8bb7d8c7c149e9d0e"
+    },
+    {
+      "path": "assets/boss2.webp",
+      "lazy": true,
+      "bytes": 40160,
+      "sha256": "d1ce5fd74ff42908c2fd86e6e336eb25bae1e76eb953f0672e64981bd565ac08"
+    },
+    {
+      "path": "assets/boss3.webp",
+      "lazy": true,
+      "bytes": 38766,
+      "sha256": "30bec184185bdd9799eba36964e41ed37c0810bbf9bcad025e206d73268d5485"
+    },
+    {
+      "path": "assets/boss4.webp",
+      "lazy": true,
+      "bytes": 40970,
+      "sha256": "fee64937a48520c7dd8735aff23cad597a5b3096e30cc9ba29d6263403f70eac"
+    },
+    {
+      "path": "assets/boss5.webp",
+      "lazy": true,
+      "bytes": 26830,
+      "sha256": "36fc823f2b84d3740ce62cfef390947267a109878f5f5fc4cdd4c75121130e2f"
+    },
+    {
+      "path": "assets/props.webp",
+      "lazy": true,
+      "bytes": 264956,
+      "sha256": "f89685a5d2c84260503202abb175b37e7fcf438aea2fa00ad2be7114ab5fdba5"
+    },
+    {
+      "path": "assets/skin0.webp",
+      "lazy": true,
+      "bytes": 43904,
+      "sha256": "98891b5926f1fbd81739efddbd8071adc6353d845981254a8f2f90eb95ac34dc"
+    },
+    {
+      "path": "assets/skin1.webp",
+      "lazy": true,
+      "bytes": 44860,
+      "sha256": "e93077252845ec0dfa855b54cd35196f586f634338961483e788fe24322a3955"
+    },
+    {
+      "path": "assets/skin2.webp",
+      "lazy": true,
+      "bytes": 48168,
+      "sha256": "8d840eb37e08696f64cc9dc4dcd941a5f5832f4108725dae1e8e7f08bc158841"
+    },
+    {
+      "path": "assets/skin3.webp",
+      "lazy": true,
+      "bytes": 46908,
+      "sha256": "acd64bca87abc0f2e4c348545142b765df44427e7f02a2c57db94d5a9339dc8a"
+    },
+    {
+      "path": "assets/legend0.webp",
+      "lazy": true,
+      "bytes": 533250,
+      "sha256": "f05db0fc961da2895ed19f6ac1e781ecc1d386c1bc6108c9d819392bdb5f760d"
+    },
+    {
+      "path": "assets/legend1.webp",
+      "lazy": true,
+      "bytes": 506564,
+      "sha256": "edd1fa54b4a9b6cd7a22c411b8b721077d44cb361228dbd1627dc4207fbeabe7"
+    },
+    {
+      "path": "assets/legend2.webp",
+      "lazy": true,
+      "bytes": 589266,
+      "sha256": "222dbee54a65baddb2a3297b539c4620455425fec175c0b612661ab3564d592a"
+    },
+    {
+      "path": "assets/legend3.webp",
+      "lazy": true,
+      "bytes": 524710,
+      "sha256": "cbec3f9a7987fd67f3c886423cddc4709c813eb3ec56559ba098243544eaa3a1"
+    },
+    {
+      "path": "assets/tricks.webp",
+      "lazy": true,
+      "bytes": 685586,
+      "sha256": "1ab3e3e207f1d8d689d496d8fe65d5d6ae1191f4841b03da66b81f8e28508180"
+    }
+  ],
+  "contentVersion": "7a7f73f2ff1f455cb8f9fbc0e8ec15a512a0539985842e5e7e5c7405a82f9415"
+}
