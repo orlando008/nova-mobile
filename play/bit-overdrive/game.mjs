@@ -24,6 +24,8 @@ import {
   equip,
   earnings,
   worlds,
+  dangerZone,
+  period,
   tour,
   legendaryTour,
   tourOpen,
@@ -48,8 +50,10 @@ let props,
   activeSheet,
   activeName,
   loading = false;
-const cast = Array.from({ length: 6 }, (_, i) => img('boss' + i));
-const sky = [img('sea'), ...Array.from({ length: 4 }, (_, i) => img('world' + i))],
+const trophyArt = img('boss5'),
+  swarm = img('swarm');
+const cast = bosses.map((_, i) => img(i === dangerZone ? 'inferno' : 'boss' + i));
+const sky = [img('sea'), ...Array.from({ length: worlds.length - 1 }, (_, i) => img('world' + i))],
   sprites = crew.map((_, i) => img('runner' + i));
 const portraits = crew.map((_, i) => img('skin' + i));
 
@@ -388,7 +392,9 @@ function tourMap(remix = false) {
     crew[id][0] +
       '   ·   ' +
       total +
-      ' / 15 stars' +
+      ' / ' +
+      tour.length * 3 +
+      ' stars' +
       (save.owned.includes(id) ? '' : '   ·   Practice') +
       (remix
         ? '\nBeat each normal stop to unlock its rematch.'
@@ -450,7 +456,10 @@ function briefing(i, remix = false) {
       bosses[i][0] +
       ' · ' +
       bosses[i][1] +
-      '\nDodge each wave to return a pulse.\n\n★  Cross the finish line\n★  Finish with ' +
+      (i === dangerZone
+        ? '\nGrab winged stars for 3 blasts. Line up with an alien to clear its pack. Each alien pays 1 token.'
+        : '\nDodge each wave to return a pulse.') +
+      '\n\n★  Cross the finish line\n★  Finish with ' +
       target +
       ' tokens\n★  Finish without a shield save or shadow dash\n\n' +
       (practice ? 'Free trial · No records, rewards or unlocks.' : 'Earn 100 tokens for each new best star.'),
@@ -513,9 +522,11 @@ function tourResults() {
         '   ·   +' +
         result.bonus +
         ' star bonus'
-      : g.bossTicks
-        ? 'Watch the cue and dodge when it turns gold.'
-        : 'Collect ' + g.target + ' tokens for a star';
+      : g.crash === 'alien'
+        ? 'Collect winged stars for three automatic blasts.'
+        : g.bossTicks
+          ? 'Watch the cue and dodge when it turns gold.'
+          : 'Collect ' + g.target + ' tokens for a star';
   panel(
     title,
     (remix ? '★ Legendary · ' : '') +
@@ -524,6 +535,7 @@ function tourResults() {
         : worlds[i]) +
       '\n' +
       stats +
+      (i === dangerZone && !g.practice ? ' · ' + g.aliens + ' aliens cleared' : '') +
       '\n' +
       note +
       styleSummary(),
@@ -533,7 +545,7 @@ function tourResults() {
   const row = document.createElement('div');
   row.className = 'medals';
   if (success) {
-    const trophy = cast[5].cloneNode();
+    const trophy = trophyArt.cloneNode();
     trophy.className = 'portrait';
     $('details').append(trophy);
   }
@@ -612,6 +624,10 @@ $('help').onclick = () => {
     [
       'Chain tricks',
       'Tap or swipe diagonally up in midair. Land for 2 tokens or dodge at the last instant for 1. Link moves within 3.5 seconds for up to 5× points. Shield saves break the chain.',
+    ],
+    [
+      'Danger Zone',
+      'Collect winged stars to load three automatic blasts. Line up with a monster to clear its pack. If empty, dodge through an open lane or use Overdrive.',
     ],
     ['Keyboard', 'Arrows to move, T to trick, Space for Overdrive and Esc to pause.'],
   ];
@@ -815,7 +831,7 @@ async function start(stage, practice = false, preview = false, challenge = null,
   $('loading').hidden = false;
   $('home').inert = true;
   try {
-    const required = [...sky, sheet, props, flips, ...(racing ? [cast[stage]] : [])];
+    const required = [...sky, sheet, props, flips, swarm, ...(racing ? [cast[stage]] : [])];
     await Promise.all(required.map((s) => s.decode()));
   } catch {
     activeName = null;
@@ -954,6 +970,7 @@ function frame(now) {
   elapsed += Math.min(100, now - last);
   last = now;
   const oldWorld = g.world,
+    oldAliens = g.aliens,
     oldPickups = g.pickups,
     oldTokens = g.styleTokens,
     oldStyle = g.style,
@@ -981,6 +998,10 @@ function frame(now) {
     }
   }
   if (g.world !== oldWorld) musicFor(g.world);
+  if (g.aliens > oldAliens) {
+    tone(1260, 0.18, 140, 0, 'triangle', 0.095);
+    tone(640, 0.13, 1280, 0.08, 'sine', 0.045);
+  }
   if (oldPickups !== g.pickups || (!oldGuard && g.guard))
     chime(
       g.guard && !oldGuard ? [392, 523, 784] : g.notice === 'Magnet' ? [587, 880, 1175] : [330, 494, 659],
@@ -1023,7 +1044,7 @@ function frame(now) {
     canvas.height = Math.round(h * r);
     ctx.setTransform(r, 0, 0, r, 0, 0);
   }
-  draw(ctx, g, sky, activeSheet, w, h, cast[g.home], props, flips);
+  draw(ctx, g, sky, activeSheet, w, h, cast[g.home], props, flips, swarm);
   hud('coins', (g.practice ? 'Practice · ' : g.trial ? 'Trial · ' : '') + '◆ ' + g.coins);
   let status = [
     worlds[g.world],
@@ -1067,6 +1088,14 @@ function frame(now) {
                 : g.d > 34 && g.d < 64
                   ? '←  Swipe to change lanes  →'
                   : '';
+  const hunting = g.world === dangerZone && !g.bossTicks;
+  $('blaster').hidden = !hunting;
+  if (hunting) {
+    hud('blaster', '★ ' + g.blasts + ' / 3 · ' + g.aliens + ' aliens');
+    if (g.d % period < 12 && !g.blasts) hint = 'Collect the winged star';
+    else if (g.tutorial && g.t >= g.until) hint = '';
+    else if (g.notice === 'Star Blaster' && g.t < g.until) hint = 'Star Blaster · Auto fire';
+  }
   if (g.bossTicks) {
     if (g.practice) hud('coins', 'Practice');
     const [name, , , , tint] = bosses[g.home];
@@ -1179,6 +1208,7 @@ function results() {
         jump: 'Swipe up before the orange hurdle.',
         slide: 'Swipe down before the purple gate.',
         wall: 'Change lanes to avoid the red wall.',
+        alien: 'Grab the winged star to clear the alien pack.',
         drone: 'Leave the red lane before the drone arrives.',
       }[g.crash] || '') +
       '\n◆ ' +

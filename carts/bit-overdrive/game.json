@@ -4,7 +4,7 @@
   "title": "Bit: Overdrive",
   "version": "1.0.0",
   "console": "0.1",
-  "description": "Race five worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby.",
+  "description": "Race six worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby.",
   "shelf": "Arcade",
   "orientations": [
     "portrait"
@@ -12,6 +12,24 @@
   "poster": "assets/poster.png",
   "icon": "assets/icon.png",
   "assets": [
+    {
+      "path": "assets/world4.webp",
+      "lazy": true,
+      "bytes": 125948,
+      "sha256": "79fbe4d452fd11c04784bc236ed11fc88457ce7466b9c6255e90f839735b822b"
+    },
+    {
+      "path": "assets/swarm.webp",
+      "lazy": true,
+      "bytes": 43262,
+      "sha256": "3f9957a5745cd29e706844000f6c7619680212477db8e59950c4a0f1de382c05"
+    },
+    {
+      "path": "assets/inferno.webp",
+      "lazy": true,
+      "bytes": 50042,
+      "sha256": "230031ad5fb37ec154e03b3242ee3b8d316164c1fd9b7f5742092380e9ca7bc0"
+    },
     {
       "path": "assets/garage.webp",
       "lazy": true,
@@ -205,5 +223,5 @@
       "sha256": "1ab3e3e207f1d8d689d496d8fe65d5d6ae1191f4841b03da66b81f8e28508180"
     }
   ],
-  "contentVersion": "2fc5c883ee19795fb700f778c9caa05e629e90401de6819b9442bf6243b7f8a7"
+  "contentVersion": "0b70cbad2b07fd641c77fb6cc612a3375bded5682fa0eb5cb4c04029ef7449b0"
 }

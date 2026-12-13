@@ -6,6 +6,7 @@ const tunes = [
   [144, 40, [0, 0, 3, 5], [12, 12, 19, 15, 12, 10, 12, 7, 15, 19, 17, 15, 10, 12, 7, 10], 'sawtooth'],
   [106, 54, [0, 5, 9, 7], [24, 23, 19, 16, 14, 16, 19, 11, 9, 12, 16, 19, 21, 19, 16, 14], 'sine'],
   [128, 43, [0, 10, 8, 5], [19, 22, 24, 27, 26, 22, 19, 17, 15, 17, 19, 24, 22, 19, 14, 12], 'triangle'],
+  [152, 41, [0, 1, 8, 7], [12, 19, 13, 12, 20, 25, 24, 19, 15, 22, 20, 19, 13, 12, 7, 11], 'triangle'],
 ];
 export function soundtrack(ctx, world) {
   const [tempo, key, roots, melody, wave] = tunes[world];
@@ -57,6 +58,7 @@ export function soundtrack(ctx, world) {
         [0, 3, 8, 11],
         [0, 5, 9, 14],
         [0, 4, 7, 10],
+        [0, 3, 6, 12],
       ][world].indexOf(n);
       if (beat !== -1) {
         const note = melody[(bar % 4) * 4 + beat] + (bar >= 4 && beat === 2 ? 12 : 0);

@@ -1131,3 +1131,15 @@ dialog:has(.difficulty) #details {
     font-size: 14px;
   }
 }
+#blaster {
+  position: absolute;
+  top: 22%;
+  left: 4%;
+  color: #86ffff;
+  background: #170d3fea;
+  border: 1px solid #57faff;
+  border-radius: 12px;
+  padding: 0.8cqh 2cqw;
+  font-size: min(3.4cqw, 1.72cqh);
+  pointer-events: none;
+}
