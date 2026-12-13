@@ -9,6 +9,7 @@ import {
   arc,
   droneLane,
   bosses,
+  dangerZone,
 } from '../../carts/bit-overdrive/code.js';
 const { sin, cos, PI } = Math,
   turn = 2 * PI,
@@ -20,6 +21,7 @@ const colors = [
   ['#483342', '#593b37', '#ffb43d'],
   ['#daf4ff', '#abd9fa', '#1481bd'],
   ['#281848', '#433874', '#9c93ff'],
+  ['#342246', '#553355', '#ff9044'],
 ];
 function path(d, g) {
   if (g.arena && d >= g.arena) {
@@ -66,7 +68,7 @@ function segment(g, z) {
   if (cache[slot]?.z !== z) cache[slot] = { z, info: layout(g, z), near: path(z, g), far: path(z + 1.02, g) };
   return cache[slot];
 }
-export function draw(c, g, sky, runner, W, H, villain, props, flips) {
+export function draw(c, g, sky, runner, W, H, villain, props, flips, swarm) {
   const origin = path(g.d, g),
     a = origin.a,
     f = H * 0.49,
@@ -78,7 +80,14 @@ export function draw(c, g, sky, runner, W, H, villain, props, flips) {
   c.rotate(a - origin.bank * 0.56);
   const k = 1 + 2.1 * Math.abs(sin(a - origin.bank * 0.56));
   const fade = g.changed ? Math.min(1, (g.t - g.changed) / 40) : 1;
-  if (fade < 1) c.drawImage(sky[(g.world + 4) % 5], -W * k * 0.54, -H * k * 0.51, W * k * 1.08, H * k * 1.06);
+  if (fade < 1)
+    c.drawImage(
+      sky[(g.world + sky.length - 1) % sky.length],
+      -W * k * 0.54,
+      -H * k * 0.51,
+      W * k * 1.08,
+      H * k * 1.06,
+    );
   c.globalAlpha = fade;
   c.drawImage(sky[g.world], -W * k * 0.54, -H * k * 0.51, W * k * 1.08, H * k * 1.06);
   c.restore();
@@ -130,6 +139,10 @@ export function draw(c, g, sky, runner, W, H, villain, props, flips) {
     c.ellipse(0.03, 0.015, r, 0.19 * r, 0, 0, turn);
     c.fill();
   }
+  function sprite(cell, x, y, size) {
+    const w = swarm.height;
+    c.drawImage(swarm, cell * w, 0, w, w, x - size / 2, y - size / 2, size, size);
+  }
   function item(o) {
     const p = project(o.z);
     if (p.depth < 2 || (o.boss && (o.z !== g.waves[g.hits]?.z || o.z - g.d > 32))) return;
@@ -147,7 +160,22 @@ export function draw(c, g, sky, runner, W, H, villain, props, flips) {
       c.fillStyle = color;
       c.fillRect(x, y, w, h);
     };
-    if (powers[o.type]) {
+    if (o.type === 'alien' || o.type === 'blaster') {
+      const star = o.type === 'blaster';
+      shadow(0.81);
+      c.translate(0, -1.22 + 0.13 * sin(g.t * 0.12 + o.z + lane));
+      c.rotate(0.085 * sin(g.t * 0.09 + lane));
+      if (star) {
+        c.shadowColor = '#4cffff';
+        c.shadowBlur = 13;
+        c.strokeStyle = '#bfffff';
+        c.lineWidth = 0.05;
+        c.beginPath();
+        c.arc(0, 0, 0.94 + 0.07 * sin(g.t * 0.15), 0, turn);
+        c.stroke();
+      }
+      sprite(star ? 2 : o.variant, 0, 0, star ? 1.85 : 2.17);
+    } else if (powers[o.type]) {
       shadow(0.51);
       c.translate(0, -1 + 0.08 * sin(g.t / 10));
       prop({ guard: 5, magnet: 6, rush: 7 }[o.type], 1.62);
@@ -232,6 +260,8 @@ export function draw(c, g, sky, runner, W, H, villain, props, flips) {
     if (!landmark) {
       c.scale(side, 1);
       prop(z % 24 === 0 ? 13 : 14, 2.8, 0.65);
+    } else if (world === dangerZone) {
+      prop(10, 6, 1.8);
     } else if (world === 4) prop(12, 5, 2 + 0.15 * sin(g.t / 25 + z));
     else prop(8 + world, 8, 2);
     c.restore();
@@ -431,6 +461,42 @@ export function draw(c, g, sky, runner, W, H, villain, props, flips) {
     c.arc(x, y - jump - size * 0.39, size * 0.5, 0, turn);
     c.fill();
     c.stroke();
+  }
+  if (g.world === dangerZone && !g.bossTicks) {
+    const muzzleX = x + size * 0.34,
+      muzzleY = y - jump - size * 0.72;
+    const age = g.t - (g.burstFx?.t ?? -100);
+    if (age < 22) {
+      c.save();
+      c.globalAlpha = 1 - age / 22;
+      c.shadowColor = '#1aefff';
+      c.shadowBlur = 9;
+      for (const foe of g.burstFx.pack) {
+        const dest = project(Math.max(g.d + 4, foe.z));
+        const tx = dest.x + foe.lane * 2 * dest.s,
+          ty = surface(dest, foe.lane * 2) - 1.22 * dest.s;
+        if (age < 11) {
+          c.beginPath();
+          c.moveTo(muzzleX, muzzleY);
+          c.lineTo(tx, ty);
+          c.strokeStyle = '#08dafa';
+          c.lineWidth = 7;
+          c.stroke();
+          c.strokeStyle = 'white';
+          c.lineWidth = 3;
+          c.stroke();
+        }
+        c.fillStyle = age < 5 ? '#fff' : '#ffdc50';
+        for (let j = 0; j < 9; j++) {
+          const radius = dest.s * (0.3 + age * 0.09);
+          c.beginPath();
+          c.arc(tx + radius * cos((j * turn) / 9), ty + radius * sin((j * turn) / 9), dest.s * 0.13, 0, turn);
+          c.fill();
+        }
+      }
+      c.restore();
+    }
+    if (g.blasts || age < 11) sprite(2, muzzleX, muzzleY + sin(g.t * 0.14) * 3, size * 0.33);
   }
   runnerPose(c, g, runner, x, y - jump, size, flips);
   if (g.spark) {

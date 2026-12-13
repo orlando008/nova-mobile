@@ -24,7 +24,11 @@ import {
   equip,
   earnings,
   worlds,
+  dangerZone,
+  period,
   tour,
+  legendaryTour,
+  tourOpen,
   tourRun,
   bosses,
   awardTour,
@@ -46,8 +50,10 @@ let props,
   activeSheet,
   activeName,
   loading = false;
-const cast = Array.from({ length: 6 }, (_, i) => img('boss' + i));
-const sky = [img('sea'), ...Array.from({ length: 4 }, (_, i) => img('world' + i))],
+const trophyArt = img('boss5'),
+  swarm = img('swarm');
+const cast = bosses.map((_, i) => img(i === dangerZone ? 'inferno' : 'boss' + i));
+const sky = [img('sea'), ...Array.from({ length: worlds.length - 1 }, (_, i) => img('world' + i))],
   sprites = crew.map((_, i) => img('runner' + i));
 const portraits = crew.map((_, i) => img('skin' + i));
 
@@ -62,6 +68,7 @@ let save = {
     wearing: [],
     music: true,
     records: [],
+    legendaryRecords: [],
     home: 0,
     missions: { values: [0, 0, 0], round: 0 },
     bank: 0,
@@ -150,7 +157,7 @@ function select(i) {
   const [name, cost, ability, color] = crew[id],
     owned = save.owned.includes(id);
   $('name').textContent = wearing(id) ? legends[id][0] : name;
-  $('name').style.color = wearing(id) ? legends[id][2] : color;
+  $('home').style.setProperty('--runner', wearing(id) ? legends[id][2] : color);
   $('hero').src = (wearing(id) ? portraits : sprites)[id].src;
   $('skill').textContent = ability;
   if (!owned) $('skill').textContent = ability + ' · ◆ ' + cost.toLocaleString();
@@ -193,6 +200,7 @@ function goals() {
   for (const [i, [label, target, amount]] of missionSet(progress.round).entries()) {
     const val = progress.values[i];
     const row = document.createElement('div');
+    row.className = 'mission';
     row.textContent = label + '  ' + val + ' / ' + target;
     const chip = document.createElement('span');
     chip.textContent = val === target ? '✓ Paid' : '◆ ' + amount;
@@ -216,6 +224,8 @@ $('world').onclick = () => {
   panel('Start world', 'Choose where to begin. Worlds change every 360 m.', 'Back', menu);
   worlds.forEach((name, i) => {
     const b = document.createElement('button');
+    b.className = 'destination';
+    b.setAttribute('aria-pressed', i === save.home);
     b.textContent = (i === save.home ? '✓  ' : '') + name;
     b.style.backgroundImage = 'linear-gradient(#06081d55,#06081dbb),url("' + sky[i].src + '")';
     b.onclick = () => {
@@ -349,53 +359,69 @@ function challengeResults() {
   }
 }
 $('challenges').onclick = challengeHub;
-function practiceMap() {
+function practiceMap(remix = false) {
   dialog.close();
   panel(
-    'Boss practice',
+    remix ? 'Legendary bosses' : 'Boss practice',
     'Choose a rival. Dodge each wave to return a pulse. Practice never changes your progress.',
     'Tour map',
-    tourMap,
+    () => tourMap(remix),
   );
   bosses.forEach(([name, , , gap, color], i) => {
     const b = document.createElement('button');
     b.className = 'rival';
+    b.disabled = remix && !tourOpen(save, i, true);
     b.style.borderColor = color;
     const pic = cast[i].cloneNode();
     pic.alt = '';
     b.append(pic, document.createTextNode(name + ' · ' + worlds[i]));
     b.onclick = () => {
       dialog.close();
-      start(i, true);
+      start(i, true, false, null, remix);
     };
     $('details').append(b);
   });
 }
-function tourMap() {
+function tourMap(remix = false) {
   if (dialog.open) dialog.close();
   g = null;
-  const total = save.records.reduce((sum, r) => sum + (r?.stars || 0), 0);
+  const records = remix ? save.legendaryRecords : save.records;
+  const total = records.reduce((sum, r) => sum + (r?.stars || 0), 0);
   panel(
     'World Tour',
     crew[id][0] +
       '   ·   ' +
       total +
-      ' / 15 stars' +
+      ' / ' +
+      tour.length * 3 +
+      ' stars' +
       (save.owned.includes(id) ? '' : '   ·   Practice') +
-      '\nFinish each stop to open the next.',
+      (remix
+        ? '\nBeat each normal stop to unlock its rematch.'
+        : '\nFinish a stop to unlock its Legendary race.'),
     'Runner select',
     menu,
   );
+  const tabs = document.createElement('div');
+  tabs.className = 'difficulty';
+  for (const hard of [false, true]) {
+    const tab = document.createElement('button');
+    tab.textContent = hard ? '★ Legendary' : 'Normal';
+    tab.setAttribute('aria-pressed', hard === remix);
+    tab.onclick = () => tourMap(hard);
+    tabs.append(tab);
+  }
+  $('details').append(tabs);
   const practice = document.createElement('button');
   practice.className = 'route';
   practice.textContent = 'Boss practice  ›';
-  practice.onclick = practiceMap;
-  $('details').append(practice);
-  tour.forEach(({ distance }, i) => {
-    const r = save.records[i],
-      locked = i > 0 && !save.records[i - 1];
+  practice.onclick = () => practiceMap(remix);
+  const routes = remix ? legendaryTour : tour;
+  routes.forEach(({ distance }, i) => {
+    const r = records[i],
+      locked = !tourOpen(save, i, remix);
     const b = document.createElement('button');
-    b.className = 'stop';
+    b.className = remix ? 'stop rematch' : 'stop';
     b.disabled = locked;
     b.style.backgroundImage = 'linear-gradient(90deg,#080c24ef,#0d113ba6),url("' + sky[i].src + '")';
     b.innerHTML =
@@ -408,38 +434,44 @@ function tourMap() {
       ' · ' +
       distance +
       ' m</em><em>' +
-      (locked ? 'Locked' : r?.boss ? seconds(r.time) : 'Start ›') +
+      (locked ? (remix ? 'Beat normal' : 'Locked') : r?.boss ? seconds(r.time) : 'Start ›') +
       '</em>';
-    b.onclick = () => briefing(i);
+    b.onclick = () => briefing(i, remix);
     $('details').append(b);
   });
+  if (!remix || save.records.some((r) => r?.stars)) $('details').append(practice);
 }
-function briefing(i) {
+function briefing(i, remix = false) {
+  if (!tourOpen(save, i, remix)) return;
   dialog.close();
   const practice = !save.owned.includes(id);
-  const { distance, target } = tour[i];
+  const { distance, target } = (remix ? legendaryTour : tour)[i];
   panel(
     worlds[i],
-    crew[id][0] +
+    (remix ? '★ LEGENDARY · Faster route and boss\n' : '') +
+      crew[id][0] +
       '  ·  ' +
       distance +
       ' m\n' +
       bosses[i][0] +
       ' · ' +
       bosses[i][1] +
-      '\nDodge each wave to return a pulse.\n\n★  Cross the finish line\n★  Finish with ' +
+      (i === dangerZone
+        ? '\nGrab winged stars for 3 blasts. Line up with an alien to clear its pack. Each alien pays 1 token.'
+        : '\nDodge each wave to return a pulse.') +
+      '\n\n★  Cross the finish line\n★  Finish with ' +
       target +
       ' tokens\n★  Finish without a shield save or shadow dash\n\n' +
       (practice ? 'Free trial · No records, rewards or unlocks.' : 'Earn 100 tokens for each new best star.'),
-    practice ? 'Practice' : 'Race',
-    () => start(i),
+    practice ? 'Practice' : remix ? 'Race Legendary' : 'Race',
+    () => start(i, false, false, null, remix),
   );
   const pic = cast[i].cloneNode();
   pic.className = 'portrait';
   $('details').append(pic);
   $('back').hidden = false;
   $('back').textContent = 'Tour map';
-  $('back').onclick = tourMap;
+  $('back').onclick = () => tourMap(remix);
 }
 function styleSummary() {
   return (
@@ -466,14 +498,18 @@ function tourResults() {
   const next = i + 1;
   const success = g.finished;
   const clear = success && !g.trial;
-  const again = () => start(i, g.practice);
+  const remix = g.remix;
+  const advance = clear && next < tour.length && tourOpen(save, next, remix);
+  const again = () => start(i, g.practice, false, null, remix);
   const title = !success
     ? 'Try again'
     : g.trial
       ? 'Practice clear'
-      : next === tour.length
-        ? 'Tour complete'
-        : 'Stage clear';
+      : remix
+        ? 'Legendary clear'
+        : next === tour.length
+          ? 'Tour complete'
+          : 'Stage clear';
   const stats = g.practice
     ? seconds(g.t) + ' · ' + g.hits + ' pulses returned'
     : success
@@ -486,32 +522,43 @@ function tourResults() {
         '   ·   +' +
         result.bonus +
         ' star bonus'
-      : g.bossTicks
-        ? 'Watch the cue and dodge when it turns gold.'
-        : 'Collect ' + tour[i].target + ' tokens for a star';
+      : g.crash === 'alien'
+        ? 'Collect winged stars for three automatic blasts.'
+        : g.bossTicks
+          ? 'Watch the cue and dodge when it turns gold.'
+          : 'Collect ' + g.target + ' tokens for a star';
   panel(
     title,
-    (g.bossTicks
-      ? bosses[i][0] + (success ? ' defeated' : ' · ' + g.hits + '/' + g.waves.length + ' waves')
-      : worlds[i]) +
+    (remix ? '★ Legendary · ' : '') +
+      (g.bossTicks
+        ? bosses[i][0] + (success ? ' defeated' : ' · ' + g.hits + '/' + g.waves.length + ' waves')
+        : worlds[i]) +
       '\n' +
       stats +
+      (i === dangerZone && !g.practice ? ' · ' + g.aliens + ' aliens cleared' : '') +
       '\n' +
       note +
       styleSummary(),
-    clear && next < tour.length ? 'Next stop' : 'Race again',
-    clear && next < tour.length ? () => briefing(next) : again,
+    advance ? 'Next stop' : 'Race again',
+    advance ? () => briefing(next, remix) : again,
   );
   const row = document.createElement('div');
   row.className = 'medals';
   if (success) {
-    const trophy = cast[5].cloneNode();
+    const trophy = trophyArt.cloneNode();
     trophy.className = 'portrait';
     $('details').append(trophy);
   }
   row.textContent = g.practice ? '' : medals(result?.stars ?? 0);
   $('details').append(row);
-  if (clear && next < tour.length) {
+  if (clear && !remix) {
+    const rematch = document.createElement('button');
+    rematch.className = 'rematch';
+    rematch.textContent = result.unlocked ? '★ Legendary unlocked · Try it' : '★ Race Legendary';
+    rematch.onclick = () => briefing(i, true);
+    $('details').append(rematch);
+  }
+  if (advance) {
     const retry = document.createElement('button');
     retry.textContent = 'Race again';
     retry.onclick = () => {
@@ -523,10 +570,10 @@ function tourResults() {
   const map = document.createElement('button');
   map.className = 'route';
   map.textContent = g.practice ? 'Boss practice' : 'Tour map';
-  map.onclick = g.practice ? practiceMap : tourMap;
+  map.onclick = () => (g.practice ? practiceMap(remix) : tourMap(remix));
   $('details').append(map);
 }
-$('tour').onclick = tourMap;
+$('tour').onclick = () => tourMap();
 function menu() {
   if (g && !g.trial) persist();
   musicFor(null);
@@ -539,6 +586,7 @@ function menu() {
 function panel(title, info, ok, fn) {
   musicFor(null);
   $('details').replaceChildren();
+  dialog.scrollTop = 0;
   paused = true;
   gesture = null;
   $('title').textContent = title;
@@ -558,9 +606,40 @@ dialog.oncancel = (e) => {
   if (g && !g.dead && !g.finished) resume();
   else menu();
 };
-const tips =
-  'Swipe left or right to change lanes. Swipe up to jump orange barriers and down to slide under purple gates. Dodge red walls and drones. Gold ramps launch automatically.\n\nThe blue shield saves one crash. The pink magnet draws tokens for at least 7 seconds. » gives 4 seconds of protected speed.\n\nCollect 20 tokens, then double tap or press Overdrive to burst through obstacles.\n\nTap or swipe diagonally upward in the air to trick. Land cleanly for 2 tokens. Dodge at the last instant for a near miss and 1 token. Link moves within 3.5 seconds for up to 5× points. Shield saves break the chain.\n\nKeyboard · Arrows, T for tricks, Space and Esc';
-$('help').onclick = () => panel('How to play', tips, 'Got it', menu);
+$('help').onclick = () => {
+  panel('How to play', '', 'Got it', menu);
+  const tips = [
+    [
+      'Swipe to steer',
+      'Move left or right to dodge walls and drones. Swipe up over orange barriers and down under purple gates. Gold ramps launch you automatically.',
+    ],
+    [
+      'Collect power-ups',
+      'A shield saves one crash. Magnets draw in tokens for at least 7 seconds. Speed boosts protect you for 4 seconds.',
+    ],
+    [
+      'Fire up Overdrive',
+      'Collect 20 tokens, then double tap or press Overdrive to burst through obstacles.',
+    ],
+    [
+      'Chain tricks',
+      'Tap or swipe diagonally up in midair. Land for 2 tokens or dodge at the last instant for 1. Link moves within 3.5 seconds for up to 5× points. Shield saves break the chain.',
+    ],
+    [
+      'Danger Zone',
+      'Collect winged stars to load three automatic blasts. Line up with a monster to clear its pack. If empty, dodge through an open lane or use Overdrive.',
+    ],
+    ['Keyboard', 'Arrows to move, T to trick, Space for Overdrive and Esc to pause.'],
+  ];
+  for (const [name, text] of tips) {
+    const tip = document.createElement('div'),
+      heading = document.createElement('strong');
+    tip.className = 'tip';
+    heading.textContent = name;
+    tip.append(heading, text);
+    $('details').append(tip);
+  }
+};
 function wardrobe() {
   const [name, trail, color] = legends[id];
   const owned = save.skins.includes(id),
@@ -628,28 +707,66 @@ function wardrobe() {
   $('back').hidden = false;
 }
 $('skins').onclick = wardrobe;
+const partColors = ['#ff9957', '#ff6687', '#47dfff', '#ffda52', '#9ef95b'];
 function workshop() {
-  panel('Upgrades', '◆ ' + save.bank.toLocaleString() + ' available · All owned runners', 'Done', menu);
-  upgrades.forEach(([name, describe], i) => {
-    const level = save.levels[i],
-      price = prices[level];
+  panel('Upgrade shop', '', 'Done', menu);
+  const balance = document.createElement('strong');
+  balance.className = 'balance';
+  balance.setAttribute('role', 'status');
+  $('info').append('For all owned runners', balance);
+  function updateBalance() {
+    balance.textContent = '◆ ' + save.bank.toLocaleString();
+    $('bank').textContent = balance.textContent;
+  }
+  updateBalance();
+  const cards = upgrades.map(([name, describe], i) => {
     const button = document.createElement('button');
     button.className = 'upgrade';
-    const cost = document.createElement('span'),
-      detail = document.createElement('div');
-    cost.textContent = price ? '◆ ' + price : 'MAX';
-    detail.textContent = (price ? 'Next · ' : '') + describe(price ? level + 1 : level);
-    button.append(cost, name + '  ' + level + '/5', detail);
-    button.disabled = !price || save.bank < price;
+    button.style.setProperty('--part', partColors[i]);
+    button.style.setProperty('--slot', i * 25 + '%');
+    button.innerHTML =
+      '<i aria-hidden="true"></i><strong></strong><small></small><div class="levels" aria-hidden="true"></div><span></span>';
+    const [icon, label, effect, meter, cost] = button.children;
+    label.textContent = name;
+    for (let n = 0; n < prices.length; n++) meter.append(document.createElement('i'));
+    function render() {
+      const level = save.levels[i],
+        price = prices[level];
+      const benefit = describe(price ? level + 1 : level);
+      effect.textContent = (price ? 'Next · ' : '') + benefit;
+      cost.textContent = price ? '◆ ' + price : 'MAX';
+      meter.dataset.level = level + '/' + prices.length;
+      Array.from(meter.children).forEach((pip, j) => pip.classList.toggle('filled', j < level));
+      button.disabled = !price || save.bank < price;
+      button.classList.toggle('maxed', !price);
+      button.setAttribute(
+        'aria-label',
+        name +
+          ', level ' +
+          level +
+          ', ' +
+          effect.textContent +
+          ', ' +
+          (price ? price + ' tokens' : 'maximum level'),
+      );
+    }
     button.onclick = () => {
-      if (buyUpgrade(save, i)) {
-        persist();
-        tone(580, 0.21, 1120);
-        $('bank').textContent = '◆ ' + save.bank.toLocaleString();
+      if (!buyUpgrade(save, i)) return;
+      persist();
+      tone(580, 0.21, 1120);
+      updateBalance();
+      cards.forEach((refresh) => refresh());
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        icon.animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(1.17) rotate(-10deg)' }, { transform: 'scale(1)' }],
+          { duration: 390 },
+        );
+        meter.animate([{ filter: 'brightness(3)' }, { filter: 'brightness(1)' }], { duration: 650 });
       }
-      workshop();
     };
     $('details').append(button);
+    render();
+    return render;
   });
 }
 $('shop').onclick = workshop;
@@ -698,7 +815,8 @@ $('pause').onclick = pause;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
-async function start(stage, practice = false, preview = false, challenge = null) {
+async function start(stage, practice = false, preview = false, challenge = null, remix = false) {
+  if (remix && !tourOpen(save, stage, true)) return;
   const racing = Number.isInteger(stage);
   const chosen = id;
   const legendary = preview || wearing(id);
@@ -713,7 +831,7 @@ async function start(stage, practice = false, preview = false, challenge = null)
   $('loading').hidden = false;
   $('home').inert = true;
   try {
-    const required = [...sky, sheet, props, flips, ...(racing ? [cast[stage]] : [])];
+    const required = [...sky, sheet, props, flips, swarm, ...(racing ? [cast[stage]] : [])];
     await Promise.all(required.map((s) => s.decode()));
   } catch {
     activeName = null;
@@ -738,8 +856,9 @@ async function start(stage, practice = false, preview = false, challenge = null)
   g = challenge
     ? challengeRun(id, challenge, trial)
     : racing
-      ? tourRun(id, stage, trial, practice)
+      ? tourRun(id, stage, trial, practice, remix)
       : create(id, Math.floor(Math.random() * 4294967296), save.home, tutorial);
+  $('race').classList.toggle('rematch', !!g.remix);
   g.trial = trial;
   g.startBank = save.bank;
   g.crown = !!(save.crowns[id] && save.crowned[id]) || !!(challenge?.crown && !save.crowns[id]);
@@ -851,6 +970,7 @@ function frame(now) {
   elapsed += Math.min(100, now - last);
   last = now;
   const oldWorld = g.world,
+    oldAliens = g.aliens,
     oldPickups = g.pickups,
     oldTokens = g.styleTokens,
     oldStyle = g.style,
@@ -878,6 +998,10 @@ function frame(now) {
     }
   }
   if (g.world !== oldWorld) musicFor(g.world);
+  if (g.aliens > oldAliens) {
+    tone(1260, 0.18, 140, 0, 'triangle', 0.095);
+    tone(640, 0.13, 1280, 0.08, 'sine', 0.045);
+  }
   if (oldPickups !== g.pickups || (!oldGuard && g.guard))
     chime(
       g.guard && !oldGuard ? [392, 523, 784] : g.notice === 'Magnet' ? [587, 880, 1175] : [330, 494, 659],
@@ -920,7 +1044,7 @@ function frame(now) {
     canvas.height = Math.round(h * r);
     ctx.setTransform(r, 0, 0, r, 0, 0);
   }
-  draw(ctx, g, sky, activeSheet, w, h, cast[g.home], props, flips);
+  draw(ctx, g, sky, activeSheet, w, h, cast[g.home], props, flips, swarm);
   hud('coins', (g.practice ? 'Practice · ' : g.trial ? 'Trial · ' : '') + '◆ ' + g.coins);
   let status = [
     worlds[g.world],
@@ -938,7 +1062,7 @@ function frame(now) {
       '   ·   ◆ ' +
       g.coins +
       '/' +
-      tour[g.home].target +
+      g.target +
       '   ·   ' +
       (g.saves ? 'Save used' : 'Clean') +
       (g.guard ? '   S' : '') +
@@ -964,6 +1088,14 @@ function frame(now) {
                 : g.d > 34 && g.d < 64
                   ? '←  Swipe to change lanes  →'
                   : '';
+  const hunting = g.world === dangerZone && !g.bossTicks;
+  $('blaster').hidden = !hunting;
+  if (hunting) {
+    hud('blaster', '★ ' + g.blasts + ' / 3 · ' + g.aliens + ' aliens');
+    if (g.d % period < 12 && !g.blasts) hint = 'Collect the winged star';
+    else if (g.tutorial && g.t >= g.until) hint = '';
+    else if (g.notice === 'Star Blaster' && g.t < g.until) hint = 'Star Blaster · Auto fire';
+  }
   if (g.bossTicks) {
     if (g.practice) hud('coins', 'Practice');
     const [name, , , , tint] = bosses[g.home];
@@ -975,7 +1107,7 @@ function frame(now) {
     $('course').max = 32;
     $('course').value = wave ? Math.min(32, left) : 0;
     $('course').style.accentColor = tint;
-    const ready = left <= (16 + g.home) * 0.57;
+    const ready = left <= g.bossPace * 0.57;
     hint = !wave
       ? '★  ' + name + ' defeated'
       : left > 32 && g.hits === 0
@@ -997,7 +1129,7 @@ function frame(now) {
     $('status').style.color = '';
     $('course').style.accentColor = '';
   }
-  hud('status', status);
+  hud('status', g.remix ? '★ Legendary · ' + status : status);
   hud('hint', hint);
   const inTrick = g.move && g.t - g.move.start < g.move.duration;
   const recent = g.feat && g.t - g.feat.t < 60;
@@ -1076,6 +1208,7 @@ function results() {
         jump: 'Swipe up before the orange hurdle.',
         slide: 'Swipe down before the purple gate.',
         wall: 'Change lanes to avoid the red wall.',
+        alien: 'Grab the winged star to clear the alien pack.',
         drone: 'Leave the red lane before the drone arrives.',
       }[g.crash] || '') +
       '\n◆ ' +

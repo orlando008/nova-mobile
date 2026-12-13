@@ -6,7 +6,7 @@
     <title>Bit: Overdrive</title>
     <meta property="og:title" content="Bit: Overdrive" />
     <meta
-      property="og:description" content="Race five worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby."
+      property="og:description" content="Race six worlds, collect power-ups and finish missions to unlock Magic, Jumper and Toby."
     />
     <meta property="og:image" content="../../carts/bit-overdrive/assets/poster.png" />
     <link rel="stylesheet" href="style.css" />
@@ -26,17 +26,35 @@
           <h2 id="name"></h2>
           <div id="skill"></div>
           <div id="crew"></div>
-          <div id="actions"><button class="go" id="trial" hidden>Free trial</button><button class="go" id="play"></button></div><button id="missions">Missions</button><button id="skins">✦ Skins</button><button id="shop">Upgrades</button><button id="help">Help</button>
+          <div id="actions"><button class="go" id="trial" hidden>Free trial</button><button class="go" id="play"></button></div>
+          <div id="dock">
+            <button id="missions">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4v19h16V3h-4M9 2h6v4H9zM8 14l3 3 5-6"/></svg>
+              Missions
+            </button>
+            <button id="skins">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>
+              Skins
+            </button>
+            <button id="shop" aria-label="Upgrade shop">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9M3 4h18l2 5a3.7 3.7 0 0 1-7.3 0 3.7 3.7 0 0 1-7.4 0A3.7 3.7 0 0 1 1 9ZM10 21v-6h4v6"/></svg>
+              Shop
+            </button>
+            <button id="help">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></svg>
+              Help
+            </button>
+          </div>
         </footer>
       </section>
       <section id="race" hidden>
         <canvas></canvas>
         <nav><b id="coins"></b><b id="meters"></b><button id="pause" aria-label="Pause">II</button></nav>
-        <progress aria-label="Course progress" id="course" hidden></progress><div id="status"></div><div id="hint"></div>
+        <progress aria-label="Course progress" id="course" hidden></progress><div id="status"></div><div id="blaster" hidden></div><div id="hint"></div>
         <div id="scoreboard"><span id="styleScore"></span><span id="combo"></span><div id="meter"></div></div><div id="feat"></div><button id="boost">Overdrive</button>
       </section>
       <div id="loading" role="status" hidden>Loading course…</div>
-      <dialog>
+      <dialog aria-labelledby="title">
         <h2 id="title"></h2>
         <p id="info"></p><div id="details"></div>
         <button class="go" id="ok"></button><button id="back">Runner select</button>

@@ -27,10 +27,10 @@ export function unlock(save, id) {
   return true;
 }
 export const upgrades = [
-  ['Overdrive', (level) => '+' + level * 0.5 + ' seconds per burst'],
-  ['Magnet', (level) => '+' + level + ' seconds per pickup'],
+  ['Overdrive', (level) => '+' + level * 0.5 + ' s per burst'],
+  ['Magnet', (level) => '+' + level + ' s per pickup'],
   ['Shield cell', (level) => 'Shield after ' + (70 - level * 10) + ' tokens without one'],
-  ['Token bonus', (level) => '+' + level * 20 + '% on collected tokens'],
+  ['Token bonus', (level) => '+' + level * 20 + '% token payout'],
   ['Head start', (level) => 'Start with ' + level * 2 + ' / 20 charge'],
 ];
 export const prices = [50, 125, 250, 450, 750];
@@ -58,8 +58,16 @@ export const period = 360,
   length = 108;
 export const lip = 240,
   landing = 264;
-export const worlds = ['Pixel Paradise', 'Circuit City', 'Overclock Foundry', 'Frozen Cache', 'Cosmic Core'];
-export const powers = { guard: 'Shield', magnet: 'Magnet', rush: 'Speed boost' };
+export const worlds = [
+  'Pixel Paradise',
+  'Circuit City',
+  'Overclock Foundry',
+  'Frozen Cache',
+  'Cosmic Core',
+  'Danger Zone',
+];
+export const dangerZone = worlds.indexOf('Danger Zone');
+export const powers = { guard: 'Shield', magnet: 'Magnet', rush: 'Speed boost', blaster: 'Star Blaster' };
 
 // Sample independently of the obstacle RNG so drawing ahead never changes a run.
 export function layout(g, d) {
@@ -79,7 +87,7 @@ export function layout(g, d) {
     loop,
     ramp,
     curve: intro ? 1 : (hash & 2 ? 1 : -1) * (0.68 + (hash % 53) / 100),
-    world: g?.finish ? g.home : ((g?.home ?? 0) + Math.max(0, cycle)) % 5,
+    world: g?.finish ? g.home : ((g?.home ?? 0) + Math.max(0, cycle)) % worlds.length,
   };
 }
 export function flight(d, g) {
@@ -140,6 +148,8 @@ export function create(id, seed, home = 0, tutorial = true) {
     magnet: 0,
     rush: 0,
     pickups: 0,
+    blasts: 0,
+    aliens: 0,
     counted: [0, 0, 0],
     bonus: 0,
     d: 0,
@@ -180,7 +190,7 @@ export function create(id, seed, home = 0, tutorial = true) {
 function fill(g) {
   while (g.next < g.d + 125 && (!g.finish || g.next < g.finish)) {
     const z = g.next,
-      { p, loop, ramp, cycle } = layout(g, z);
+      { p, loop, ramp, cycle, world } = layout(g, z);
     g.next += 6;
     if (g.arena && z >= g.arena) {
       const wave = g.waves.find((w) => w.z === z);
@@ -197,7 +207,14 @@ function fill(g) {
       g.items.push({ z, lane: 0, type: 'coin' });
       continue;
     }
-    const guided = g.tutorial && cycle === 0;
+    const danger = world === dangerZone;
+    const guided = !danger && g.tutorial && cycle === 0;
+    // Refill before each group, including the center line through loops and jumps.
+    if (danger && p % 90 === 12) {
+      const straight = (p < ramp || p > ramp + 30) && (p < loop - 18 || p > loop + length + 24);
+      g.items.push({ z, lane: p === 12 || !straight ? 0 : lane, type: 'blaster' });
+      continue;
+    }
     if (p >= ramp && p <= ramp + 30) {
       if (p < ramp + 24) g.items.push({ z, lane: 0, type: 'coin' });
       continue;
@@ -212,6 +229,15 @@ function fill(g) {
         lane: z === 48 ? 0 : z === 282 ? -1 : lane,
         type: z === 282 ? 'guard' : z === 48 ? 'magnet' : ['guard', 'magnet', 'rush'][(g.seed >>> 10) % 3],
       });
+      continue;
+    }
+    // Keep a mixture of regular obstacles and packs on the safe straightaways.
+    if (danger && p % 30 === 0 && (g.remix || p % 90 !== 0)) {
+      const swarm = p % 90 === 30 && (g.remix || p === 30);
+      for (let x = -1; x <= 1; x++) {
+        if (swarm || x !== lane)
+          g.items.push({ z, lane: x, type: 'alien', variant: (x + 1 + z / 30 + cycle) % 2 });
+      }
       continue;
     }
     if ((guided && z === 300) || (!guided && p % 30 === 0 && (g.seed >>> 7) % 6 === 0)) {
@@ -319,9 +345,11 @@ export function tick(g) {
   const { p, loop: entry, ramp } = layout(g, g.d);
   const takeoff = height(g);
   const loop = p >= entry && p < entry + length;
-  g.d += ((loop ? 36 : Math.min(25, 14 + g.d / 140)) * (g.boost ? 1.35 : g.rush ? 1.22 : 1)) / 60;
+  g.d +=
+    ((loop ? 36 : Math.min(25, 14 + g.d / 140) + (g.remix ? 3 : 0)) * (g.boost ? 1.35 : g.rush ? 1.22 : 1)) /
+    60;
   if (g.arena && g.d >= g.arena) {
-    const pace = 16 + g.home;
+    const pace = g.bossPace;
     g.d = g.arena + (++g.bossTicks * pace) / 60;
   }
   if (g.finish && g.d >= g.finish) {
@@ -331,6 +359,7 @@ export function tick(g) {
   const world = layout(g, g.d).world;
   if (g.world !== world) {
     g.world = world;
+    g.blasts = 0;
     g.changed = g.t;
     g.notice = worlds[world];
     g.until = g.t + 85;
@@ -339,8 +368,22 @@ export function tick(g) {
     g.launchHeight = takeoff;
     g.extra = false;
     g.air = g.slide = 0;
-    g.notice = ['Lagoon leap', 'Skybridge', 'Lava leap', 'Glacier gap', 'Orbital leap'][g.world];
+    g.notice = ['Lagoon leap', 'Skybridge', 'Lava leap', 'Glacier gap', 'Orbital leap', 'Magma leap'][
+      g.world
+    ];
     g.until = g.t + 38;
+  }
+  // The Star Blaster chains through one pack when a monster enters the runner's lane.
+  if (g.blasts && g.world === dangerZone && !g.bossTicks) {
+    const enemy = g.items.find((o) => o.type === 'alien' && o.z - g.d <= 8 && Math.abs(o.lane - g.x) <= 0.5);
+    if (enemy) {
+      const pack = g.items.filter((o) => o.z === enemy.z && o.type === 'alien');
+      g.items = g.items.filter((o) => !pack.includes(o));
+      g.blasts--;
+      g.aliens += pack.length;
+      g.burstFx = { t: g.t, pack };
+      styleEvent(g, 'Alien blast', 100 * pack.length, pack.length);
+    }
   }
   // Resolve the whole row before awarding a dodge. Adjacent hazards
   // can share a distance and may still cause a collision.
@@ -350,7 +393,8 @@ export function tick(g) {
       delta = Math.abs(g.x - o.lane);
     if (powers[o.type]) {
       if (delta <= 0.5 || g.boost) {
-        if (o.type === 'guard') {
+        if (o.type === 'blaster') g.blasts = 3;
+        else if (o.type === 'guard') {
           g.guard = true;
           g.cells = 0;
         } else g[o.type] = o.type === 'rush' ? 240 : g.pull;
@@ -426,9 +470,19 @@ export const bosses = [
   ['Kiln King', 'Alternate jumps and slides through the furnace.', 'JSJRJSJ', 30, '#ffaf36'],
   ['Frostfeather', 'Thread the ice walls and duck the wing sweep.', 'LCRSCLSR', 30, '#79eaff'],
   ['Orbitron', 'Read the shifting lanes, jumps and slides.', 'RSJLCRJSLJ', 30, '#e799ff'],
+  ['Infernox', 'Dodge magma pulses to return fire.', 'JLRSCJSLCRSJ', 30, '#ffad47'],
 ];
-export function bossWaves(stage, arena) {
-  const [, , pattern, spacing] = bosses[stage];
+const rematches = [
+  [117, 51, 'JRJCLJRJ'],
+  [418, 76, 'SRCSLCRSL'],
+  [811, 85, 'JSLSJRJSJS'],
+  [135, 110, 'RCSLCRSCLSR'],
+  [791, 140, 'SLJCRSJLCRJSJL'],
+  [600, 158, 'RJSLCJRSJLCRSJLJ'],
+];
+export function bossWaves(stage, arena, remix = false) {
+  const pattern = remix ? rematches[stage][2] : bosses[stage][2];
+  const spacing = remix ? 30 : bosses[stage][3];
   return Array.from(pattern, (symbol, i) => ({
     z: arena + 48 + spacing * i,
     safe: 'LCR'.includes(symbol) ? 'LCR'.indexOf(symbol) - 1 : null,
@@ -443,22 +497,33 @@ export const tour = [
   { seed: 852, distance: 720, target: 56 },
   { seed: 2442, distance: 1080, target: 78 },
   { seed: 179, distance: 1440, target: 110 },
+  { seed: 592, distance: 1800, target: 124 },
 ].map(({ seed, distance: arena, target }, stage) => ({
   seed,
   arena,
   target,
   distance: bossWaves(stage, arena).at(-1).z + 36,
 }));
-export function tourRun(id, stage, trial = false, practice = false) {
-  const route = tour[stage];
-  const run = create(id, route.seed, stage, stage === 0);
+export const legendaryTour = rematches.map(([seed, target], stage) => {
+  const arena = tour[stage].arena + period;
+  return { seed, target, arena, distance: bossWaves(stage, arena, true).at(-1).z + 36 };
+});
+export function tourOpen(save, stage, remix) {
+  return remix ? !!save.records[stage]?.stars : stage === 0 || !!save.records[stage - 1]?.stars;
+}
+export function tourRun(id, stage, trial = false, practice = false, remix = false) {
+  const route = (remix ? legendaryTour : tour)[stage];
+  const run = create(id, route.seed, stage, stage === 0 && !remix);
   const arena = route.arena;
   if (practice) Object.assign(run, { d: arena, next: arena, tutorial: false, counted: [arena, 0, 0] });
   return Object.assign(run, {
     trial: trial || practice,
     practice,
     arena,
-    waves: bossWaves(stage, arena),
+    remix,
+    target: route.target,
+    bossPace: 16 + stage + (remix ? 3 : 0),
+    waves: bossWaves(stage, arena, remix),
     hits: 0,
     bossTicks: 0,
     finish: route.distance,
@@ -468,15 +533,17 @@ export function tourRun(id, stage, trial = false, practice = false) {
 }
 export function awardTour(g, save) {
   if (!g.finished || g.trial) return null;
-  const previous = save.records[g.home] ?? { stars: 0, time: Infinity };
-  const stars = 1 + Number(g.coins >= tour[g.home].target) + Number(g.saves === 0);
+  if (g.remix && !tourOpen(save, g.home, true)) return null;
+  const records = g.remix ? (save.legendaryRecords ??= []) : save.records;
+  const previous = records[g.home] ?? { stars: 0, time: Infinity };
+  const stars = 1 + Number(g.coins >= g.target) + Number(g.saves === 0);
   const best = Math.max(previous.stars, stars);
   const bonus = (best - previous.stars) * 100;
   const priorTime = previous.boss ? previous.time : Infinity;
   const time = Math.min(priorTime, g.t);
-  save.records[g.home] = { stars: best, time, boss: true };
+  records[g.home] = { stars: best, time, boss: true };
   save.bank += bonus;
-  return { stars, bonus, time, record: g.t < priorTime };
+  return { unlocked: !g.remix && !previous.stars, stars, bonus, time, record: g.t < priorTime };
 }
 
 // Calendar days are numbered from local date components, so DST does not

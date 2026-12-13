@@ -4,7 +4,7 @@ Swipe across three lanes, jump orange hurdles, slide under violet gates and stee
 
 ## Worlds and routes
 
-Choose Pixel Paradise, Circuit City, Overclock Foundry, Frozen Cache or Cosmic Core on the runner screen. Each 360 m sector advances to the next world with a new score, palette and scenery. After Cosmic Core the tour returns to Pixel Paradise. Music and effects have separate switches. The Web Audio music scheduler runs only during gameplay.
+Choose Pixel Paradise, Circuit City, Overclock Foundry, Frozen Cache, Cosmic Core or Danger Zone on the runner screen. Each 360 m sector advances to the next world with a new score, palette and scenery. After Danger Zone the tour returns to Pixel Paradise. Music and effects have separate switches. The Web Audio music scheduler runs only during gameplay.
 
 The first run teaches jumping, sliding and lane changes. After the opening sector or on a retry after passing the first hurdle, the run seed determines loop and ramp ordering, spacing, banking, hazards and token lanes. Course geometry is independent of draw order. The simulation advances at 60 Hz. Flight progress depends on distance so speed changes preserve the landing point.
 
@@ -22,13 +22,23 @@ Run the simulation checks with `node --test tests/bit-overdrive.test.mjs`.
 
 ## World Tour
 
-The gold World Tour button opens five fixed time trials, one per world. Select a runner before opening the tour. Finish a stage to open the next. Each stage stays in a single environment and keeps its best time and highest star count independently. The three stars reward finishing, reaching the token goal at the finish, and finishing without a shield or shadow save. Each increase of one star pays 100 tokens once. A perfect tour earns 1,500 bonus tokens. Free runner trials allow practice on available stages without saving results or rewards. Endless mode remains available in every world.
+The gold World Tour button opens six fixed time trials, one per world. Select a runner before opening the tour. Finish a stage to open the next. Each stage stays in a single environment and keeps its best time and highest star count independently. The three stars reward finishing, reaching the token goal at the finish, and finishing without a shield or shadow save. Each increase of one star pays 100 tokens once. A perfect tour earns 1,800 bonus tokens. Free runner trials allow practice on available stages without saving results or rewards. Endless mode remains available in every world.
+
+### Legendary rematches
+
+Finish any normal stop with at least one star to unlock that same stop on the Legendary tab, including past clears. Each rematch uses a new fixed route with one extra 360 m sector, a higher token goal, faster straightaways and a faster, longer boss pattern. Legendary boss practice unlocks alongside its race. Legendary times and stars are separate, with another 100 tokens per new star (1,800 total). Normal progression never requires a rematch. Legendary skins and runner challenges are independent.
+
+### Danger Zone
+
+Beat Cosmic Core to open the volcanic sixth stop. Clear Danger Zone for its Legendary rematch. The normal race spans 2,214 m with 43 aliens and 12 boss waves. Legendary spans 2,694 m with 62 aliens and 16 waves. Infernox guards the finish. Evade its attacks to return pulses.
+
+Collect a winged star to load three Star Blaster charges. An alien in your lane within 8 m triggers one automatic blast that clears its entire pack. Each alien scores 100 base points and pays one bonus token outside trials. Bonus tokens do not count toward track goals. Without charges, steer through open lanes or use Overdrive. Full-width packs follow a refill opportunity. The blaster only works in Danger Zone before the boss. Endless mode also includes this world.
 
 ## Tour bosses
 
 Each tour stage extends its original route with a straight boss section. Clawbyte sends surf crests, Voltwing sweeps neon beams, Kiln King alternates furnace waves, Frostfeather seals lanes with ice and Orbitron combines all three input types. Enter the green lane for a wall. For a jump or slide, act when the cue turns gold. Every survived wave returns a pulse and removes one diamond. Shields, shadow dash and Overdrive still work. Finish times on shorter pre-boss courses do not compete with new times. Previously earned stars remain credited.
 
-World Tour → Boss practice opens all five encounters directly, without banking progress or requiring previous clears. Endless runs never spawn bosses.
+World Tour → Boss practice opens all six encounters directly, without banking progress or requiring previous clears. Endless runs never spawn bosses.
 
 ## Upgrades
 
@@ -36,7 +46,7 @@ Spend earned tokens on permanent improvements shared by owned runners. Five leve
 
 ## Track artwork
 
-The game uses one transparent Blender atlas for obstacles, tokens, power-ups, marker lights and the five worlds’ scenery. Orange chevrons point up for a jump and purple chevrons point down for a slide. A white or red X calls for a lane change. Blue shields, pink magnets and green double arrows identify pickups. The renderer banks barriers with the road and draws animated boss effects over the same silhouettes.
+The game uses one transparent Blender atlas for obstacles, tokens, power-ups, marker lights and trackside scenery. Orange chevrons point up for a jump and purple chevrons point down for a slide. A white or red X calls for a lane change. Blue shields, pink magnets and green double arrows identify pickups. The renderer banks barriers with the road and draws animated boss effects over the same silhouettes.
 
 ## Legendary skins
 
