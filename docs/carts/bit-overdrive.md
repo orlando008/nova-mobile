@@ -24,6 +24,10 @@ Run the simulation checks with `node --test tests/bit-overdrive.test.mjs`.
 
 The gold World Tour button opens five fixed time trials, one per world. Select a runner before opening the tour. Finish a stage to open the next. Each stage stays in a single environment and keeps its best time and highest star count independently. The three stars reward finishing, reaching the token goal at the finish, and finishing without a shield or shadow save. Each increase of one star pays 100 tokens once. A perfect tour earns 1,500 bonus tokens. Free runner trials allow practice on available stages without saving results or rewards. Endless mode remains available in every world.
 
+### Legendary rematches
+
+Finish any normal stop with at least one star to unlock that same stop on the Legendary tab, including past clears. Each rematch uses a new fixed route with one extra 360 m sector, a higher token goal, faster straightaways and a faster, longer boss pattern. Legendary boss practice unlocks alongside its race. Legendary times and stars are separate, with another 100 tokens per new star (1,500 total). Normal progression never requires a rematch. Legendary skins and runner challenges are independent.
+
 ## Tour bosses
 
 Each tour stage extends its original route with a straight boss section. Clawbyte sends surf crests, Voltwing sweeps neon beams, Kiln King alternates furnace waves, Frostfeather seals lanes with ice and Orbitron combines all three input types. Enter the green lane for a wall. For a jump or slide, act when the cue turns gold. Every survived wave returns a pulse and removes one diamond. Shields, shadow dash and Overdrive still work. Finish times on shorter pre-boss courses do not compete with new times. Previously earned stars remain credited.

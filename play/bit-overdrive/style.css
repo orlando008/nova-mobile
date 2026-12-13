@@ -1068,3 +1068,66 @@ dialog:not(:has(.upgrade)) #title:after {
   color: #bbddff;
   margin-top: 12px;
 }
+
+/* World Tour difficulty and Legendary races */
+.difficulty {
+  display: flex;
+  gap: 8px;
+}
+#details .difficulty button {
+  padding: 10px 3px;
+  margin: 0 0 6px;
+  border-radius: 12px;
+}
+#details .difficulty [aria-pressed='true'] {
+  color: #6effff;
+  border-color: #6effff;
+  background: #193775;
+}
+#details .difficulty button:last-child[aria-pressed='true'],
+#details .rematch:not(.stop) {
+  color: #fff390;
+  border-color: #ffcb50;
+  background: linear-gradient(120deg, #8522be, #472583);
+}
+#details .stop.rematch:enabled {
+  border-color: #ffc44d;
+  box-shadow:
+    inset 4px 0 #ffcf52,
+    inset 0 -10px 25px #9e22ee70,
+    0 3px #090626;
+}
+#details .rival:disabled {
+  opacity: 0.5;
+}
+#race.rematch #status {
+  color: #ffe479;
+  border: 1px solid #ffd562;
+  background: linear-gradient(105deg, #351359ee, #15133cee);
+  white-space: nowrap;
+  font-size: min(3.15cqw, 1.55cqh);
+}
+#race.rematch #course {
+  accent-color: #ffbf3c;
+}
+dialog:has(.difficulty) #details {
+  margin-bottom: 12px;
+}
+@media (max-height: 720px) {
+  dialog:has(.difficulty) {
+    padding: 9px 12px;
+  }
+  dialog:has(.difficulty) #info {
+    margin: 6px 0;
+  }
+  dialog:has(.difficulty) #details button {
+    padding-block: 6px;
+    margin-block: 4px;
+  }
+  #details .stop strong {
+    font-size: 14px;
+  }
+  #details .stop span {
+    font-size: 14px;
+  }
+}

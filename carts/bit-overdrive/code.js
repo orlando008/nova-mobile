@@ -319,9 +319,11 @@ export function tick(g) {
   const { p, loop: entry, ramp } = layout(g, g.d);
   const takeoff = height(g);
   const loop = p >= entry && p < entry + length;
-  g.d += ((loop ? 36 : Math.min(25, 14 + g.d / 140)) * (g.boost ? 1.35 : g.rush ? 1.22 : 1)) / 60;
+  g.d +=
+    ((loop ? 36 : Math.min(25, 14 + g.d / 140) + (g.remix ? 3 : 0)) * (g.boost ? 1.35 : g.rush ? 1.22 : 1)) /
+    60;
   if (g.arena && g.d >= g.arena) {
-    const pace = 16 + g.home;
+    const pace = g.bossPace;
     g.d = g.arena + (++g.bossTicks * pace) / 60;
   }
   if (g.finish && g.d >= g.finish) {
@@ -427,8 +429,16 @@ export const bosses = [
   ['Frostfeather', 'Thread the ice walls and duck the wing sweep.', 'LCRSCLSR', 30, '#79eaff'],
   ['Orbitron', 'Read the shifting lanes, jumps and slides.', 'RSJLCRJSLJ', 30, '#e799ff'],
 ];
-export function bossWaves(stage, arena) {
-  const [, , pattern, spacing] = bosses[stage];
+const rematches = [
+  [117, 51, 'JRJCLJRJ'],
+  [418, 76, 'SRCSLCRSL'],
+  [811, 85, 'JSLSJRJSJS'],
+  [135, 110, 'RCSLCRSCLSR'],
+  [791, 140, 'SLJCRSJLCRJSJL'],
+];
+export function bossWaves(stage, arena, remix = false) {
+  const pattern = remix ? rematches[stage][2] : bosses[stage][2];
+  const spacing = remix ? 30 : bosses[stage][3];
   return Array.from(pattern, (symbol, i) => ({
     z: arena + 48 + spacing * i,
     safe: 'LCR'.includes(symbol) ? 'LCR'.indexOf(symbol) - 1 : null,
@@ -449,16 +459,26 @@ export const tour = [
   target,
   distance: bossWaves(stage, arena).at(-1).z + 36,
 }));
-export function tourRun(id, stage, trial = false, practice = false) {
-  const route = tour[stage];
-  const run = create(id, route.seed, stage, stage === 0);
+export const legendaryTour = rematches.map(([seed, target], stage) => {
+  const arena = tour[stage].arena + period;
+  return { seed, target, arena, distance: bossWaves(stage, arena, true).at(-1).z + 36 };
+});
+export function tourOpen(save, stage, remix) {
+  return remix ? !!save.records[stage]?.stars : stage === 0 || !!save.records[stage - 1]?.stars;
+}
+export function tourRun(id, stage, trial = false, practice = false, remix = false) {
+  const route = (remix ? legendaryTour : tour)[stage];
+  const run = create(id, route.seed, stage, stage === 0 && !remix);
   const arena = route.arena;
   if (practice) Object.assign(run, { d: arena, next: arena, tutorial: false, counted: [arena, 0, 0] });
   return Object.assign(run, {
     trial: trial || practice,
     practice,
     arena,
-    waves: bossWaves(stage, arena),
+    remix,
+    target: route.target,
+    bossPace: 16 + stage + (remix ? 3 : 0),
+    waves: bossWaves(stage, arena, remix),
     hits: 0,
     bossTicks: 0,
     finish: route.distance,
@@ -468,15 +488,17 @@ export function tourRun(id, stage, trial = false, practice = false) {
 }
 export function awardTour(g, save) {
   if (!g.finished || g.trial) return null;
-  const previous = save.records[g.home] ?? { stars: 0, time: Infinity };
-  const stars = 1 + Number(g.coins >= tour[g.home].target) + Number(g.saves === 0);
+  if (g.remix && !tourOpen(save, g.home, true)) return null;
+  const records = g.remix ? (save.legendaryRecords ??= []) : save.records;
+  const previous = records[g.home] ?? { stars: 0, time: Infinity };
+  const stars = 1 + Number(g.coins >= g.target) + Number(g.saves === 0);
   const best = Math.max(previous.stars, stars);
   const bonus = (best - previous.stars) * 100;
   const priorTime = previous.boss ? previous.time : Infinity;
   const time = Math.min(priorTime, g.t);
-  save.records[g.home] = { stars: best, time, boss: true };
+  records[g.home] = { stars: best, time, boss: true };
   save.bank += bonus;
-  return { stars, bonus, time, record: g.t < priorTime };
+  return { unlocked: !g.remix && !previous.stars, stars, bonus, time, record: g.t < priorTime };
 }
 
 // Calendar days are numbered from local date components, so DST does not

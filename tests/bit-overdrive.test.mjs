@@ -200,25 +200,65 @@ test('shield absorbs one crash, magnet attracts distant tokens and rush protects
   assert(g.dead);
 });
 
-import { tour, tourRun, awardTour } from '../carts/bit-overdrive/code.js';
+import { tour, tourRun, awardTour, legendaryTour, tourOpen } from '../carts/bit-overdrive/code.js';
+function raceWithBot(g) {
+  while (!g.dead && !g.finished) {
+    const upcoming = g.items.filter((o) => o.z - g.d < 11);
+    const danger = upcoming.filter((o) => o.type !== 'coin' && !powers[o.type]);
+    const target = upcoming.find((o) => o.type === 'coin' || powers[o.type]);
+    let lane = target?.lane ?? g.lane;
+    if (danger.length) {
+      lane = [g.lane, 0, -1, 1].find((x) => !danger.some((o) => o.lane === x)) ?? g.lane;
+      const hit = danger.find((o) => o.lane === lane);
+      if (hit && hit.z - g.d < 5 && !g.air && !g.slide) act(g, hit.type === 'jump' ? 'up' : 'down');
+    }
+    if (lane !== g.lane) act(g, lane > g.lane ? 'right' : 'left');
+    if (g.charge === 20) act(g, 'boost');
+    tick(g);
+  }
+}
+test('each normal finish unlocks only its Legendary rematch, including legacy records', () => {
+  const save = { records: [{ stars: 1, time: 500 }], bank: 0 };
+  assert(tourOpen(save, 0, true));
+  assert(!tourOpen(save, 1, true));
+  const race = tourRun(0, 1);
+  Object.assign(race, { finished: true, trial: true, t: 1000, saves: 1 });
+  assert.equal(awardTour(race, save), null);
+  assert(!tourOpen(save, 1, true));
+  race.trial = false;
+  assert(awardTour(race, save).unlocked);
+  assert(!awardTour(race, save).unlocked);
+  assert(tourOpen(save, 1, true));
+  assert(!tourOpen(save, 2, true));
+  const locked = tourRun(0, 2, false, false, true);
+  locked.finished = true;
+  assert.equal(awardTour(locked, save), null);
+});
+test('all four runners can three-star every Legendary race with separate records and rewards', () => {
+  for (let id = 0; id < 4; id++) {
+    const records = tour.map(() => ({ stars: 1, time: 900, boss: true }));
+    const save = { records: structuredClone(records), bank: 0 };
+    for (let i = 0; i < tour.length; i++) {
+      const g = tourRun(id, i, false, false, true);
+      assert(g.finish > tour[i].distance && g.target > tour[i].target);
+      assert(g.waves.length > tourRun(id, i).waves.length);
+      raceWithBot(g);
+      assert(g.finished);
+      assert.equal(g.d, legendaryTour[i].distance);
+      assert.equal(g.hits, g.waves.length);
+      assert.equal(awardTour(g, save).stars, 3);
+      assert.equal(awardTour(g, save).bonus, 0);
+      assert.equal(save.legendaryRecords[i].time, g.t);
+      assert.deepEqual(save.records, records);
+    }
+    assert.equal(save.bank, 1500);
+  }
+});
 test('Bit can earn every World Tour star using normal input and the next 11 meters', () => {
   const save = { records: [], bank: 0 };
   for (let i = 0; i < tour.length; i++) {
     const g = tourRun(0, i);
-    while (!g.dead && !g.finished) {
-      const upcoming = g.items.filter((o) => o.z - g.d < 11);
-      const danger = upcoming.filter((o) => o.type !== 'coin' && !powers[o.type]);
-      const target = upcoming.find((o) => o.type === 'coin' || powers[o.type]);
-      let lane = target?.lane ?? g.lane;
-      if (danger.length) {
-        lane = [g.lane, 0, -1, 1].find((x) => !danger.some((o) => o.lane === x)) ?? g.lane;
-        const hit = danger.find((o) => o.lane === lane);
-        if (hit && hit.z - g.d < 5 && !g.air && !g.slide) act(g, hit.type === 'jump' ? 'up' : 'down');
-      }
-      if (lane !== g.lane) act(g, lane > g.lane ? 'right' : 'left');
-      if (g.charge === 20) act(g, 'boost');
-      tick(g);
-    }
+    raceWithBot(g);
     assert.equal(g.d, tour[i].distance);
     assert.equal(g.world, i);
     assert.equal(awardTour(g, save).stars, 3);
@@ -241,26 +281,27 @@ test('tour rewards only improvements, keeps fastest finish and excludes trials a
 });
 
 test('every practice boss is beatable without powers, saves or rewards by all runners', () => {
-  for (let i = 0; i < tour.length; i++)
-    for (let id = 0; id < 4; id++) {
-      const g = tourRun(id, i, false, true);
-      const progress = { round: 0, values: [0, 0, 0] };
-      while (!g.dead && !g.finished) {
-        const attack = g.waves[g.hits];
-        if (attack && attack.z - g.d < 8) {
-          if (attack.safe !== null) {
-            if (g.lane !== attack.safe) act(g, attack.safe > g.lane ? 'right' : 'left');
-          } else if (!g.air && !g.slide) act(g, attack.type === 'jump' ? 'up' : 'down');
+  for (const remix of [true, false])
+    for (let i = 0; i < tour.length; i++)
+      for (let id = 0; id < 4; id++) {
+        const g = tourRun(id, i, false, true, remix);
+        const progress = { round: 0, values: [0, 0, 0] };
+        while (!g.dead && !g.finished) {
+          const attack = g.waves[g.hits];
+          if (attack && attack.z - g.d < 8) {
+            if (attack.safe !== null) {
+              if (g.lane !== attack.safe) act(g, attack.safe > g.lane ? 'right' : 'left');
+            } else if (!g.air && !g.slide) act(g, attack.type === 'jump' ? 'up' : 'down');
+          }
+          tick(g);
         }
-        tick(g);
+        assert(g.finished);
+        assert.equal(g.saves, 0);
+        assert.equal(g.hits, g.waves.length);
+        assert.equal(awardTour(g, { records: [], bank: 0 }), null);
+        assert.equal(reward(progress, g), 0);
+        assert.deepEqual(progress.values, [0, 0, 0]);
       }
-      assert(g.finished);
-      assert.equal(g.saves, 0);
-      assert.equal(g.hits, g.waves.length);
-      assert.equal(awardTour(g, { records: [], bank: 0 }), null);
-      assert.equal(reward(progress, g), 0);
-      assert.deepEqual(progress.values, [0, 0, 0]);
-    }
 });
 test('a missed wave costs a life or exactly one save', () => {
   const bit = tourRun(0, 0, true, true);

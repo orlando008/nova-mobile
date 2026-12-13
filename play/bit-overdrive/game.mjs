@@ -25,6 +25,8 @@ import {
   earnings,
   worlds,
   tour,
+  legendaryTour,
+  tourOpen,
   tourRun,
   bosses,
   awardTour,
@@ -62,6 +64,7 @@ let save = {
     wearing: [],
     music: true,
     records: [],
+    legendaryRecords: [],
     home: 0,
     missions: { values: [0, 0, 0], round: 0 },
     bank: 0,
@@ -352,32 +355,34 @@ function challengeResults() {
   }
 }
 $('challenges').onclick = challengeHub;
-function practiceMap() {
+function practiceMap(remix = false) {
   dialog.close();
   panel(
-    'Boss practice',
+    remix ? 'Legendary bosses' : 'Boss practice',
     'Choose a rival. Dodge each wave to return a pulse. Practice never changes your progress.',
     'Tour map',
-    tourMap,
+    () => tourMap(remix),
   );
   bosses.forEach(([name, , , gap, color], i) => {
     const b = document.createElement('button');
     b.className = 'rival';
+    b.disabled = remix && !tourOpen(save, i, true);
     b.style.borderColor = color;
     const pic = cast[i].cloneNode();
     pic.alt = '';
     b.append(pic, document.createTextNode(name + ' · ' + worlds[i]));
     b.onclick = () => {
       dialog.close();
-      start(i, true);
+      start(i, true, false, null, remix);
     };
     $('details').append(b);
   });
 }
-function tourMap() {
+function tourMap(remix = false) {
   if (dialog.open) dialog.close();
   g = null;
-  const total = save.records.reduce((sum, r) => sum + (r?.stars || 0), 0);
+  const records = remix ? save.legendaryRecords : save.records;
+  const total = records.reduce((sum, r) => sum + (r?.stars || 0), 0);
   panel(
     'World Tour',
     crew[id][0] +
@@ -385,20 +390,32 @@ function tourMap() {
       total +
       ' / 15 stars' +
       (save.owned.includes(id) ? '' : '   ·   Practice') +
-      '\nFinish each stop to open the next.',
+      (remix
+        ? '\nBeat each normal stop to unlock its rematch.'
+        : '\nFinish a stop to unlock its Legendary race.'),
     'Runner select',
     menu,
   );
+  const tabs = document.createElement('div');
+  tabs.className = 'difficulty';
+  for (const hard of [false, true]) {
+    const tab = document.createElement('button');
+    tab.textContent = hard ? '★ Legendary' : 'Normal';
+    tab.setAttribute('aria-pressed', hard === remix);
+    tab.onclick = () => tourMap(hard);
+    tabs.append(tab);
+  }
+  $('details').append(tabs);
   const practice = document.createElement('button');
   practice.className = 'route';
   practice.textContent = 'Boss practice  ›';
-  practice.onclick = practiceMap;
-  $('details').append(practice);
-  tour.forEach(({ distance }, i) => {
-    const r = save.records[i],
-      locked = i > 0 && !save.records[i - 1];
+  practice.onclick = () => practiceMap(remix);
+  const routes = remix ? legendaryTour : tour;
+  routes.forEach(({ distance }, i) => {
+    const r = records[i],
+      locked = !tourOpen(save, i, remix);
     const b = document.createElement('button');
-    b.className = 'stop';
+    b.className = remix ? 'stop rematch' : 'stop';
     b.disabled = locked;
     b.style.backgroundImage = 'linear-gradient(90deg,#080c24ef,#0d113ba6),url("' + sky[i].src + '")';
     b.innerHTML =
@@ -411,19 +428,22 @@ function tourMap() {
       ' · ' +
       distance +
       ' m</em><em>' +
-      (locked ? 'Locked' : r?.boss ? seconds(r.time) : 'Start ›') +
+      (locked ? (remix ? 'Beat normal' : 'Locked') : r?.boss ? seconds(r.time) : 'Start ›') +
       '</em>';
-    b.onclick = () => briefing(i);
+    b.onclick = () => briefing(i, remix);
     $('details').append(b);
   });
+  if (!remix || save.records.some((r) => r?.stars)) $('details').append(practice);
 }
-function briefing(i) {
+function briefing(i, remix = false) {
+  if (!tourOpen(save, i, remix)) return;
   dialog.close();
   const practice = !save.owned.includes(id);
-  const { distance, target } = tour[i];
+  const { distance, target } = (remix ? legendaryTour : tour)[i];
   panel(
     worlds[i],
-    crew[id][0] +
+    (remix ? '★ LEGENDARY · Faster route and boss\n' : '') +
+      crew[id][0] +
       '  ·  ' +
       distance +
       ' m\n' +
@@ -434,15 +454,15 @@ function briefing(i) {
       target +
       ' tokens\n★  Finish without a shield save or shadow dash\n\n' +
       (practice ? 'Free trial · No records, rewards or unlocks.' : 'Earn 100 tokens for each new best star.'),
-    practice ? 'Practice' : 'Race',
-    () => start(i),
+    practice ? 'Practice' : remix ? 'Race Legendary' : 'Race',
+    () => start(i, false, false, null, remix),
   );
   const pic = cast[i].cloneNode();
   pic.className = 'portrait';
   $('details').append(pic);
   $('back').hidden = false;
   $('back').textContent = 'Tour map';
-  $('back').onclick = tourMap;
+  $('back').onclick = () => tourMap(remix);
 }
 function styleSummary() {
   return (
@@ -469,14 +489,18 @@ function tourResults() {
   const next = i + 1;
   const success = g.finished;
   const clear = success && !g.trial;
-  const again = () => start(i, g.practice);
+  const remix = g.remix;
+  const advance = clear && next < tour.length && tourOpen(save, next, remix);
+  const again = () => start(i, g.practice, false, null, remix);
   const title = !success
     ? 'Try again'
     : g.trial
       ? 'Practice clear'
-      : next === tour.length
-        ? 'Tour complete'
-        : 'Stage clear';
+      : remix
+        ? 'Legendary clear'
+        : next === tour.length
+          ? 'Tour complete'
+          : 'Stage clear';
   const stats = g.practice
     ? seconds(g.t) + ' · ' + g.hits + ' pulses returned'
     : success
@@ -491,19 +515,20 @@ function tourResults() {
         ' star bonus'
       : g.bossTicks
         ? 'Watch the cue and dodge when it turns gold.'
-        : 'Collect ' + tour[i].target + ' tokens for a star';
+        : 'Collect ' + g.target + ' tokens for a star';
   panel(
     title,
-    (g.bossTicks
-      ? bosses[i][0] + (success ? ' defeated' : ' · ' + g.hits + '/' + g.waves.length + ' waves')
-      : worlds[i]) +
+    (remix ? '★ Legendary · ' : '') +
+      (g.bossTicks
+        ? bosses[i][0] + (success ? ' defeated' : ' · ' + g.hits + '/' + g.waves.length + ' waves')
+        : worlds[i]) +
       '\n' +
       stats +
       '\n' +
       note +
       styleSummary(),
-    clear && next < tour.length ? 'Next stop' : 'Race again',
-    clear && next < tour.length ? () => briefing(next) : again,
+    advance ? 'Next stop' : 'Race again',
+    advance ? () => briefing(next, remix) : again,
   );
   const row = document.createElement('div');
   row.className = 'medals';
@@ -514,7 +539,14 @@ function tourResults() {
   }
   row.textContent = g.practice ? '' : medals(result?.stars ?? 0);
   $('details').append(row);
-  if (clear && next < tour.length) {
+  if (clear && !remix) {
+    const rematch = document.createElement('button');
+    rematch.className = 'rematch';
+    rematch.textContent = result.unlocked ? '★ Legendary unlocked · Try it' : '★ Race Legendary';
+    rematch.onclick = () => briefing(i, true);
+    $('details').append(rematch);
+  }
+  if (advance) {
     const retry = document.createElement('button');
     retry.textContent = 'Race again';
     retry.onclick = () => {
@@ -526,10 +558,10 @@ function tourResults() {
   const map = document.createElement('button');
   map.className = 'route';
   map.textContent = g.practice ? 'Boss practice' : 'Tour map';
-  map.onclick = g.practice ? practiceMap : tourMap;
+  map.onclick = () => (g.practice ? practiceMap(remix) : tourMap(remix));
   $('details').append(map);
 }
-$('tour').onclick = tourMap;
+$('tour').onclick = () => tourMap();
 function menu() {
   if (g && !g.trial) persist();
   musicFor(null);
@@ -767,7 +799,8 @@ $('pause').onclick = pause;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
-async function start(stage, practice = false, preview = false, challenge = null) {
+async function start(stage, practice = false, preview = false, challenge = null, remix = false) {
+  if (remix && !tourOpen(save, stage, true)) return;
   const racing = Number.isInteger(stage);
   const chosen = id;
   const legendary = preview || wearing(id);
@@ -807,8 +840,9 @@ async function start(stage, practice = false, preview = false, challenge = null)
   g = challenge
     ? challengeRun(id, challenge, trial)
     : racing
-      ? tourRun(id, stage, trial, practice)
+      ? tourRun(id, stage, trial, practice, remix)
       : create(id, Math.floor(Math.random() * 4294967296), save.home, tutorial);
+  $('race').classList.toggle('rematch', !!g.remix);
   g.trial = trial;
   g.startBank = save.bank;
   g.crown = !!(save.crowns[id] && save.crowned[id]) || !!(challenge?.crown && !save.crowns[id]);
@@ -1007,7 +1041,7 @@ function frame(now) {
       '   ·   ◆ ' +
       g.coins +
       '/' +
-      tour[g.home].target +
+      g.target +
       '   ·   ' +
       (g.saves ? 'Save used' : 'Clean') +
       (g.guard ? '   S' : '') +
@@ -1044,7 +1078,7 @@ function frame(now) {
     $('course').max = 32;
     $('course').value = wave ? Math.min(32, left) : 0;
     $('course').style.accentColor = tint;
-    const ready = left <= (16 + g.home) * 0.57;
+    const ready = left <= g.bossPace * 0.57;
     hint = !wave
       ? '★  ' + name + ' defeated'
       : left > 32 && g.hits === 0
@@ -1066,7 +1100,7 @@ function frame(now) {
     $('status').style.color = '';
     $('course').style.accentColor = '';
   }
-  hud('status', status);
+  hud('status', g.remix ? '★ Legendary · ' + status : status);
   hud('hint', hint);
   const inTrick = g.move && g.t - g.move.start < g.move.duration;
   const recent = g.feat && g.t - g.feat.t < 60;
