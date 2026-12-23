@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "name": "buzz-in",
+  "title": "Buzz In",
+  "version": "0.1.0",
+  "console": "0.1",
+  "description": "Lay your phone between two players. The first to tap their side wins the buzz.",
+  "shelf": "Arcade",
+  "orientations": [
+    "portrait",
+    "landscape"
+  ],
+  "poster": "assets/poster.png",
+  "icon": "assets/icon.png",
+  "assets": [
+    {
+      "path": "assets/icon.png",
+      "lazy": true,
+      "bytes": 206416,
+      "sha256": "909c6b1b7c67d7a0549507afbd06f0ca1cc71bd820f93982fb8d3f49bd9b20ea"
+    },
+    {
+      "path": "assets/poster.png",
+      "lazy": true,
+      "bytes": 629497,
+      "sha256": "ed1488887e0cb414d31dabfbc25156c7512f3024b1eafcc809175316f0ec90aa"
+    }
+  ],
+  "contentVersion": "85303b8b21076a216e6a893eee5f767137d88e5d01949a026d148a85899ca754"
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buzz In</title>
+<meta name="theme-color" content="#0b0d14">
+<meta property="og:title" content="Buzz In">
+<meta property="og:description" content="Lay your phone between two players. The first to tap their side wins the buzz.">
+<meta property="og:image" content="../../carts/buzz-in/assets/poster.png">
+<link rel="icon" href="../../carts/buzz-in/assets/icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage" data-state="start">
+  <div class="side red" data-side="red"><div class="dome"></div></div>
+  <div class="side blue" data-side="blue"><div class="dome"></div></div>
+  <p id="result" class="hidden-text" role="status"></p>
+  <button id="reset" hidden>Reset</button>
+  <section id="start">
+    <h1>Buzz In</h1>
+    <p>Lay the phone sideways between two players. First to tap their side wins.</p>
+    <button id="go">Start</button>
+    <a href="../../">Library</a>
+  </section>
+</main>
+<script type="module" src="./buzzer.mjs"></script>
+</body>
+</html>
