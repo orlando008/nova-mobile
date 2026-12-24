@@ -1,0 +1,31 @@
+name: Request pull request preview
+
+# GitHub blocks pull_request_target by default in public repositories. This job reads no pull request code.
+# It asks the publishing workflow on main to rebuild the site with the current set of open pull requests.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+
+permissions: {}
+
+jobs:
+  request:
+    # Forks get a read-only token, and the publishing workflow does not preview them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Run the publishing workflow on main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          args=(-f ref=main)
+          if [ "$ACTION" = closed ]; then
+            args+=(-f "inputs[closed_pr]=$NUMBER")
+          fi
+          gh api --silent -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" "${args[@]}"

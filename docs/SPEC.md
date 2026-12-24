@@ -517,6 +517,9 @@ on phone sizes) run with `tools/devkit/` on a developer's machine and are not pa
   pull request closes. Because every path is relative (9.6), the same files work there. After each deploy, the
   workflow keeps one comment on each previewed pull request with its preview link and the commit it was built from,
   and marks the preview removed when the pull request closes.
+  `preview.yml` handles the pull request event and starts `pages.yml` on `main`, because GitHub blocks
+  `pull_request_target` by default in public repositories. GitHub does not run `preview.yml` while a pull request has
+  merge conflicts.
 - **Branch protection.** `main` takes changes only through pull requests with one approval and the checks of 13.2
   passing (set by the owner in the repository's settings).
 
